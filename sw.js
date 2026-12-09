@@ -1,4 +1,4 @@
-const CACHE = 'jamiya-v4';
+const CACHE = 'jamiya-v5';
 const FONT_CACHE = 'jamiya-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
