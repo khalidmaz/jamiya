@@ -1,4 +1,4 @@
-const CACHE = 'jamiya-v3';
+const CACHE = 'jamiya-v4';
 const FONT_CACHE = 'jamiya-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -28,10 +28,14 @@ self.addEventListener('fetch', e => {
   // Firebase وGemini ومواقع الصور تروح للشبكة مباشرة
   if (url.origin !== self.location.origin) return;
 
+  // فحص الإصدار الجديد (index.html?u=...) يروح للشبكة دايماً
+  if (url.searchParams.has('u')) return;
+
   // فتح الصفحة (حتى مع ?d= لرابط السائق) يرجع ملف التطبيق
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); } return res; })
+      // cache: 'no-cache' يتجاوز نسخة المتصفح (GitHub يخليها 10 دقايق) عشان التحديث يوصل على طول
+      fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); } return res; })
         .catch(() => caches.match('index.html'))
     );
     return;
