@@ -33,6 +33,10 @@
     --shadow:0 4px 14px rgba(0,0,0,.40);--nav:#212B40;--acbg:#22304A;
   }
 }
+html{touch-action:manipulation}
+body{overflow-x:clip}
+:root{--hero:#2B3A55;--hero-2:#C9D3E6;--hero-red:#FF7071}
+@media (prefers-color-scheme: dark){:root{--hero:#24304A}}
 html.fs-l{--k:1.15}
 html.fs-xl{--k:1.3}
 *{box-sizing:border-box}
@@ -243,7 +247,53 @@ html[dir=ltr] .sw.on::after{left:23px}
 .lcnt{display:inline-flex;align-items:center;min-height:calc(24px * var(--k));padding:0 9px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:calc(13px * var(--k));font-weight:700;margin-inline-start:2px}
 .chip.on .lcnt{background:var(--on-primary);color:var(--primary)}
 .gocount{font-size:calc(22px * var(--k));font-weight:800;margin-top:8px;line-height:1.3}
-.gocount b{color:var(--primary);font-size:calc(26px * var(--k))}
+.gocount b{color:var(--hero-red);font-size:calc(30px * var(--k))}
+/* 1.3.1: الرأس الكحلي (التصميم 1) */
+.topbar{background:var(--hero);color:#fff;margin:calc(-14px - var(--safe-t)) calc(50% - 50vw) 14px;padding:calc(12px + var(--safe-t)) calc(50vw - 50%) 16px;border-radius:0 0 26px 26px;min-height:64px}
+.topbar .h1,.topbar .brand{color:#fff}
+.topbar .status{color:var(--hero-2)}
+.topbar .status .dot{background:#7FD3A0}
+.topbar .status.wait .dot{background:var(--hero-red)}
+.topbar .iconbtn{color:#fff;border-color:rgba(255,255,255,.3)}
+.topbar.hero{display:block;padding-bottom:18px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hlist{border:0;background:transparent;color:#fff;padding:4px 0;display:inline-flex;align-items:center;gap:6px;font-size:calc(28px * var(--k));font-weight:800;line-height:1.25;text-align:start;min-height:44px;min-width:0}
+.hlist .ic{width:24px;height:24px;opacity:.8}
+.hleft{color:var(--hero-2);font-size:calc(17px * var(--k));margin-top:2px}
+.hleft b{color:var(--hero-red);font-size:calc(20px * var(--k))}
+.hacts{display:flex;gap:10px;margin-top:14px;align-items:stretch}
+.hacts .go{flex:1;background:var(--accent);color:#fff;border-color:transparent;min-height:50px;font-size:calc(18px * var(--k));font-weight:800}
+.hsel{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 14px;border-radius:14px;border:0;background:rgba(255,255,255,.13);color:#fff;font-size:calc(16px * var(--k));font-weight:700;max-width:60%;flex-shrink:0}
+.hsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsel .ic{width:18px;height:18px}
+.hacts .hsel:only-child{max-width:100%}
+.gohead{background:var(--hero);color:#fff;margin-inline:calc(50% - 50vw);padding:calc(12px + var(--safe-t)) calc(50vw - 50%) 16px;border-radius:0 0 26px 26px}
+.gohead .topbar{background:none;margin:0;padding:0;border-radius:0;min-height:48px}
+.gohead .prog{background:rgba(255,255,255,.18)}
+.gohead .prog i{background:var(--hero-red)}
+.gohead .hacts{margin-top:12px}
+.gohead .btn.primary{background:var(--accent);color:#fff}
+/* ألوان الأقسام */
+.sec{--cc:var(--primary)}
+.cdot{width:10px;height:10px;border-radius:50%;background:var(--cc);flex-shrink:0}
+.sec[style] .rows{border-inline-start:5px solid var(--cc)}
+.sec[style] .bx{border-color:var(--cc)}
+.sec[style] .row.done .bx{background:var(--cc);border-color:var(--cc)}
+/* نافذة القوائم والمحلات */
+.opts{list-style:none;margin:8px 0 0;padding:0}
+.opts button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:transparent;font-size:calc(18px * var(--k));font-weight:600;text-align:start}
+.opts li:first-child button{border-top:0}
+.opts button.on{color:var(--primary);font-weight:800}
+.opts .t{flex:1;min-width:0}
+.opts small{color:var(--accent-text);font-size:calc(14px * var(--k));font-weight:700}
+.opts .ck{width:22px;height:22px;color:var(--primary)}
+/* الكيبورد مفتوح: شريط الإضافة فوقه بالضبط وشريط التبويبات مخفي */
+body.kb .nav{display:none}
+body.kb .addbar{bottom:0;padding-bottom:8px}
+body.kbt .addbar{bottom:auto;top:var(--kbtop);background:var(--bg)}
+/* السحب الناعم */
+.dg-up{transition:none!important}
+.dg-anim{transition:transform .16s ease}
 /* إحساس الضغط: تصغير وتغميق لحظي */
 button,.btn,.chip,.iconbtn,.linkbtn,.nav a{transition:transform .08s ease,filter .08s ease}
 button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transform:scale(.97);filter:brightness(.9)}
@@ -323,7 +373,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -331,7 +381,7 @@ const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flas
 const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs'};
 const DAY = 86400000;
-const CATS = ['لحوم ودواجن','أسماك وبحريات','خضروات','فواكه','ألبان وأجبان وبيض','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','مشروبات','مجمدات','منظفات','عناية شخصية','أطفال','أدوات منزلية','أخرى'];
+const CATS = ['لحوم ودواجن','أسماك وبحريات','خضروات','فواكه','ألبان وأجبان وبيض','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
 const STORES0 = ['جمعية الروضة','جمعية السلام','جمعية اليرموك','جمعية الزهراء','مركز سلطان'];
 const KW = {
   'زيوت ودهون': 'زيت|زيت زيتون|زيوت|سمن|مارجرين|زبدة نباتية|oil|ghee|margarine',
@@ -350,6 +400,7 @@ const KW = {
   'مجمدات': 'مجمد|مجمدة|مثلج|ايس كريم|ايسكريم|frozen|ice cream',
   'منظفات': 'منظف|منظفات|كلوركس|صابون غسيل|مسحوق غسيل|تايد|اريال|برسيل|فيري|سائل جلي|سائل صحون|ديتول|معطر|ملمع|مبيض|داوني|منعم|اسفنج|ليفة|ممسحة|detergent|bleach|softener|cleaner|sponge',
   'عناية شخصية': 'شامبو|بلسم|صابون|معجون اسنان|فرشاة اسنان|مزيل عرق|لوشن|شفرة|شفرات|موس حلاقة|فوط صحية|قطن|عطر|غسول|shampoo|soap|toothpaste|toothbrush|deodorant|lotion|razor',
+  'صيدلية': 'بنادول|باندول|فيفادول|بروفين|ادفيل|اسبرين|دواء|ادوية|فيتامين|فيتامينات|اوميغا|اوميجا|شاش|بلاستر|لزقة جروح|ضماد|قطن طبي|مرهم|شراب كحة|شراب الكحة|قطرة|ميزان حرارة|كمام|كمامات|معقم|مطهر|panadol|vitamin|plaster|bandage|medicine|ointment|sanitizer',
   'أطفال': 'حفاض|حفاضات|بامبرز|مناديل مبللة|حليب اطفال|سيريلاك|رضاعة|diaper|wipes|baby',
   'أدوات منزلية': 'مناديل|كلينكس|محارم|ورق تواليت|ورق حمام|ورق مطبخ|نايلون|اكياس|كيس زبالة|قصدير|سلوفان|بطارية|بطاريات|لمبة|كاسات ورق|صحون ورق|foil|tissue|napkin|battery'
 };
@@ -424,7 +475,7 @@ const LANG = (DRIVER || lsGet(LS.lang) === 'en') ? 'en' : 'ar';
 function tt(ar, en){ return LANG === 'en' ? en : ar; }
 function hasAr(s){ return /[؀-ۿ]/.test(String(s || '')); }
 function isLatin(s){ s = String(s || ''); return /[A-Za-z]/.test(s) && !hasAr(s); }
-const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
+const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
 const EN = Object.assign({
   'إضافة بالتفصيل':'Add with details','أضف غرضاً…':'Add an item…','اسم الغرض':'Item name','مسح النص':'Clear text','إضافة':'Add',
   'القائمة':'List','الأسعار':'Prices','الإعدادات':'Settings','جارٍ الإرسال…':'Sending…','متزامن':'Synced','جارٍ الاتصال…':'Connecting…',
@@ -475,6 +526,8 @@ const EN = Object.assign({
   'تعذّر حفظ بعض التعديلات لأنها تحتاج صلاحية المشرف.':'Some changes were not saved because they need admin permission.',
   'مشرف':'Admin','فرد':'Member','آيباد':'iPad','آيفون':'iPhone','أندرويد':'Android','ماك':'Mac','كمبيوتر':'PC','جهاز':'Device'
 }, CAT_EN);
+const CC = {'لحوم ودواجن':'#C8463F','أسماك وبحريات':'#2F7FB8','خضروات':'#2E8B57','فواكه':'#E07A1F','ألبان وأجبان وبيض':'#C98A1B','مخبوزات':'#A0672E','أرز وحبوب وبقوليات':'#8C7A3E','باستا ونودلز':'#B5893A','صلصات ومعلبات':'#B23A48','بهارات وتوابل':'#B8582A','زيوت ودهون':'#9C8A1A','دقيق وسكر وأغراض الخبز':'#9B7B5B','مشروبات':'#1F8F96','مجمدات':'#4C8DD6','منظفات':'#3A6FB0','عناية شخصية':'#9A5BB8','صيدلية':'#D04B6E','أطفال':'#D07AA6','أدوات منزلية':'#5F7488','أخرى':'#6B7489'};
+function catColor(c){ return CC[c] || '#6B7489'; }
 function catName(c){ return tt(c, CAT_EN[c] || c); }
 function dvLabel(x){ return tt(x, EN[x] || x); }
 const I18N = {
@@ -757,7 +810,8 @@ function stores(){ return Object.entries(D('stores')).filter(([, v]) => v && typ
 function curStore(){ const st = stores(); return st.find(s => s.id === S.ui.store) || null; }
 function catOrder(st){
   const base = st && st.ord ? st.ord.split('|').filter(c => CATS.includes(c)) : [];
-  for (const c of CATS) if (!base.includes(c)) base.push(c);
+  /* قسم جديد ما كان في ترتيب المحل: ينحط قبل «أخرى» */
+  for (const c of CATS) if (!base.includes(c)) { const o = base.indexOf('أخرى'); if (o >= 0 && c !== 'أخرى') base.splice(o, 0, c); else base.push(c); }
   return base;
 }
 function items(){
@@ -988,7 +1042,7 @@ const Mk = {
       let d = useK ? k.d === true : o.d === true;
       if ((useK ? k.r : o.r) === true) continue;
       if (gid in pend) d = pend[gid] === true;
-      out.push({gid, id: 'mk:' + gid, n: v.ar, en: typeof v.en === 'string' ? clean(v.en, 80) : '', q: String(v.q || ''), c: CATS.includes(v.cat) ? v.cat : 'أخرى', at: Number(v.x) || 0, dn: d, mk: true, ud: 0, im: '', nt: '', bn: ''});
+      out.push({gid, id: 'mk:' + gid, dr: !!(Drv.remote && Drv.remote['mk_' + gid]), n: v.ar, en: typeof v.en === 'string' ? clean(v.en, 80) : '', q: String(v.q || ''), c: CATS.includes(v.cat) ? v.cat : 'أخرى', at: Number(v.x) || 0, dn: d, mk: true, ud: 0, im: '', nt: '', bn: ''});
     }
     return out;
   },
@@ -1042,25 +1096,48 @@ const Drv = {
     const all = D('items');
     for (const [id, r] of Object.entries(obj(this.remote))) {
       if (!isAdmin()) return;
+      if (id.startsWith('mk_')) { const m = Mk.items().find(x => 'mk_' + x.gid === id); if (m && r && r.k === true && !m.dn) Mk.set(m.gid, true); continue; }
       const it = all[id]; if (!it || !it.dr || !r || typeof r.k !== 'boolean') continue;
       if (r.k && it.dn !== true) setDone(id, true, 'السائق');
       else if (!r.k && it.dn === true && it.db === 'السائق') setDone(id, false, 'السائق');
     }
   },
+  async setMk(p){
+    const t = this.token(); if (!t || !cloudOn()) return;
+    const mkl = Mk.items(), patch = {};
+    for (const [k, on] of Object.entries(p)) {
+      if (!/^mk_[A-Za-z0-9_-]{1,60}$/.test(k)) continue;
+      const m = mkl.find(x => 'mk_' + x.gid === k);
+      if (on && m) { patch['i/' + k] = {n: m.n, en: m.en || '', q: m.q || '', nt: '', c: m.c, im: 0, k: !!m.dn}; this.remote[k] = patch['i/' + k]; }
+      else if (!on) { patch['i/' + k] = null; delete this.remote[k]; }
+    }
+    if (!Object.keys(patch).length) return;
+    render();
+    patch.at = {'.sv': 'timestamp'};
+    try { await Cloud.req('PATCH', 'drv/' + t, patch); } catch (e) { toast(tt('تعذّر الحفظ في رابط السائق. حاول مرة أخرى.', 'Could not save to the driver link. Try again.')); }
+  },
   setK(id, d){ const t = this.token(); if (!t || !cloudOn()) return; fetch(`${fbCfg().db}/drv/${t}/i/${id}/k.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)}).catch(() => {}); },
   async sync(){
     const t = this.token(); if (!t || !cloudOn() || !navigator.onLine) return;
     const mine = {}; for (const it of items()) if (it.dr) mine[it.id] = it;
+    /* أغراض مطبخي المختارة للسائق. لو بيانات مطبخي ما وصلت بعد، تبقى كما هي */
+    const mkOn = !!(S.mk && S.mk.i), mkList = Mk.items();
+    for (const k of Object.keys(obj(this.remote))) {
+      if (!k.startsWith('mk_')) continue;
+      const m = mkList.find(x => 'mk_' + x.gid === k);
+      if (m) mine[k] = m; else if (!mkOn) mine[k] = null;
+    }
     const patch = {}, sent = obj(lsJSON(LS.drvm, {}));
     for (const [id, it] of Object.entries(mine)) {
+      if (!it) continue;
       const r = obj(this.remote[id]);
       for (const [f, v] of [['n', it.n], ['en', it.en], ['q', it.q], ['nt', it.nt], ['c', it.c], ['im', it.im ? 1 : 0]]) if ((r[f] == null ? (f === 'im' ? 0 : '') : r[f]) !== v) patch[`i/${id}/${f}`] = v;
       /* الفرد ما يغيّر علامة السائق: «تم الشراء» عنده ما يتحدث إلا من المشرف */
       if (typeof r.k !== 'boolean') patch[`i/${id}/k`] = !!it.dn;
       else if (isAdmin() && r.k !== !!it.dn && !(it.dn && it.db === 'السائق')) patch[`i/${id}/k`] = !!it.dn;
-      if (it.im && sent[id] !== it.im) { const v = await Img.get(it.im); if (v) { patch['m/' + id] = v; sent[id] = it.im; } }
+      if (it.im && !it.mk && sent[id] !== it.im) { const v = await Img.get(it.im); if (v) { patch['m/' + id] = v; sent[id] = it.im; } }
     }
-    for (const id of Object.keys(obj(this.remote))) if (!mine[id]) { patch['i/' + id] = null; patch['m/' + id] = null; delete sent[id]; }
+    for (const id of Object.keys(obj(this.remote))) if (!(id in mine)) { patch['i/' + id] = null; patch['m/' + id] = null; delete sent[id]; }
     if (!Object.keys(patch).length) return;
     patch.at = {'.sv': 'timestamp'};
     try { await Cloud.req('PATCH', 'drv/' + t, patch); lsPut(LS.drvm, sent); } catch (e) {}
@@ -1347,6 +1424,24 @@ function zoomImg(src){
 }
 /* الترتيب بالسحب والإفلات (آلية الباقيات): ثبّت على المقبض ≡ ثم اسحب. العناصر هي أبناء box اللي عليها data-key */
 const Drag = {on: false};
+/* الكيبورد في الجوال: الشاشة المرئية (visualViewport) تصغر وتتحرك، فشريط الإضافة يتثبّت فوقها */
+const KB = {
+  bound: false,
+  watch(){
+    const vv = window.visualViewport; if (!vv) return;
+    if (!this.bound) { this.bound = true; const f = () => this.upd(); vv.addEventListener('resize', f); vv.addEventListener('scroll', f); }
+    this.upd(); setTimeout(() => this.upd(), 300);
+  },
+  upd(){
+    const vv = window.visualViewport, ab = $('#addbar'); if (!vv || !ab) return;
+    const typing = document.activeElement === $('#addinp');
+    const kbH = innerHeight - vv.height;
+    const kb = typing && matchMedia('(pointer: coarse)').matches, open = kb && kbH > 120;
+    document.body.classList.toggle('kb', kb); document.body.classList.toggle('kbt', open);
+    if (open) document.documentElement.style.setProperty('--kbtop', Math.max(0, vv.offsetTop + vv.height - ab.offsetHeight) + 'px');
+    else document.documentElement.style.removeProperty('--kbtop');
+  }
+};
 function sortable(box, onDrop){
   if (!box) return;
   box.addEventListener('contextmenu', e => { if (e.target.closest('.hdl')) e.preventDefault(); });
@@ -1359,12 +1454,25 @@ function sortable(box, onDrop){
     const kids = () => Array.from(box.children).filter(c => c.dataset && c.dataset.key);
     const beforeEls = kids(), before = beforeEls.map(c => c.dataset.key);
     let y = e.clientY; const x0 = e.clientX, y0 = e.clientY; let started = false, raf = 0;
+    let sY = 0, sScroll = 0, sTop = 0;
     item.classList.add('dg-ready');
+    /* مكان الصف المسحوب = مكانه الأصلي + حركة الإصبع (والتمرير) */
+    const dragTop = () => sTop + (y - sY) + (scrollY - sScroll);
+    const follow = () => { item.style.transform = `translateY(${dragTop() - item.offsetTop}px) scale(1.02)`; };
     const place = () => {
-      const sibs = kids().filter(c => c !== item); let tgt = null;
-      for (const c of sibs) { const r = c.getBoundingClientRect(); if (y < r.top + r.height / 2) { tgt = c; break; } }
-      if (tgt) { if (item.nextElementSibling !== tgt) box.insertBefore(item, tgt); }
-      else { const last = sibs[sibs.length - 1]; if (last && last.nextElementSibling !== item) last.after(item); }
+      const sibs = kids().filter(c => c !== item), mid = dragTop() + item.offsetHeight / 2; let tgt = null;
+      for (const c of sibs) { if (mid < c.offsetTop + c.offsetHeight / 2) { tgt = c; break; } }
+      const moved = tgt ? item.nextElementSibling !== tgt : (sibs.length && sibs[sibs.length - 1].nextElementSibling !== item);
+      if (moved) {
+        const old = new Map(sibs.map(c => [c, c.offsetTop]));
+        if (tgt) box.insertBefore(item, tgt); else sibs[sibs.length - 1].after(item);
+        for (const c of sibs) {
+          const d = old.get(c) - c.offsetTop; if (!d) continue;
+          c.classList.remove('dg-anim'); c.style.transform = `translateY(${d}px)`;
+          void c.offsetHeight; c.classList.add('dg-anim'); c.style.transform = '';
+        }
+      }
+      follow();
     };
     const loop = () => { raf = requestAnimationFrame(() => {
       if (!started) return;
@@ -1375,6 +1483,7 @@ function sortable(box, onDrop){
     }); };
     const start = () => {
       started = true; Drag.on = true; item.classList.remove('dg-ready'); item.classList.add('dg-up');
+      sY = y; sScroll = scrollY; sTop = item.offsetTop; follow();
       try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
       toast(tt('اسحب لتغيير الترتيب', 'Drag to reorder'), 1500); loop();
     };
@@ -1391,7 +1500,8 @@ function sortable(box, onDrop){
       clearTimeout(tm); cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', cancel, true); window.removeEventListener('keydown', esc2);
       try { h.releasePointerCapture(pid); } catch (x) {}
-      item.classList.remove('dg-ready', 'dg-up');
+      item.classList.remove('dg-ready', 'dg-up'); item.style.transform = '';
+      for (const c of kids()) { c.classList.remove('dg-anim'); c.style.transform = ''; }
       const was = started; started = false; Drag.on = false;
       if (!was) { if (pendingDraw) render(); return; }
       const after = kids().map(c => c.dataset.key);
@@ -1561,7 +1671,7 @@ function rowHtml(it){
 }
 function groupHtml(arr, st){
   const by = {}; for (const it of arr) (by[it.c] = by[it.c] || []).push(it);
-  return catOrder(st).filter(c => by[c]).map(c => `<div class="sec"><div class="sec-h">${esc(catName(c))} <span class="n">${by[c].length}</span></div><ul class="rows">${by[c].sort((a, b) => a.at - b.at).map(rowHtml).join('')}</ul></div>`).join('');
+  return catOrder(st).filter(c => by[c]).map(c => `<div class="sec" style="--cc:${catColor(c)}"><div class="sec-h"><i class="cdot"></i>${esc(catName(c))} <span class="n">${by[c].length}</span></div><ul class="rows">${by[c].sort((a, b) => a.at - b.at).map(rowHtml).join('')}</ul></div>`).join('');
 }
 function listData(){
   const L = lists(), lid = curList();
@@ -1570,34 +1680,68 @@ function listData(){
   const all = own.concat(mk);
   return {L, lid, active: all.filter(i => !i.dn), done: all.filter(i => i.dn).sort((a, b) => (b.dt || 0) - (a.dt || 0))};
 }
-function storeChips(){
+function storeBtn(){
+  if (!stores().length) return '';
+  const cur = curStore();
+  return `<button class="hsel" data-act="storepick" aria-label="${tt('ترتيب الأقسام حسب المحل', 'Section order by store')}">${icon('store')}<span translate="no">${cur ? esc(cur.n) : tt('الترتيب العام', 'Default order')}</span>${icon('down')}</button>`;
+}
+function listLeft(l){ return items().filter(i => i.l === l.id && !i.dn).length + (l.id === lists()[0].id ? Mk.items().filter(x => !x.dn).length : 0); }
+/* نافذة اختيار القائمة */
+function listPick(){
+  const L = lists(), lid = curList();
+  modal(`<h2>${tt('القوائم', 'Lists')}</h2><ul class="opts">${L.map(l => { const n = listLeft(l); return `<li><button data-lp="${esc(l.id)}" class="${l.id === lid ? 'on' : ''}"><span class="t" translate="no">${esc(l.n)}</span>${n ? `<small>${esc(leftLabel(n))}</small>` : ''}${l.id === lid ? icon('check') : ''}</button></li>`; }).join('')}</ul>
+    <div class="acts">${isAdmin() ? `<button class="btn" id="lp-new">${icon('plus')}${tt('قائمة جديدة', 'New list')}</button>` : ''}<button class="btn" data-close>${tt('إغلاق', 'Close')}</button></div>`, (s, close) => {
+    s.addEventListener('click', e => { const b = e.target.closest('[data-lp]'); if (!b) return; S.ui.list = b.dataset.lp; saveUI(); close(); render(); });
+    const nb = $('#lp-new', s); if (nb) nb.onclick = () => { close(); newList(); };
+  });
+}
+/* نافذة اختيار المحل (ترتيب الأقسام) */
+function storePick(){
   const st = stores(), cur = curStore();
-  if (!st.length) return '';
-  return `<div class="chips" aria-label="ترتيب الأقسام حسب المحل"><button class="chip ${!cur ? 'on' : ''}" data-store="">الترتيب العام</button>${st.map(s => `<button class="chip ${cur && cur.id === s.id ? 'on' : ''}" data-store="${esc(s.id)}" translate="no">${icon('store')}${esc(s.n)}</button>`).join('')}</div>`;
+  const opt = (id, n, on) => `<li><button data-sp="${esc(id)}" class="${on ? 'on' : ''}"><span class="t" translate="no">${n}</span>${on ? icon('check') : ''}</button></li>`;
+  modal(`<h2>${tt('ترتيب الأقسام حسب المحل', 'Section order by store')}</h2><ul class="opts">${opt('', tt('الترتيب العام', 'Default order'), !cur)}${st.map(s => opt(s.id, esc(s.n), cur && cur.id === s.id)).join('')}</ul>
+    <div class="acts"><button class="btn" data-close>${tt('إغلاق', 'Close')}</button></div>`, (s, close) => {
+    s.addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (!b) return; S.ui.store = b.dataset.sp; saveUI(); close(); render(); });
+  });
 }
 /* اختيار أغراض السائق دفعة وحدة (لكل الأعضاء) */
 function drvPick(){
-  const its = items().filter(i => !i.dn && i.l === curList());
+  const its = listData().active;
   if (!its.length) return;
   const by = {}; its.forEach(i => (by[CATS.includes(i.c) ? i.c : 'أخرى'] = by[CATS.includes(i.c) ? i.c : 'أخرى'] || []).push(i));
   const row = i => { const [p1, p2] = dispName(i); return `<li><label><input type="checkbox" data-pk="${esc(i.id)}" ${i.dr ? 'checked' : ''}><span translate="no">${esc(p1)}${p2 ? `<span class="alt">${esc(p2)}</span>` : ''}${qtyHtml(i.q)}</span></label></li>`; };
   modal(`<h2>${tt('اختيار أغراض السائق', 'Items for the driver')}</h2><p style="margin:0">${tt('الأغراض المختارة تظهر في رابط السائق.', 'The chosen items show in the driver link.')}</p>
     <div class="pick-top"><span id="pk-n" style="color:var(--muted);font-size:15px"></span><button type="button" class="linkbtn" id="pk-all"></button></div>
     <div class="pick-box">${catOrder(curStore()).filter(c => by[c]).map(c => `<div class="pick-h">${esc(catName(c))}</div><ul class="pick">${by[c].map(row).join('')}</ul>`).join('')}</div>
-    <div class="acts"><button class="btn primary" id="pk-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (sh, close) => {
+    <div class="acts" style="flex-wrap:wrap"><button class="btn primary" id="pk-send">${icon('share')}${tt('حفظ وإرسال للسائق', 'Save and send to the driver')}</button><button class="btn" id="pk-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (sh, close) => {
     const boxes = () => $$('[data-pk]', sh);
     const upd = () => { const n = boxes().filter(b => b.checked).length, all = n === boxes().length; $('#pk-n', sh).textContent = tt(`المختار: ${n} من ${boxes().length}`, `Chosen: ${n} of ${boxes().length}`); $('#pk-all', sh).textContent = all ? tt('إلغاء الكل', 'Clear all') : tt('تحديد الكل', 'Select all'); };
     sh.addEventListener('change', upd); upd();
     $('#pk-all', sh).onclick = () => { const all = boxes().every(b => b.checked); boxes().forEach(b => { b.checked = !all; }); upd(); };
-    $('#pk-ok', sh).onclick = () => {
-      const map = {}; const cur = D('items');
-      for (const b of boxes()) { const id = b.dataset.pk, it = cur[id]; if (!it) continue; if (!!it.dr !== b.checked) map[`items/${id}/dr`] = b.checked; }
+    const save = send => {
+      const map = {}, mkp = {}; const cur = D('items'), mkl = Mk.items();
+      for (const b of boxes()) {
+        const id = b.dataset.pk;
+        if (id.startsWith('mk:')) { const m = mkl.find(x => x.id === id); if (m && m.dr !== b.checked) mkp['mk_' + m.gid] = b.checked; continue; }
+        const it = cur[id]; if (!it) continue; if (!!it.dr !== b.checked) map[`items/${id}/dr`] = b.checked;
+      }
       close();
-      if (!Object.keys(map).length) return;
-      putMany(map);
-      toast(tt(`تم. في رابط السائق الآن: ${items().filter(i => i.dr && !i.dn).length}`, `Done. In the driver link now: ${items().filter(i => i.dr && !i.dn).length}`));
+      if (Object.keys(map).length) putMany(map);
+      if (Object.keys(mkp).length) Drv.setMk(mkp);
+      const n = boxes().filter(b => b.checked).length;
+      if (send) shareDriver(n);
+      else if (Object.keys(map).length || Object.keys(mkp).length) toast(tt(`تم. في رابط السائق الآن: ${n}`, `Done. In the driver link now: ${n}`));
     };
+    $('#pk-ok', sh).onclick = () => save(false);
+    $('#pk-send', sh).onclick = () => save(true);
   });
+}
+/* إرسال رابط السائق: مشاركة الجوال، وإلا نسخ الرابط */
+async function shareDriver(n){
+  const url = Drv.url(), text = n ? `Shopping list (${n} item${n === 1 ? '' : 's'}):` : 'Shopping list:';
+  if (navigator.share) { try { await navigator.share({title: 'Shopping list', text, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast(tt('تم الحفظ ونسخ رابط السائق. الصقه في رسالة للسائق.', 'Saved, and the driver link was copied. Paste it in a message.'), 3500); }
+  catch (e) { promptBox(tt('رابط السائق', 'Driver link'), url); }
 }
 function drawList(v){
   const {L, lid, active, done} = listData();
@@ -1607,11 +1751,12 @@ function drawList(v){
   const sg = suggestions();
   const doneOpen = S.ui.doneOpen !== false;
   v.innerHTML = `
-    <div class="topbar"><h1 class="brand">جمعيتي</h1>${statusHtml()}</div>
-    <div class="chips">${L.map(l => { const n = items().filter(i => i.l === l.id && !i.dn).length + (l.id === L[0].id ? Mk.items().filter(x => !x.dn).length : 0); return `<button class="chip ${l.id === lid ? 'on' : ''}" data-list="${esc(l.id)}" translate="no">${esc(l.n)}${n ? `<span class="lcnt">${esc(leftLabel(n))}</span>` : ''}</button>`; }).join('')}${isAdmin() ? `<button class="chip" data-act="newlist" aria-label="قائمة جديدة">${icon('plus')}</button>` : ''}</div>
-    ${storeChips()}
-    ${isAdmin() && active.length ? `<button class="btn primary wide" data-act="go" style="margin-top:10px">${icon('bag')}بدء التسوق</button>` : ''}
-    ${S.mode === 'cloud' && Drv.token() && active.some(i => !String(i.id).startsWith('mk:')) ? `<button class="btn wide" data-act="drvpick" style="margin-top:10px">${icon('car')}${tt('اختيار للسائق', 'Choose for the driver')}${(() => { const n = active.filter(i => i.dr).length; return n ? ` <span class="n" style="color:var(--muted);font-weight:500">(${n})</span>` : ''; })()}</button>` : ''}
+    <div class="topbar hero">
+      <div class="hrow"><button class="hlist" data-act="lists" translate="no" aria-label="${tt('اختيار القائمة', 'Choose a list')}"><span>${esc((L.find(l => l.id === lid) || {}).n || tt('القائمة', 'List'))}</span>${icon('down')}</button>${statusHtml()}</div>
+      <div class="hleft">${active.length ? esc(leftLabel(active.length)).replace(/(\d+)/, '<b>$1</b>') : tt('لا توجد أغراض باقية', 'Nothing left')}</div>
+      ${(isAdmin() && active.length) || stores().length ? `<div class="hacts">${isAdmin() && active.length ? `<button class="btn go" data-act="go">${icon('bag')}${tt('بدء التسوق', 'Start shopping')}</button>` : ''}${storeBtn()}</div>` : ''}
+    </div>
+    ${S.mode === 'cloud' && Drv.token() && active.length ? `<button class="btn wide" data-act="drvpick" style="margin-top:10px">${icon('car')}${tt('اختيار للسائق', 'Choose for the driver')}${(() => { const n = active.filter(i => i.dr).length; return n ? ` <span class="n" style="color:var(--muted);font-weight:500">(${n})</span>` : ''; })()}</button>` : ''}
     ${sg.length ? `<div class="sec"><div class="sec-h">${icon('spark')} قد تحتاج</div><div class="sugg">${sg.map(s => `<span class="sg"><button class="linkbtn" style="color:inherit;padding:0;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:16px" data-sg="${esc(s.key)}" translate="no">${s.im ? `<img data-im="${esc(s.im)}" alt="">` : ''}${esc(memLabel(obj(mem()[s.key]), s.n))}</button><button class="x" data-sgx="${esc(s.key)}" aria-label="إخفاء الاقتراح">${icon('x')}</button></span>`).join('')}</div></div>` : ''}
     ${urgent.length ? `<div class="sec"><div class="sec-h urg">${icon('clock')} عاجل <span class="n">${urgent.length}</span></div><ul class="rows">${urgent.map(rowHtml).join('')}</ul></div>` : ''}
     ${groupHtml(rest, st)}
@@ -1626,10 +1771,10 @@ function drawShop(v){
   Wake.on();
   v.innerHTML = `
     <div class="gohead">
-      <div class="topbar"><h1 class="h1">التسوق</h1><button class="btn sm primary" data-act="endshop">إنهاء التسوق</button></div>
+      <div class="topbar"><h1 class="h1">${tt('تتسوق الآن', 'Shopping now')}</h1><button class="btn sm primary" data-act="endshop">${tt('إنهاء التسوق', 'Finish shopping')}</button></div>
       <div class="gocount" translate="no">${tt(`في السلة <b>${done.length}</b> من ${total}`, `In the cart: <b>${done.length}</b> of ${total}`)}</div>
       <div class="prog" aria-label="التقدم"><i style="width:${total ? Math.round(done.length / total * 100) : 0}%"></i></div>
-      ${storeChips()}
+      ${stores().length ? `<div class="hacts">${storeBtn()}</div>` : ''}
     </div>
     ${active.filter(i => i.ud).length ? `<div class="sec"><div class="sec-h urg">${icon('clock')} عاجل</div><ul class="rows">${active.filter(i => i.ud).sort((a, b) => a.ud - b.ud).map(rowHtml).join('')}</ul></div>` : ''}
     ${groupHtml(active.filter(i => !i.ud), st)}
@@ -1652,13 +1797,18 @@ document.addEventListener('click', e => {
   const act = a.dataset.act, row = a.closest('[data-id]'), id = row && row.dataset.id;
   if (act === 'tick' && id) {
     if (!isAdmin()) return;
-    if (id.startsWith('mk:')) { const m = Mk.items().find(x => x.id === id); if (m) Mk.set(m.gid, !m.dn); return; }
-    const it = D('items')[id]; if (it) setDone(id, it.dn !== true);
+    let nowDone = false;
+    if (id.startsWith('mk:')) { const m = Mk.items().find(x => x.id === id); if (m) { Mk.set(m.gid, !m.dn); nowDone = !m.dn; } }
+    else { const it = D('items')[id]; if (it) { nowDone = it.dn !== true; setDone(id, nowDone); } }
+    /* أول شطب في القائمة العادية يبدأ وضع التسوق بنفسه */
+    if (nowDone && route() !== 'go') { location.hash = '#/go'; toast(tt('بدأ وضع التسوق. اضغط «إنهاء التسوق» عند الانتهاء.', 'Shopping mode started. Tap "Finish shopping" when done.'), 3500); }
     return;
   }
   if (act === 'open' && id) { if (id.startsWith('mk:')) { toast('هذا الغرض من قائمة مطبخي، ويُعدّل من هناك.'); return; } itemDialog(id); return; }
   if (act === 'go') { location.hash = '#/go'; return; }
   if (act === 'drvpick') { drvPick(); return; }
+  if (act === 'lists') { listPick(); return; }
+  if (act === 'storepick') { storePick(); return; }
   if (act === 'endshop') { endShop(); return; }
   if (act === 'donetoggle') { S.ui.doneOpen = S.ui.doneOpen === false; saveUI(); render(); return; }
   if (act === 'cleardone') { clearDone(); return; }
@@ -1721,7 +1871,7 @@ function itemDialog(id, preset = {}){
       <button type="button" class="btn sm" id="d-gg">${icon('image')}${tt('صور Google', 'Google Images')}</button>
       <button type="button" class="btn sm" id="d-pst">${icon('paste')}${tt('لصق الصورة', 'Paste photo')}</button>
       <button type="button" class="btn sm danger ${imgId ? '' : 'hidden'}" id="d-rmimg">${icon('x')}إزالة</button></div>
-    <p class="ghint hidden" id="d-gh">${tt('في صور Google: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم ارجع إلى هنا واضغط «لصق الصورة».', 'In Google Images: press and hold a photo and choose "Copy", then come back here and tap "Paste photo".')}</p>
+    <p class="ghint hidden" id="d-gh">${tt('في صور Google: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع، واضغط «لصق الصورة».', 'In Google Images: press and hold a photo and choose "Copy", then tap X at the top to come back, and tap "Paste photo".')}</p>
     ${drvOk ? `<div class="toggle" style="margin-top:8px"><span>${icon('car')} يظهر في رابط السائق</span><button type="button" class="sw ${cur.dr ? 'on' : ''}" id="d-dr" aria-label="رابط السائق"></button></div>` : ''}
     <div class="acts"><button class="btn primary" id="d-save">${it ? 'حفظ' : 'إضافة'}</button>${it ? `<button class="btn danger" id="d-del">${icon('trash')}حذف</button>` : ''}<button class="btn" data-close>إلغاء</button></div>`, (s, close) => {
     fillImgs(s);
@@ -1886,6 +2036,8 @@ function memMatches(text, max = 6){
   };
   inp.addEventListener('input', showAc);
   inp.addEventListener('focus', showAc);
+  inp.addEventListener('focus', () => KB.watch());
+  inp.addEventListener('blur', () => setTimeout(() => KB.upd(), 50));
   inp.addEventListener('blur', () => setTimeout(hideAc, 200));
   ac.addEventListener('pointerdown', e => e.preventDefault());
   ac.addEventListener('click', e => {
@@ -2030,15 +2182,15 @@ function drawStores(v){
 }
 const GUIDE_EN = `
     <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and tap +. A number at the start becomes the quantity, like "2 milk".</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The pencil button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li></ul>
-    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>Next to each list name at the top: how many items are still to buy, like "4 left".</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
+    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists or make a new one. Under it: how many items are still to buy, like "4 left".</li><li>Each section has its own color: a dot next to its title, a line along its items, and the tick boxes.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like.</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>From the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The box next to an item means "Bought" (admins only).</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
-    <h3>Shopping</h3><ul><li>"Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>Pick the store at the top to order the sections by its aisles. The order is set in Settings, then Stores.</li></ul>
+    <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
     <h3>Text size</h3><ul><li>In Settings, then Text size: Normal, Large or Extra large. It applies to this device only, and shopping mode is always bigger.</li></ul>
     <h3>Ordering</h3><ul><li>Lists, stores and each store's sections are ordered by dragging: hold ≡ for a moment, then drag. After a move, an "Undo" button shows for a few seconds.</li></ul>
     <h3>You may need</h3><ul><li>The app learns how often you buy each item and suggests it when it is due. X hides the suggestion for a while.</li></ul>
-    <h3>Matbakhi and the driver link</h3><ul><li>After linking, the Matbakhi weekly shopping list shows in the first list, and "Bought" marks reach Matbakhi.</li><li>The driver link opens without the app, in English, and shows only the items with "Show in driver link" turned on.</li><li>"Choose for the driver" on the list page: tick the items the driver should buy, or "Select all", then Save. Every family member can do it.</li></ul>
+    <h3>Matbakhi and the driver link</h3><ul><li>After linking, the Matbakhi weekly shopping list shows in the first list, and "Bought" marks reach Matbakhi.</li><li>The driver link opens without the app, in English, and shows only the items with "Show in driver link" turned on.</li><li>"Choose for the driver" on the list page: tick the items the driver should buy (Matbakhi items too), or "Select all", then Save. Every family member can do it.</li><li>"Save and send to the driver" saves, then opens sharing (WhatsApp and others) with the link. On a computer the link is copied.</li></ul>
     <h3>Language</h3><ul><li>In Settings, then Language, each device chooses Arabic or English. The choice applies to this device only.</li></ul>
     <h3>Family</h3><ul><li>Each new device sends a join request, and gets in only after an admin approves it in Settings, then Family and devices.</li><li>If the app is deleted from the Home Screen, the device needs a new approval, unless it is moved with a transfer code.</li><li>"Synced" means the device is connected and receiving updates. "Connecting…" means the app is reconnecting by itself.</li><li>The devices list shows when each device was last connected, so an old device is easy to spot and remove.</li></ul>
     <h3>Moving this device</h3><ul><li>Before deleting the app from the Home Screen (to change the icon, for example): in Settings, then Move this device, copy the code and keep it in Notes.</li><li>After adding the app again, tap "I have a transfer code" on the start screen and paste it. The device comes back with the same name and permissions. Do not send the code to anyone. The Gemini key is entered again.</li></ul>
@@ -2047,16 +2199,16 @@ function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
     <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط +. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر القلم بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب.</li></ul>
-    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>بجانب اسم كل قائمة في الأعلى: كم غرضاً باقياً لم يُشترَ، مثل «باقي 4 أغراض».</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
-    <h3>الصورة</h3><ul><li>من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم ارجع إلى التطبيق واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
+    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم أو لإنشاء قائمة جديدة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>لكل قسم لون خاص: نقطة بجانب عنوانه، وخط على طرف أغراضه، ومربعات الشطب.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها.</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
+    <h3>الصورة</h3><ul><li>من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>المربع بجانب الغرض يعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
-    <h3>التسوق</h3><ul><li>«بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>اختر المحل في الأعلى لترتيب الأقسام حسب ممراته. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
+    <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
-    <h3>مطبخي</h3><ul><li>بعد الربط تظهر مشتريات الأسبوع من مطبخي في القائمة الأولى مع علامة «مطبخي»، وعلامة «تم الشراء» تصل إلى مطبخي.</li></ul>
-    <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li></ul>
+    <h3>مطبخي</h3><ul><li>بعد الربط تظهر مشتريات الأسبوع من مطبخي في القائمة الأولى مع علامة «مطبخي»، وعلامة «تم الشراء» تصل إلى مطبخي.</li><li>أغراض مطبخي يمكن اختيارها للسائق أيضاً، وعندما يشطبها السائق تصل علامة «تم الشراء» إلى مطبخي.</li></ul>
+    <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق (ومنها أغراض مطبخي)، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li><li>«حفظ وإرسال للسائق» يحفظ ثم يفتح المشاركة (واتساب وغيره) مع الرابط. وفي الكمبيوتر يُنسخ الرابط.</li></ul>
     <h3>اللغة</h3><ul><li>من «الإعدادات» ثم «اللغة» يختار كل جهاز العربية أو الإنجليزية. الاختيار لهذا الجهاز فقط.</li></ul>
     <h3>العائلة</h3><ul><li>كل جهاز جديد يرسل طلب انضمام، ولا يدخل إلا بموافقة مشرف من «الإعدادات» ثم «العائلة والأجهزة».</li><li>إذا حُذف التطبيق من الشاشة الرئيسية، يحتاج الجهاز موافقة جديدة، إلا إذا نُقل برمز النقل.</li><li>«متزامن» يعني أن الجهاز متصل ويستقبل التحديثات. «جارٍ الاتصال…» يعني أن التطبيق يعيد الاتصال تلقائياً.</li><li>قائمة الأجهزة تبيّن آخر اتصال لكل جهاز، ليسهل معرفة الجهاز القديم وإزالته.</li></ul>
     <h3>نقل الجهاز</h3><ul><li>قبل حذف التطبيق من الشاشة الرئيسية (لتغيير الأيقونة مثلاً): من «الإعدادات» ثم «نقل الجهاز» انسخ الرمز واحفظه في الملاحظات.</li><li>بعد إضافة التطبيق من جديد اضغط «لدي رمز نقل» في شاشة البداية والصق الرمز، فيرجع الجهاز بنفس اسمه وصلاحياته. لا ترسل الرمز لأحد. مفتاح Gemini يُكتب من جديد.</li></ul>
