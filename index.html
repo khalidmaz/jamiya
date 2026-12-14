@@ -265,7 +265,7 @@ html[dir=ltr] .sw.on::after{left:23px}
 .hlist .ic{width:24px;height:24px;opacity:.8}
 .hleft{color:var(--hero-2);font-size:calc(17px * var(--k));margin-top:2px}
 .hleft b{color:var(--hero-red);font-size:calc(20px * var(--k))}
-.hacts{display:flex;gap:10px;margin-top:14px;align-items:stretch}
+.hacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:stretch}
 .hacts .go{flex:1;background:var(--accent);color:#fff;border-color:transparent;min-height:50px;font-size:calc(18px * var(--k));font-weight:700}
 .hsel{display:inline-flex;align-items:center;gap:6px;min-height:50px;min-width:0;padding:0 14px;border-radius:14px;border:0;background:rgba(255,255,255,.13);color:#fff;font-size:calc(16px * var(--k));font-weight:700;max-width:60%;flex-shrink:0}
 .hsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -281,6 +281,20 @@ html[dir=ltr] .sw.on::after{left:23px}
 .sec{--cc:var(--primary)}
 .cdot{width:10px;height:10px;border-radius:50%;background:var(--cc);flex-shrink:0}
 .sec[style] .rows{border-inline-start:4px solid var(--cc)}
+/* صفحات الأقسام والقاموس والذاكرة (1.5.0) */
+.cbtn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;border:0;background:transparent;padding:4px 0;text-align:start;color:inherit;font:inherit;border-radius:10px}
+.cbtn:active{opacity:.6;transform:scale(.99)}
+.cbtn img,.cbtn .ph{width:calc(44px * var(--k));height:calc(44px * var(--k));border-radius:10px;object-fit:cover;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.cbtn .n{color:var(--muted);font-size:calc(15px * var(--k));font-weight:700}
+.cdot.big{width:16px;height:16px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.swatches button{width:44px;height:44px;border-radius:50%;background:var(--sw);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0}
+.swatches button.on{box-shadow:0 0 0 3px var(--text)}
+.swatches button:active{transform:scale(.92)}
+.fhint{margin:8px 0 0;font-size:calc(14px * var(--k));color:var(--muted);line-height:1.6}
+.pick .src{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.sic{display:inline-flex;color:var(--muted);padding-inline-end:4px}
+.sic .ic{width:20px;height:20px}
 /* نافذة القوائم والمحلات */
 .opts{list-style:none;margin:8px 0 0;padding:0}
 .opts button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:transparent;font-size:calc(18px * var(--k));font-weight:600;text-align:start}
@@ -410,7 +424,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -418,29 +432,226 @@ const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flas
 const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh'};
 const DAY = 86400000;
-const CATS = ['لحوم ودواجن','أسماك وبحريات','خضروات','فواكه','ألبان وأجبان وبيض','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
+/* الأقسام الافتراضية. المفتاح هو الاسم الأصلي ويبقى ثابتاً في البيانات، والاسم المعروض واللون يتعدّلان من «الأقسام» (set/cats، من 1.5.0) */
+const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
+/* أقسام اندمجت (1.5.0): البيانات القديمة وأغراض مطبخي تنقرا بالقسم الجديد بدون تعديلها */
+const CAT_ALIAS = {'خضروات': 'خضروات وفواكه', 'فواكه': 'خضروات وفواكه'};
+const PAL = ['#C8463F','#B23A48','#D04B6E','#D07AA6','#9A5BB8','#3A6FB0','#2F7FB8','#4C8DD6','#1F8F96','#2E8B57','#5AA469','#9C8A1A','#C98A1B','#E07A1F','#A0672E','#7B4A2E','#5F7488','#6B7489'];
 const STORES0 = ['جمعية الروضة','جمعية السلام','جمعية اليرموك','جمعية الزهراء','مركز سلطان'];
 const KW = {
   'زيوت ودهون': 'زيت|زيت زيتون|زيوت|سمن|مارجرين|زبدة نباتية|oil|ghee|margarine',
   'صلصات ومعلبات': 'صلصة|زيتون|مخلل|صوص|معجون طماطم|كاتشب|كتشب|مايونيز|مسطردة|خردل|صويا|خل=|دبس رمان|طحينة|مرق|مرقة|ماجي|مكعب|معلب|معلبة|تونة معلبة|حليب جوز الهند|زبدة فول سوداني|فول مدمس|sauce|ketchup|mayo|mustard|vinegar|stock|canned|tahini|peanut butter',
   'بهارات وتوابل': 'ملح|بهار|بهارات|كمون|كركم|قرفة|هيل|قرنفل|زعفران|بابريكا|شطة|زعتر|سماق|اوريجانو|زنجبيل مطحون|ثوم بودرة|ورق غار|جوزة الطيب|يانسون|حبة سوداء|سمسم|لومي|ليمون اسود|كاري|ماسالا|فلفل اسود|فلفل ابيض|salt|pepper|cumin|turmeric|cinnamon|cardamom|saffron|paprika|spice|curry',
-  'دقيق وسكر وأغراض الخبز': 'طحين|دقيق|سكر|بيكنج باودر|بيكربونات|خميرة|نشا|فانيلا|كاكاو|شوكولاتة|جيلاتين|سميد|عسل|ماء ورد|حليب مكثف|حليب بودرة|مكسرات|لوز|فستق|جوز=|كاجو|بندق|صنوبر|flour|sugar|yeast|vanilla|cocoa|chocolate|honey|nuts|almond',
+  'دقيق وسكر وأغراض الخبز': 'طحين|دقيق|سكر|بيكنج باودر|بيكربونات|خميرة|نشا|فانيلا|جيلاتين|سميد|عسل|ماء ورد|حليب مكثف|حليب بودرة|مكسرات|لوز|فستق|جوز=|كاجو|بندق|صنوبر|flour|sugar|yeast|vanilla|honey|nuts|almond',
   'باستا ونودلز': 'باستا|معكرونة|مكرونة|اسباجيتي|سباغيتي|نودلز|اندومي|شعيرية|لازانيا|pasta|spaghetti|noodle|macaroni',
   'أرز وحبوب وبقوليات': 'رز|ارز|عيش=|برغل|جريش|شوفان|كينوا|عدس|حمص|فاصوليا|فول|لوبيا|ماش|هريس|شعير|كورن فليكس|rice|basmati|oat|lentil|chickpea|bean|cereal',
   'مخبوزات': 'خبز|صمون|تورتيلا|توست|كرواسون|بقسماط|رقاق|خبز عربي|bread|toast|tortilla|bun|croissant',
   'ألبان وأجبان وبيض': 'حليب|لبن|روب|زبادي|يوغرت|لبنة|جبن|جبنة|حلوم|قشطة|كريمة|زبدة|بيض|بيضة|milk|yogurt|labneh|cheese|cream|butter|egg',
   'أسماك وبحريات': 'سمك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|هامور|زبيدي|سبيطي|حبار|سردين|fish|shrimp|prawn|salmon|tuna',
-  'لحوم ودواجن': 'لحم|لحمة|غنم|ضان|بقر|عجل|ستيك|كفتة|برغر|برجر|كبد|دجاج|دجاجة|صدور دجاج|افخاذ|ديك رومي|نقانق|سجق|مرتديلا|كباب|شاورما|مفروم|beef|lamb|steak|chicken|turkey|sausage|meat',
-  'فواكه': 'تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|زبيب|كرز|كمثرى|يوسفي|apple|banana|orange|lemon|grape|mango|dates|berr|avocado',
-  'خضروات': 'طماطم|طماط|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|قرنبيط|زهرة|بروكلي|فطر|مشروم|بازلاء|ذرة|بامية|شمندر|فجل|كرفس|بصل اخضر|زنجبيل|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|parsley|spinach|mushroom|broccoli',
+  'لحوم ودواجن': 'لحم|لحمة|غنم|ضان|بقر|عجل|ستيك|كفتة|برغر|برجر|كبد|دجاج|دجاجة|صدور دجاج|افخاذ|ديك رومي|نقانق|سجق|كباب|شاورما|مفروم|beef|lamb|steak|chicken|turkey|sausage|meat',
+  'خضروات وفواكه': 'تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|زبيب|كرز|كمثرى|يوسفي|apple|banana|orange|lemon|grape|mango|dates|berr|avocado|طماطم|طماط|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|قرنبيط|زهرة|بروكلي|فطر|مشروم|بازلاء|ذرة|بامية|شمندر|فجل|كرفس|بصل اخضر|زنجبيل|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|parsley|spinach|mushroom|broccoli',
   'مشروبات': 'ماء=|ماي=|مويه|مياه|عصير|قهوة|شاي|مشروب|صودا|بيبسي|كولا|water|juice|coffee|tea=|soda',
   'مجمدات': 'مجمد|مجمدة|مثلج|ايس كريم|ايسكريم|frozen|ice cream',
-  'منظفات': 'منظف|منظفات|كلوركس|صابون غسيل|مسحوق غسيل|تايد|اريال|برسيل|فيري|سائل جلي|سائل صحون|ديتول|معطر|ملمع|مبيض|داوني|منعم|اسفنج|ليفة|ممسحة|detergent|bleach|softener|cleaner|sponge',
+  'منظفات': 'منظف|منظفات|كلوركس|صابون غسيل|مسحوق غسيل|تايد|اريال|ايريال|برسيل|اومو|فيري|كلوروكس|فلاش=|سائل جلي|سائل صحون|ديتول|معطر|ملمع|مبيض|داوني|منعم|اسفنج|ليفة|ممسحة|detergent|bleach|softener|cleaner|sponge',
   'عناية شخصية': 'شامبو|بلسم|صابون|معجون اسنان|فرشاة اسنان|مزيل عرق|لوشن|شفرة|شفرات|موس حلاقة|فوط صحية|قطن|عطر|غسول|shampoo|soap|toothpaste|toothbrush|deodorant|lotion|razor',
   'صيدلية': 'بنادول|باندول|فيفادول|بروفين|ادفيل|اسبرين|دواء|ادوية|فيتامين|فيتامينات|اوميغا|اوميجا|شاش|بلاستر|لزقة جروح|ضماد|قطن طبي|مرهم|شراب كحة|شراب الكحة|قطرة|ميزان حرارة|كمام|كمامات|معقم|مطهر|panadol|vitamin|plaster|bandage|medicine|ointment|sanitizer',
   'أطفال': 'حفاض|حفاضات|بامبرز|مناديل مبللة|حليب اطفال|سيريلاك|رضاعة|diaper|wipes|baby',
-  'أدوات منزلية': 'مناديل|كلينكس|محارم|ورق تواليت|ورق حمام|ورق مطبخ|نايلون|اكياس|كيس زبالة|قصدير|سلوفان|بطارية|بطاريات|لمبة|كاسات ورق|صحون ورق|foil|tissue|napkin|battery'
+  'أدوات منزلية': 'مناديل|كلينكس|كلينيكس|محارم|ورق تواليت|ورق حمام|ورق مطبخ|نايلون|اكياس|كيس زبالة|قصدير|سلوفان|بطارية|بطاريات|لمبة|كاسات ورق|صحون ورق|foil|tissue|napkin|battery',
+  'كاكاو وحلويات': 'كاكاو|شوكولاتة|شوكولا|شكولاته|شوكلت|نوتيلا|حلويات|حلاوة|حلاوة طحينية|حلوى|حلو=|بسكويت|كيك|كعك|معمول|مربى|جيلي|علك|كاندي|مارشملو|ويفر|كندر|سنيكرز|كيت كات|مارس=|تويكس|جالكسي|كادبوري|اوريو|chocolate|cocoa|candy|sweets|biscuit|cookie|cake|nutella|jam=|wafer|oreo|kitkat',
+  'بطاط وشبس': 'شبس|شيبس|تشيبس|تشبس|ليز=|برينجلز|برنجلز|دوريتوس|شيتوس|بفك|فشار|كرانشي|سناك|سناكس|نفيش|chips|crisps|pringles|doritos|cheetos|popcorn|snack',
+  'أجبان ومرتديلا بالوزن': 'مرتديلا|مارتديلا|سلامي|بسطرمة|لانشون|تيركي مدخن|ديك رومي مدخن|لحم مدخن|بالوزن|جبن بالوزن|جبنة بالوزن|جبن وزن|salami|mortadella|luncheon|pastrami|deli|cold cuts',
+  'منتجات صحية': 'صحي=|صحية=|دايت|خالي من|بدون سكر|بدون جلوتين|جلوتين|كيتو|بروتين|ستيفيا|شيا|بذور الشيا|diet|keto|protein|gluten|stevia|chia|sugar free|healthy'
 };
+/* القاموس الجاهز: طرق الكتابة؛ الاسم بالإنجليزي؛ القسم (اختياري). يُستخدم قبل الترجمة التلقائية، وكلمات العائلة (set/dict) تتقدم عليه */
+const DICT0 = `حليب|حليب طازج;Milk
+حليب قليل الدسم;Low-fat milk
+حليب كامل الدسم;Full-fat milk
+لبن|لبن رايب;Laban (buttermilk)
+روب|زبادي|يوغرت|يوقرت;Yogurt
+لبنة;Labneh
+جبن|جبنة;Cheese
+جبن شيدر|جبنة شيدر|شيدر;Cheddar cheese
+جبن موزاريلا|موزاريلا|موزريلا;Mozzarella cheese
+حلوم|جبن حلوم|جبنة حلوم;Halloumi cheese
+جبنة بيضاء|جبن ابيض;White cheese
+جبنة كريمية|جبن كريمي|جبنة مثلثات;Cream cheese
+قشطة;Cream (qishta)
+كريمة طبخ;Cooking cream
+كريمة خفق;Whipping cream
+زبدة;Butter
+بيض;Eggs
+خبز|خبز عربي;Arabic bread
+صمون;Samoon bread
+توست|خبز توست;Toast bread
+تورتيلا;Tortilla bread
+كرواسون;Croissants
+رز|ارز|عيش;Rice
+رز بسمتي|بسمتي;Basmati rice
+رز مصري;Egyptian rice
+برغل;Bulgur
+عدس;Lentils
+حمص;Chickpeas
+فاصوليا;Beans
+فول;Fava beans
+شوفان;Oats
+كورن فليكس;Corn flakes
+معكرونة|مكرونة|باستا;Pasta
+اسباجيتي|سباغيتي;Spaghetti
+نودلز|اندومي;Noodles (Indomie)
+شعيرية;Vermicelli
+طحين|دقيق;Flour
+سكر;Sugar
+ملح;Salt
+خميرة;Yeast
+عسل;Honey
+زيت;Cooking oil
+زيت زيتون;Olive oil
+زيت ذرة;Corn oil
+زيت دوار الشمس;Sunflower oil
+سمن;Ghee
+طماطم|طماط;Tomatoes
+بصل;Onions
+بصل اخضر;Green onions
+ثوم;Garlic
+بطاطس|بطاطا;Potatoes
+جزر;Carrots
+خيار;Cucumbers
+خس;Lettuce
+كوسا;Zucchini
+باذنجان|بادنجان;Eggplant
+فلفل رومي|فلفل بارد;Bell peppers
+فلفل حار;Chili peppers
+بقدونس;Parsley
+كزبرة;Coriander
+نعناع;Mint
+شبت;Dill
+جرجير;Arugula (rocket)
+سبانخ;Spinach
+ملفوف;Cabbage
+قرنبيط|زهرة;Cauliflower
+بروكلي;Broccoli
+فطر|مشروم;Mushrooms
+ذرة;Corn
+بامية;Okra
+ليمون;Lemons
+ليمون اسود|لومي;Dried lime (loomi)
+زنجبيل;Ginger
+تفاح;Apples
+موز;Bananas
+برتقال;Oranges
+يوسفي;Tangerines
+عنب;Grapes
+فراولة;Strawberries
+مانجو;Mango
+اناناس;Pineapple
+بطيخ;Watermelon
+شمام;Melon
+رمان;Pomegranate
+كيوي;Kiwi
+افوكادو;Avocado
+تمر;Dates
+خوخ;Peaches
+مشمش;Apricots
+كمثرى;Pears
+لحم|لحمة;Meat
+لحم غنم|غنم;Lamb
+لحم بقر|بقر;Beef
+لحم مفروم|مفروم;Minced meat
+دجاج|دجاجة;Chicken
+صدور دجاج;Chicken breasts
+افخاذ دجاج;Chicken thighs
+اجنحة دجاج;Chicken wings
+نقانق|سجق;Sausages
+برغر|برجر;Burgers
+كبد;Liver
+سمك;Fish
+روبيان|ربيان|جمبري;Shrimp
+سلمون;Salmon
+هامور;Hammour (grouper)
+زبيدي;Zubaidi (pomfret)
+تونة;Tuna
+مرتديلا;Mortadella;أجبان ومرتديلا بالوزن
+سلامي;Salami;أجبان ومرتديلا بالوزن
+بسطرمة;Pastrami;أجبان ومرتديلا بالوزن
+لانشون;Luncheon meat;أجبان ومرتديلا بالوزن
+كاتشب|كتشب;Ketchup
+مايونيز;Mayonnaise
+مسطردة|خردل;Mustard
+صلصة|صلصة طماطم;Tomato sauce
+معجون طماطم;Tomato paste
+طحينة;Tahini
+خل;Vinegar
+مرقة|ماجي|مكعبات مرق;Stock cubes (Maggi)
+زيتون;Olives
+مخلل;Pickles
+بهارات;Mixed spices
+كمون;Cumin
+كركم;Turmeric
+قرفة;Cinnamon
+هيل;Cardamom
+زعفران;Saffron
+فلفل اسود;Black pepper
+ماء|ماي|مويه|مياه;Water
+عصير;Juice
+عصير برتقال;Orange juice
+قهوة;Coffee
+قهوة عربية;Arabic coffee
+شاي;Tea
+بيبسي;Pepsi
+كولا;Cola
+ايس كريم|ايسكريم;Ice cream
+خضار مجمدة|خضروات مجمدة;Frozen vegetables
+بطاطس مجمدة;Frozen fries
+شوكولاتة|شوكولا|شكولاته;Chocolate;كاكاو وحلويات
+كاكاو;Cocoa powder;كاكاو وحلويات
+نوتيلا;Nutella;كاكاو وحلويات
+بسكويت;Biscuits;كاكاو وحلويات
+كيك;Cake;كاكاو وحلويات
+مربى;Jam;كاكاو وحلويات
+حلاوة|حلاوة طحينية;Halva;كاكاو وحلويات
+حلويات|حلوى;Sweets;كاكاو وحلويات
+علك;Chewing gum;كاكاو وحلويات
+شبس|شيبس|تشيبس;Chips (crisps);بطاط وشبس
+فشار;Popcorn;بطاط وشبس
+ليز;Lay's chips;بطاط وشبس
+برينجلز|برنجلز;Pringles;بطاط وشبس
+دوريتوس;Doritos;بطاط وشبس
+مناديل|محارم;Tissues;أدوات منزلية
+كلينكس|كلينيكس;Kleenex (tissues);أدوات منزلية
+ورق تواليت|ورق حمام;Toilet paper;أدوات منزلية
+ورق مطبخ|ورق نشاف;Kitchen paper towels;أدوات منزلية
+اكياس زبالة|كيس زبالة|اكياس قمامة;Garbage bags;أدوات منزلية
+قصدير|ورق قصدير;Aluminium foil;أدوات منزلية
+سلوفان;Cling film;أدوات منزلية
+بطاريات|بطارية;Batteries;أدوات منزلية
+فيري|فيرى;Fairy (dish soap);منظفات
+سائل جلي|سائل صحون|صابون صحون;Dish soap;منظفات
+ايريال|اريال;Ariel (laundry detergent);منظفات
+تايد;Tide (laundry detergent);منظفات
+برسيل;Persil (laundry detergent);منظفات
+اومو;Omo (laundry detergent);منظفات
+مسحوق غسيل|صابون غسيل;Laundry detergent;منظفات
+داوني;Downy (fabric softener);منظفات
+منعم ملابس|منعم;Fabric softener;منظفات
+كلوركس|كلوروكس;Clorox (bleach);منظفات
+ديتول;Dettol (disinfectant);منظفات
+فلاش;Flash (floor cleaner);منظفات
+اسفنج|ليفة;Sponges;منظفات
+معطر جو|معطر;Air freshener;منظفات
+شامبو;Shampoo;عناية شخصية
+صابون;Soap;عناية شخصية
+معجون اسنان;Toothpaste;عناية شخصية
+فرشاة اسنان;Toothbrush;عناية شخصية
+مزيل عرق;Deodorant;عناية شخصية
+فوط صحية;Sanitary pads;عناية شخصية
+بامبرز;Pampers (diapers);أطفال
+حفاض|حفاضات;Diapers;أطفال
+مناديل مبللة;Wet wipes;أطفال
+حليب اطفال;Baby formula;أطفال
+بنادول|باندول;Panadol;صيدلية
+فيتامين|فيتامينات;Vitamins;صيدلية
+بلاستر|لزقة جروح;Plasters;صيدلية
+معقم;Hand sanitizer;صيدلية`;
 
 /* ===== أدوات عامة ===== */
 function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -512,7 +723,7 @@ const LANG = (DRIVER || lsGet(LS.lang) === 'en') ? 'en' : 'ar';
 function tt(ar, en){ return LANG === 'en' ? en : ar; }
 function hasAr(s){ return /[؀-ۿ]/.test(String(s || '')); }
 function isLatin(s){ s = String(s || ''); return /[A-Za-z]/.test(s) && !hasAr(s); }
-const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
+const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','خضروات وفواكه':'Fruits & vegetables','أجبان ومرتديلا بالوزن':'Deli: cheese & cold cuts','كاكاو وحلويات':'Chocolate & sweets','بطاط وشبس':'Chips & snacks','منتجات صحية':'Health food','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
 const EN = Object.assign({
   'إضافة بالتفصيل':'Add with details','المزيد: غرض بالتفصيل أو لصق قائمة':'More: item with details or paste a list','أضف غرضاً…':'Add an item…','اسم الغرض':'Item name','مسح النص':'Clear text','إضافة':'Add',
   'القائمة':'List','الأسعار':'Prices','الإعدادات':'Settings','جارٍ الإرسال…':'Sending…','متزامن':'Synced','جارٍ الاتصال…':'Connecting…',
@@ -563,9 +774,22 @@ const EN = Object.assign({
   'تعذّر حفظ بعض التعديلات لأنها تحتاج صلاحية المشرف.':'Some changes were not saved because they need admin permission.',
   'مشرف':'Admin','فرد':'Member','آيباد':'iPad','آيفون':'iPhone','أندرويد':'Android','ماك':'Mac','كمبيوتر':'PC','جهاز':'Device'
 }, CAT_EN);
-const CC = {'لحوم ودواجن':'#C8463F','أسماك وبحريات':'#2F7FB8','خضروات':'#2E8B57','فواكه':'#E07A1F','ألبان وأجبان وبيض':'#C98A1B','مخبوزات':'#A0672E','أرز وحبوب وبقوليات':'#8C7A3E','باستا ونودلز':'#B5893A','صلصات ومعلبات':'#B23A48','بهارات وتوابل':'#B8582A','زيوت ودهون':'#9C8A1A','دقيق وسكر وأغراض الخبز':'#9B7B5B','مشروبات':'#1F8F96','مجمدات':'#4C8DD6','منظفات':'#3A6FB0','عناية شخصية':'#9A5BB8','صيدلية':'#D04B6E','أطفال':'#D07AA6','أدوات منزلية':'#5F7488','أخرى':'#6B7489'};
-function catColor(c){ return CC[c] || '#6B7489'; }
-function catName(c){ return tt(c, CAT_EN[c] || c); }
+const CC = {'خضروات وفواكه':'#2E8B57','أجبان ومرتديلا بالوزن':'#A0672E','كاكاو وحلويات':'#7B4A2E','بطاط وشبس':'#C98A1B','منتجات صحية':'#5AA469','لحوم ودواجن':'#C8463F','أسماك وبحريات':'#2F7FB8','خضروات':'#2E8B57','فواكه':'#E07A1F','ألبان وأجبان وبيض':'#C98A1B','مخبوزات':'#A0672E','أرز وحبوب وبقوليات':'#8C7A3E','باستا ونودلز':'#B5893A','صلصات ومعلبات':'#B23A48','بهارات وتوابل':'#B8582A','زيوت ودهون':'#9C8A1A','دقيق وسكر وأغراض الخبز':'#9B7B5B','مشروبات':'#1F8F96','مجمدات':'#4C8DD6','منظفات':'#3A6FB0','عناية شخصية':'#9A5BB8','صيدلية':'#D04B6E','أطفال':'#D07AA6','أدوات منزلية':'#5F7488','أخرى':'#6B7489'};
+/* الأقسام: الافتراضية (ما عدا المحذوفة) ثم اللي أضافتها العائلة، و«أخرى» آخر شي */
+function catDefs(){ return obj(obj(D('set')).cats); }
+function cats(){
+  const d = catDefs();
+  const base = CATS0.filter(c => c !== 'أخرى' && obj(d[c]).del !== true);
+  const extra = Object.entries(d).filter(([k, v]) => v && v.x === true && v.del !== true && typeof v.n === 'string' && !CATS0.includes(k)).sort((a, b) => (Number(a[1].o) || 0) - (Number(b[1].o) || 0)).map(([k]) => k);
+  return base.concat(extra, ['أخرى']);
+}
+/* القسم كما يُعرض: القديم المدموج ينقرا بالجديد، والمحذوف أو غير المعروف يصير «أخرى» */
+function catKey(c){ c = CAT_ALIAS[c] || c; return typeof c === 'string' && c && cats().includes(c) ? c : 'أخرى'; }
+function catNames(c){ const d = obj(catDefs()[c]); const ar = typeof d.n === 'string' && d.n ? d.n : c; return {ar, en: (typeof d.en === 'string' && d.en) || CAT_EN[c] || ''}; }
+function catColor(c){ const d = obj(catDefs()[c]); return /^#[0-9A-Fa-f]{6}$/.test(d.col || '') ? d.col : (CC[c] || '#6B7489'); }
+function catName(c){ const x = catNames(c); return tt(x.ar, x.en || x.ar); }
+/* اسم القسم للسائق (بالإنجليزي دائماً) */
+function catEn(c){ const x = catNames(c); return x.en || (hasAr(x.ar) ? Tr.peek(x.ar) : '') || x.ar; }
 function dvLabel(x){ return tt(x, EN[x] || x); }
 const I18N = {
   tx(s){ if (!s || !hasAr(s)) return null; const k = s.trim(), e = EN[k]; return e == null ? null : s.replace(k, e); },
@@ -594,14 +818,14 @@ function setLang(v){ v = v === 'en' ? 'en' : 'ar'; if (v === LANG) return; lsSet
 const Tr = {
   c: obj(lsJSON(LS.tr, {})), q: {}, t: null, failAt: 0,
   peek(s, to = 'en'){ s = String(s || '').trim(); if (!s) return ''; const v = this.c[to + '|' + s]; if (typeof v === 'string') return v; this.want(s, to); return ''; },
-  want(s, to){ if (now() - this.failAt < 60000 || !navigator.onLine) return; (this.q[to] = this.q[to] || new Set()).add(s); clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 250); },
+  want(s, to){ if (now() - this.failAt < (DRIVER ? 15000 : 60000) || !navigator.onLine) return; (this.q[to] = this.q[to] || new Set()).add(s); clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 250); },
   async flush(){
     const q = this.q; this.q = {}; let got = false;
     for (const [to, set] of Object.entries(q)) {
       const arr = [...set].filter(x => typeof this.c[to + '|' + x] !== 'string');
       for (let i = 0; i < arr.length; i += 30) { try { await this.fetch(arr.slice(i, i + 30), to); got = true; } catch (e) { this.failAt = now(); break; } }
     }
-    if (got) render();
+    if (got) { render(); if (typeof Drv !== 'undefined') Drv.schedule(); }
   },
   async fetch(arr, to){
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
@@ -646,7 +870,7 @@ const Arab = {
 /* الاسم المعروض: [الأساسي، الثاني بخط صغير] حسب لغة الجهاز */
 function dispName(it){
   const en = it.en || '';
-  if (LANG === 'en') { const p = en || (hasAr(it.n) ? Tr.peek(it.n) : ''); return p && p !== it.n ? [p, it.n] : [it.n, '']; }
+  if (LANG === 'en') { const p = en || (hasAr(it.n) ? (enFor(it.n) || Tr.peek(it.n)) : ''); return p && p !== it.n ? [p, it.n] : [it.n, '']; }
   return en && en !== it.n ? [it.n, en] : [it.n, ''];
 }
 function qtyLabel(q){ q = String(q || '').trim(); if (!q) return ''; return /^[0-9٠-٩]/.test(q) ? '× ' + q : '· ' + q; }
@@ -778,7 +1002,7 @@ function applyRemote(kind, path, data){
     if (!m) { checkMember(); return; }
     if (m.r !== S.me.r || m.n !== S.me.n) { S.me.r = m.r; S.me.n = m.n; lsPut(LS.me, S.me); }
     if (isAdmin()) ensureDefaults();
-    Cloud.flush(); Mk.start(); Drv.listen(); Drv.schedule(); Img.flush(); Arab.retry(); Seen.mark();
+    Cloud.flush(); Mk.start(); Drv.listen(); Drv.schedule(); Img.flush(); Arab.retry(); Seen.mark(); migrate15();
   }
   render();
 }
@@ -846,14 +1070,56 @@ function curList(){ const L = lists(); return L.find(l => l.id === S.ui.list) ? 
 function stores(){ return Object.entries(D('stores')).filter(([, v]) => v && typeof v.n === 'string').map(([id, v]) => ({id, n: v.n, o: Number(v.o) || 0, ord: String(v.ord || '')})).sort((a, b) => a.o - b.o); }
 function curStore(){ const st = stores(); return st.find(s => s.id === S.ui.store) || null; }
 function catOrder(st){
-  const base = st && st.ord ? st.ord.split('|').filter(c => CATS.includes(c)) : [];
-  /* قسم جديد ما كان في ترتيب المحل: ينحط قبل «أخرى» */
-  for (const c of CATS) if (!base.includes(c)) { const o = base.indexOf('أخرى'); if (o >= 0 && c !== 'أخرى') base.splice(o, 0, c); else base.push(c); }
+  const all = cats(), base = [];
+  if (st && st.ord) for (let c of st.ord.split('|')) { c = CAT_ALIAS[c] || c; if (all.includes(c) && !base.includes(c)) base.push(c); }
+  /* قسم جديد ما كان في ترتيب المحل: ينحط بعد القسم اللي قبله في الترتيب العام (والجديد الخاص قبل «أخرى») */
+  all.forEach((c, i) => {
+    if (base.includes(c)) return;
+    let at = 0; for (let j = i - 1; j >= 0; j--) { const p = base.indexOf(all[j]); if (p >= 0) { at = p + 1; break; } }
+    const o = base.indexOf('أخرى'); if (c !== 'أخرى' && o >= 0 && at > o) at = o;
+    base.splice(at, 0, c);
+  });
   return base;
+}
+/* مكان الصنف في محل معيّن (stores/<id>/x/<nameKey> = القسم). مثال: البيض في اليرموك مع الأجبان */
+function storeCat(st, n){ if (!st) return ''; const x = obj(obj(D('stores')[st.id]).x)[nameKey(n)]; if (typeof x !== 'string' || !x) return ''; const c = CAT_ALIAS[x] || x; return cats().includes(c) ? c : ''; }
+function effCat(it, st){ return storeCat(st, it.n) || it.c; }
+/* القاموس: كلمات العائلة (set/dict) ثم الجاهز */
+function dictUser(){ return obj(obj(D('set')).dict); }
+let _d0 = null;
+function dict0(){
+  if (_d0) return _d0; _d0 = {};
+  for (const line of DICT0.split('\n')) { const [vs, en, cat] = line.split(';').map(x => (x || '').trim()); if (!vs || !en) continue; for (const w of vs.split('|')) { const k = nameKey(w); if (k && !_d0[k]) _d0[k] = {en, c: cat || ''}; } }
+  return _d0;
+}
+const DICT0_N = DICT0.split('\n').filter(l => l.includes(';')).length;
+/* الاسم بالإنجليزي بدون نت: كلمات العائلة، ثم تصحيح محفوظ في الذاكرة، ثم القاموس الجاهز */
+function enFor(n){
+  const k = nameKey(n); if (!k) return '';
+  const u = obj(dictUser()[k]); if (typeof u.en === 'string' && u.en) return u.en;
+  const m = obj(mem()[k]); if (typeof m.en === 'string' && m.en && !hasAr(m.en)) return m.en;
+  const b = dict0()[k]; return b ? b.en : '';
+}
+function saveDict(n, en, c){
+  if (!isAdmin() || !en || hasAr(en) || !hasAr(n)) return;
+  const k = nameKey(n); if (!k) return;
+  const b = dict0()[k], u = obj(dictUser()[k]);
+  if (u.en === en || (!u.en && b && b.en === en)) return;
+  put('set/dict/' + k, Object.assign({}, u, {n: clean(n, 60), en: clean(en, 80), at: now()}));
+}
+/* الاسم بالإنجليزي للسائق: المحفوظ مع الغرض، ثم القاموس، ثم الترجمة التلقائية */
+function drvEn(it){ if (it.en && !hasAr(it.en)) return it.en; if (!hasAr(it.n)) return ''; return enFor(it.n) || Tr.peek(it.n) || ''; }
+/* 1.5.0 مرة وحدة: الأغراض والذاكرة تنتقل للأقسام الجديدة إذا عرفتها الكلمات، والباقي يبقى مكانه */
+function migrate15(){
+  if (!isAdmin() || obj(D('set')).v15 || (S.mode === 'cloud' && !S.loaded)) return;
+  const NEW = ['أجبان ومرتديلا بالوزن', 'كاكاو وحلويات', 'بطاط وشبس', 'منتجات صحية'], map = {'set/v15': 1};
+  const fix = (pre, src) => { for (const [k, v] of Object.entries(src)) { if (!v || typeof v.n !== 'string') continue; const g = catGuess(v.n); if (NEW.includes(g) && v.c !== g) map[pre + k + '/c'] = g; } };
+  fix('items/', D('items')); fix('mem/', mem()); fix('freq/', D('freq'));
+  putMany(map);
 }
 function items(){
   return Object.entries(D('items')).filter(([, v]) => v && typeof v === 'object' && typeof v.n === 'string').map(([id, v]) => ({
-    id, n: v.n, q: String(v.q || ''), nt: String(v.nt || ''), c: CATS.includes(v.c) ? v.c : 'أخرى', l: String(v.l || ''),
+    id, n: v.n, q: String(v.q || ''), nt: String(v.nt || ''), c: catKey(v.c), l: String(v.l || ''),
     by: String(v.by || ''), bn: String(v.bn || ''), at: Number(v.at) || 0, ud: Number(v.ud) || 0,
     dn: v.dn === true, dt: Number(v.dt) || 0, db: String(v.db || ''), im: /^[a-z0-9]{6,40}$/.test(v.im || '') ? v.im : '', dr: v.dr === true,
     en: typeof v.en === 'string' ? clean(v.en, 80) : '', pp: v.pp === true
@@ -865,7 +1131,11 @@ function mem(){ return D('mem'); }
 let _kw = null;
 function kwList(){ if (_kw) return _kw; _kw = []; for (const [cat, s] of Object.entries(KW)) for (const raw of s.split('|')) { const w = raw.trim(); if (!w) continue; const whole = w.endsWith('='); const k = nameKey(whole ? w.slice(0, -1) : w); if (k) _kw.push({cat, k, whole}); } return _kw; }
 function catGuess(n){ const s = ' ' + nameKey(n) + ' '; let best = '', bl = 0; for (const x of kwList()) { const hit = x.whole ? s.includes(' ' + x.k + ' ') : s.includes(' ' + x.k); if (hit && x.k.length > bl) { best = x.cat; bl = x.k.length; } } return best; }
-function catOf(n){ const m = mem()[nameKey(n)]; if (m && CATS.includes(m.c)) return m.c; return catGuess(n) || 'أخرى'; }
+function catOf(n){
+  const k = nameKey(n), all = cats(), ok = c => { c = CAT_ALIAS[c] || c; return typeof c === 'string' && c !== 'أخرى' && all.includes(c) ? c : ''; };
+  const m = obj(mem()[k]); if (m.c === 'أخرى') return 'أخرى';
+  return ok(m.c) || ok(obj(dictUser()[k]).c) || ok(obj(dict0()[k]).c) || ok(catGuess(n)) || 'أخرى';
+}
 function remember(n, c, im, en){
   const key = nameKey(n); if (!key) return null;
   const old = obj(mem()[key]); const v = {n: clean(n), c, at: now(), u: (Number(old.u) || 0) + 1};
@@ -1116,7 +1386,7 @@ const Mk = {
       /* اللي في الطابور (ما وصل مطبخي بعد) يتقدم: true/false للشراء، أو {d, r} للحذف والإرجاع */
       if (gid in pend) { const pv = pend[gid]; if (pv && typeof pv === 'object') { d = pv.d === true; rm = pv.r === true; } else d = pv === true; }
       if (rm) continue;
-      out.push({pp: pp[gid] === true && !d, gid, id: 'mk:' + gid, dr: !!(Drv.remote && Drv.remote['mk_' + gid]), n: v.ar, en: typeof v.en === 'string' ? clean(v.en, 80) : '', q: String(v.q || ''), c: CATS.includes(v.cat) ? v.cat : 'أخرى', at: Number(v.x) || 0, dn: d, mk: true, ud: 0, im: '', nt: '', bn: ''});
+      out.push({pp: pp[gid] === true && !d, gid, id: 'mk:' + gid, dr: !!(Drv.remote && Drv.remote['mk_' + gid]), n: v.ar, en: typeof v.en === 'string' ? clean(v.en, 80) : '', q: String(v.q || ''), c: catKey(obj(obj(D('set')).mkc)[nameKey(v.ar)] || v.cat), at: Number(v.x) || 0, dn: d, mk: true, ud: 0, im: '', nt: '', bn: ''});
     }
     return out;
   },
@@ -1187,7 +1457,7 @@ const Drv = {
     for (const [k, on] of Object.entries(p)) {
       if (!/^mk_[A-Za-z0-9_-]{1,60}$/.test(k)) continue;
       const m = mkl.find(x => 'mk_' + x.gid === k);
-      if (on && m) { patch['i/' + k] = {n: m.n, en: m.en || '', q: m.q || '', nt: '', c: m.c, im: 0, k: !!m.dn}; this.remote[k] = patch['i/' + k]; }
+      if (on && m) { patch['i/' + k] = {n: m.n, en: drvEn(m), q: m.q || '', nt: '', c: m.c, ce: catEn(m.c), co: cats().indexOf(m.c), im: 0, k: !!m.dn}; this.remote[k] = patch['i/' + k]; }
       else if (!on) { patch['i/' + k] = null; delete this.remote[k]; }
     }
     if (!Object.keys(patch).length) return;
@@ -1210,7 +1480,7 @@ const Drv = {
     for (const [id, it] of Object.entries(mine)) {
       if (!it) continue;
       const r = obj(this.remote[id]);
-      for (const [f, v] of [['n', it.n], ['en', it.en], ['q', it.q], ['nt', it.nt], ['c', it.c], ['im', it.im ? 1 : 0]]) if ((r[f] == null ? (f === 'im' ? 0 : '') : r[f]) !== v) patch[`i/${id}/${f}`] = v;
+      for (const [f, v] of [['n', it.n], ['en', drvEn(it)], ['q', it.q], ['nt', it.nt], ['c', it.c], ['ce', catEn(it.c)], ['co', cats().indexOf(it.c)], ['im', it.im ? 1 : 0]]) if ((r[f] == null ? (f === 'im' ? 0 : '') : r[f]) !== v) patch[`i/${id}/${f}`] = v;
       /* الفرد ما يغيّر علامة السائق: «تم الشراء» عنده ما يتحدث إلا من المشرف */
       if (typeof r.k !== 'boolean') patch[`i/${id}/k`] = !!it.dn;
       else if (isAdmin() && r.k !== !!it.dn && !(it.dn && it.db === 'السائق')) patch[`i/${id}/k`] = !!it.dn;
@@ -1719,6 +1989,9 @@ function draw(){
   else if (r === 'set') drawSettings(v);
   else if (r === 'members' && isAdmin() && S.mode === 'cloud') drawMembers(v);
   else if (r === 'stores' && isAdmin()) drawStores(v);
+  else if (r === 'cats' && isAdmin()) drawCats(v);
+  else if (r === 'dict' && isAdmin()) drawDict(v);
+  else if (r === 'mem' && isAdmin()) drawMem(v);
   else if (r === 'guide') drawGuide(v);
   else drawList(v);
   fillImgs(v);
@@ -1728,7 +2001,7 @@ function drawNav(r){
   const tabs = [['', 'list', 'القائمة']];
   if (S.isP) tabs.push(['prices', 'tag', 'الأسعار']);
   tabs.push(['set', 'gear', 'الإعدادات']);
-  const cur = ['set', 'members', 'stores', 'guide'].includes(r) ? 'set' : r === 'prices' ? 'prices' : '';
+  const cur = ['set', 'members', 'stores', 'guide', 'cats', 'dict', 'mem'].includes(r) ? 'set' : r === 'prices' ? 'prices' : '';
   $('#nav').innerHTML = tabs.map(([h, i, t]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${icon(i)}<span>${t}</span></a>`).join('');
 }
 function statusHtml(){
@@ -1822,7 +2095,7 @@ function rowHtml(it){
   return `<li class="row ${it.dn ? 'done' : ''}" data-id="${esc(it.id)}">${tick}${it.im ? `<img class="th" data-im="${esc(it.im)}" alt="">` : ''}<button class="rtx" data-act="open">${nameHtml(it)}${sub.length ? `<span class="sub">${sub.join('')}</span>` : ''}</button></li>`;
 }
 function groupHtml(arr, st){
-  const by = {}; for (const it of arr) (by[it.c] = by[it.c] || []).push(it);
+  const by = {}; for (const it of arr) { const c = effCat(it, st); (by[c] = by[c] || []).push(it); }
   return catOrder(st).filter(c => by[c]).map(c => `<div class="sec" style="--cc:${catColor(c)}"><div class="sec-h"><i class="cdot"></i>${esc(catName(c))} <span class="n">${by[c].length}</span></div><ul class="rows">${by[c].sort((a, b) => a.at - b.at).map(rowHtml).join('')}</ul></div>`).join('');
 }
 function listData(){
@@ -1900,17 +2173,27 @@ function storePick(){
 function drvPick(){
   const ld = listData(), its = ld.active.concat(ld.pp);
   if (!its.length) return;
-  const by = {}; its.forEach(i => (by[CATS.includes(i.c) ? i.c : 'أخرى'] = by[CATS.includes(i.c) ? i.c : 'أخرى'] || []).push(i));
-  const row = i => { const [p1, p2] = dispName(i); return `<li><label><input type="checkbox" data-pk="${esc(i.id)}" ${i.dr ? 'checked' : ''}><span translate="no">${esc(p1)}${p2 ? `<span class="alt">${esc(p2)}</span>` : ''}${qtyHtml(i.q)}</span></label></li>`; };
+  const stp = curStore(), by = {}; its.forEach(i => { const c = effCat(i, stp); (by[c] = by[c] || []).push(i); });
+  /* مصدر كل غرض: «مطبخي» أو اسم اللي أضافه */
+  const srcOf = i => i.mk ? tt('مطبخي', 'Matbakhi') : (S.mode === 'cloud' && i.bn ? tt('من ', 'by ') + i.bn : '');
+  const row = i => { const [p1, p2] = dispName(i), sr = srcOf(i); return `<li><label><input type="checkbox" data-pk="${esc(i.id)}" ${i.dr ? 'checked' : ''}><span translate="no">${esc(p1)}${qtyHtml(i.q)}${p2 ? `<span class="alt">${esc(p2)}</span>` : ''}${sr ? `<span class="src">${esc(sr)}</span>` : ''}</span></label></li>`; };
   modal(`<h2>${tt('اختيار أغراض السائق', 'Items for the driver')}</h2><p style="margin:0">${tt('الأغراض المختارة تظهر في رابط السائق.', 'The chosen items show in the driver link.')}</p>
     <div class="pick-top"><span id="pk-n" style="color:var(--muted);font-size:15px"></span><button type="button" class="linkbtn" id="pk-all"></button></div>
-    <div class="pick-box">${catOrder(curStore()).filter(c => by[c]).map(c => `<div class="pick-h">${esc(catName(c))}</div><ul class="pick">${by[c].map(row).join('')}</ul>`).join('')}</div>
+    <div class="pick-box">${catOrder(stp).filter(c => by[c]).map(c => `<div class="pick-h">${esc(catName(c))}</div><ul class="pick">${by[c].map(row).join('')}</ul>`).join('')}</div>
     <div class="acts" style="flex-wrap:wrap"><button class="btn primary full" id="pk-send">${icon('share')}${tt('حفظ وإرسال للسائق', 'Save and send to the driver')}</button><button class="btn" id="pk-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (sh, close) => {
     const boxes = () => $$('[data-pk]', sh);
     const upd = () => { const n = boxes().filter(b => b.checked).length, all = n === boxes().length; $('#pk-n', sh).textContent = tt(`المختار: ${n} من ${boxes().length}`, `Chosen: ${n} of ${boxes().length}`); $('#pk-all', sh).textContent = all ? tt('إلغاء الكل', 'Clear all') : tt('تحديد الكل', 'Select all'); };
     sh.addEventListener('change', upd); upd();
     $('#pk-all', sh).onclick = () => { const all = boxes().every(b => b.checked); boxes().forEach(b => { b.checked = !all; }); upd(); };
-    const save = send => {
+    const save = async send => {
+      /* الترجمة تتجهز في هذا الجهاز قبل الإرسال، عشان صفحة السائق تطلع بالإنجليزي من أول فتح */
+      if (send) {
+        const need = [...new Set(boxes().filter(b => b.checked).map(b => its.find(i => i.id === b.dataset.pk)).filter(i => i && !drvEn(i) && hasAr(i.n)).map(i => i.n))].filter(n => typeof Tr.c['en|' + n] !== 'string');
+        if (need.length && navigator.onLine) {
+          const sb = $('#pk-send', sh); sb.disabled = true; sb.textContent = tt('جارٍ تجهيز الترجمة…', 'Preparing translation…');
+          for (let i = 0; i < need.length; i += 30) { try { await Tr.fetch(need.slice(i, i + 30), 'en'); } catch (e) { break; } }
+        }
+      }
       const map = {}, mkp = {}; const cur = D('items'), mkl = Mk.items();
       for (const b of boxes()) {
         const id = b.dataset.pk;
@@ -1920,6 +2203,7 @@ function drvPick(){
       close();
       if (Object.keys(map).length) putMany(map);
       if (Object.keys(mkp).length) Drv.setMk(mkp);
+      if (send) { clearTimeout(Drv.t); Drv.sync(); }
       const n = boxes().filter(b => b.checked).length;
       if (send) shareDriver(n);
       else if (Object.keys(map).length || Object.keys(mkp).length) toast(tt(`تم. في رابط السائق الآن: ${n}`, `Done. In the driver link now: ${n}`));
@@ -1999,7 +2283,7 @@ document.addEventListener('click', e => {
     if (nowDone && route() !== 'go') { location.hash = '#/go'; toast(tt('بدأ وضع التسوق. اضغط «إنهاء التسوق» عند الانتهاء.', 'Shopping mode started. Tap "Finish shopping" when done.'), 3500); }
     return;
   }
-  if (act === 'open' && id) { if (id.startsWith('mk:')) { toast('هذا الغرض من قائمة مطبخي، ويُعدّل من هناك.'); return; } itemDialog(id); return; }
+  if (act === 'open' && id) { if (id.startsWith('mk:')) { mkDialog(id); return; } itemDialog(id); return; }
   if (act === 'go') { location.hash = '#/go'; return; }
   if (act === 'drvpick') { drvPick(); return; }
   if (act === 'lists') { listPick(); return; }
@@ -2052,13 +2336,23 @@ function itemDialog(id, preset = {}){
   const urgOpts = [[0, 'لا'], [0.01, 'اليوم'], [1, 'غداً'], [2, 'يومين'], [3, '3 أيام'], [7, 'أسبوع']];
   const urgSel = () => { if (!ud) return 0; const n = dueIn(ud); return n <= 0 ? 0.01 : n; };
   const drvOk = isAdmin() && S.mode === 'cloud';
+  const st = curStore(), adm = isAdmin();
+  const c0 = it ? effCat(it, st) : (cur.c ? catKey(cur.c) : 'أخرى');
+  /* سطر يبيّن المكان الخاص في المحل المختار */
+  const xLine = nm => { const x = storeCat(st, nm); if (!x) return ''; const g = it && nameKey(nm) === nameKey(it.n) ? it.c : catOf(nm); return x === g ? '' : tt(`في «${st.n}»: ${catName(x)}. وفي باقي المحلات: ${catName(g)}.`, `In "${st.n}": ${catName(x)}. In other stores: ${catName(g)}.`); };
+  const xHint = it ? xLine(it.n) : '';
+  const enVal = it && it.en && hasAr(it.n) ? it.en : '';
+  const enAuto = it && hasAr(it.n) ? (enFor(it.n) || Tr.c['en|' + it.n] || '') : '';
+  const enPh = enAuto ? enAuto + tt(' (تلقائي)', ' (automatic)') : 'e.g. Milk';
   modal(`<h2>${it ? 'تعديل الغرض' : 'إضافة غرض'}</h2>
     <label class="fl" for="d-n">الاسم</label>
     <div class="field" style="box-shadow:none"><input id="d-n" maxlength="80" value="${esc(cur.n)}" placeholder="مثلاً: حليب المراعي" autocomplete="off"><button type="button" class="clr ${cur.n ? '' : 'hidden'}" id="d-nx" aria-label="مسح النص">${icon('x')}</button></div>
     <div id="d-ac"></div>
     <div class="row2"><div><label class="fl" for="d-q">الكمية</label><input class="inp" id="d-q" maxlength="30" value="${esc(cur.q)}" placeholder="مثلاً: 2 كرتون"></div>
-    <div><label class="fl" for="d-c">القسم</label><select class="inp" id="d-c">${CATS.map(c => `<option value="${esc(c)}" ${c === (cur.c || 'أخرى') ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select></div></div>
+    <div><label class="fl" for="d-c">القسم</label><select class="inp" id="d-c">${cats().map(c => `<option value="${esc(c)}" ${c === c0 ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select></div></div>
+    <p class="fhint ${xHint ? '' : 'hidden'}" id="d-cx">${esc(xHint)}</p>
     <label class="fl" for="d-nt">ملاحظة</label><input class="inp" id="d-nt" maxlength="120" value="${esc(cur.nt)}" placeholder="مثلاً: قليل الدسم">
+    <label class="fl" for="d-en">${tt('الاسم بالإنجليزي (يظهر للسائق)', 'English name (shown to the driver)')}</label><input class="inp" id="d-en" maxlength="80" dir="ltr" translate="no" autocomplete="off" value="${esc(enVal)}" placeholder="${esc(enPh)}">
     ${L.length > 1 ? `<label class="fl" for="d-l">القائمة</label><select class="inp" id="d-l">${L.map(l => `<option value="${esc(l.id)}" ${l.id === (cur.l || curList()) ? 'selected' : ''} translate="no">${esc(l.n)}</option>`).join('')}</select>` : ''}
     <label class="fl">عاجل؟ مطلوب خلال</label><div class="chips" id="d-u">${urgOpts.map(([n, t]) => `<button type="button" class="chip ${urgSel() === n ? 'on' : ''}" data-u="${n}">${t}</button>`).join('')}</div>
     <label class="fl">الصورة</label>
@@ -2070,13 +2364,14 @@ function itemDialog(id, preset = {}){
     ${drvOk ? `<div class="toggle" style="margin-top:8px"><span>${icon('car')} يظهر في رابط السائق</span><button type="button" class="sw ${cur.dr ? 'on' : ''}" id="d-dr" aria-label="رابط السائق"></button></div>` : ''}
     <div class="acts"><button class="btn primary" id="d-save">${it ? 'حفظ' : 'إضافة'}</button>${it ? `<button class="btn danger" id="d-del">${icon('trash')}حذف</button>` : ''}<button class="btn" data-close>إلغاء</button></div>`, (s, close) => {
     fillImgs(s);
-    const nIn = $('#d-n', s), nX = $('#d-nx', s), cSel = $('#d-c', s), img = $('#d-img', s), rm = $('#d-rmimg', s);
+    const nIn = $('#d-n', s), nX = $('#d-nx', s), cSel = $('#d-c', s), img = $('#d-img', s), rm = $('#d-rmimg', s), cx = $('#d-cx', s), enIn = $('#d-en', s);
     if (!it) setTimeout(() => nIn.focus(), 60);
     const showImg = src => { if (src) { img.src = src; img.classList.remove('hidden'); rm.classList.remove('hidden'); } else { img.removeAttribute('src'); img.removeAttribute('data-im'); img.classList.add('hidden'); rm.classList.add('hidden'); } };
     const acBox = $('#d-ac', s);
     const refreshAc = () => {
       nX.classList.toggle('hidden', !nIn.value);
-      if (!cTouched && nIn.value.trim()) cSel.value = catOf(nIn.value);
+      if (!cTouched && nIn.value.trim()) cSel.value = storeCat(st, nIn.value) || catOf(nIn.value);
+      if (!it) { const h = nIn.value.trim() ? xLine(nIn.value) : ''; cx.textContent = h; cx.classList.toggle('hidden', !h); const a = hasAr(nIn.value) ? enFor(nIn.value) : ''; enIn.placeholder = a ? a + tt(' (تلقائي)', ' (automatic)') : 'e.g. Milk'; }
       const res = it ? [] : memMatches(nIn.value, 4);
       acBox.innerHTML = res.length ? `<div class="ac" style="margin:8px 0 0">${acHead()}${res.map(m => acBtn(m)).join('')}</div>` : '';
       fillImgs(acBox);
@@ -2085,7 +2380,7 @@ function itemDialog(id, preset = {}){
     acBox.addEventListener('click', e => {
       const b = e.target.closest('[data-k]'); if (!b) return;
       const m = obj(mem()[b.dataset.k]);
-      nIn.value = memLabel(m, m.n || ''); if (CATS.includes(m.c)) { cSel.value = m.c; cTouched = true; }
+      nIn.value = memLabel(m, m.n || ''); { const x = storeCat(st, m.n || ''), mc = CAT_ALIAS[m.c] || m.c; if (x) { cSel.value = x; cTouched = true; } else if (cats().includes(mc)) { cSel.value = mc; cTouched = true; } }
       if (m.im && !newImg) { imgId = m.im; img.setAttribute('data-im', m.im); delete img.dataset.done; img.classList.remove('hidden'); rm.classList.remove('hidden'); fillImgs(s); }
       acBox.innerHTML = ''; nX.classList.toggle('hidden', !nIn.value);
     });
@@ -2108,10 +2403,24 @@ function itemDialog(id, preset = {}){
     if (it) $('#d-del', s).onclick = async () => { if (!await ask('حذف الغرض', tt('«' + shown + '» سيُحذف من القائمة.', '"' + shown + '" will be deleted from the list.'), 'حذف', true)) return; delItems([it.id]); close(); toast(tt('حُذف الغرض.', 'Item deleted.')); };
     $('#d-save', s).onclick = async () => {
       const name = clean(nIn.value, 80); if (!name) { nIn.focus(); toast('اكتب اسم الغرض.'); return; }
+      /* القسم: لو تغيّر والمحل مختار، المشرف يختار «في كل المحلات» أو «في هذا المحل فقط» */
+      const arName = it && name === shown ? it.n : name;
+      const gen = it && nameKey(arName) === nameKey(it.n) ? it.c : catOf(arName);
+      const xOld = storeCat(st, arName), effI = xOld || gen;
+      let c = gen, xNew;
+      if (cSel.value !== effI) {
+        if (st && adm) {
+          const r = await choose(tt('مكان الغرض', 'Item section'), tt(`«${name}» في قسم «${catName(cSel.value)}»:`, `"${name}" in "${catName(cSel.value)}":`), [tt('في كل المحلات', 'In all stores'), tt(`في «${st.n}» فقط`, `In "${st.n}" only`)]);
+          if (r < 0) return;
+          if (r === 0) { c = cSel.value; if (xOld) xNew = null; } else xNew = cSel.value === gen ? null : cSel.value;
+        } else c = cSel.value;
+      }
+      const enT = clean(enIn.value, 80);
+      if (enT && hasAr(enT)) { enIn.focus(); toast(tt('اكتب الاسم بالإنجليزي بحروف إنجليزية.', 'Write the English name in English letters.')); return; }
       if (newImg) imgId = await Img.save(newImg);
-      const c = cSel.value, lid = $('#d-l', s) ? $('#d-l', s).value : (cur.l || curList());
-      const extra = {q: clean($('#d-q', s).value, 30), nt: clean($('#d-nt', s).value, 120), c, l: lid, ud, im: imgId, dr: dr ? dr.classList.contains('on') : false};
-      if (!it) { if (addItem(name, extra)) close(); return; }
+      const lid = $('#d-l', s) ? $('#d-l', s).value : (cur.l || curList());
+      const extra = {q: clean($('#d-q', s).value, 30), nt: clean($('#d-nt', s).value, 120), c, l: lid, ud, im: imgId, dr: dr ? dr.classList.contains('on') : false, en: hasAr(name) ? enT : ''};
+      if (!it) { if (addItem(name, extra)) { if (xNew !== undefined) put('stores/' + st.id + '/x/' + nameKey(name), xNew); saveDict(name, extra.en); close(); } return; }
       const raw = Object.assign({}, D('items')[it.id]);
       /* الاسم: إذا ما تغيّر يبقى زي ما هو. إذا انكتب بالإنجليزي ينحفظ en ويترجم للعربي */
       let n2 = it.n, en2 = it.en || '', needAr = false;
@@ -2119,11 +2428,15 @@ function itemDialog(id, preset = {}){
         if (isLatin(name)) { const hit = memByEn(name); en2 = hit ? hit.en : name; n2 = hit ? hit.n : name; needAr = !hit; }
         else { n2 = name; en2 = ''; }
       }
+      /* حقل «الاسم بالإنجليزي»: يُحفظ مع الغرض، والمشرف يُحفظ تصحيحه في القاموس */
+      if (hasAr(n2)) en2 = enT;
       const nv = Object.assign(raw, {n: n2, c, l: lid});
       if (en2) nv.en = en2; else delete nv.en;
       for (const [k, val] of [['q', extra.q], ['nt', extra.nt], ['ud', ud], ['im', imgId]]) { if (val) nv[k] = val; else delete nv[k]; }
       if (dr) { if (extra.dr) nv.dr = true; else delete nv.dr; }
       const map = {['items/' + it.id]: nv};
+      if (xNew !== undefined) map['stores/' + st.id + '/x/' + nameKey(n2)] = xNew;
+      if (hasAr(n2) && enT) saveDict(n2, enT);
       const r = remember(n2, c, imgId, en2); if (r) { if (!imgId && it.im && obj(mem()[nameKey(n2)]).im === it.im) delete r[1].im; map[r[0]] = r[1]; }
       putMany(map);
       if (needAr) Arab.add(it.id, en2);
@@ -2135,6 +2448,7 @@ function itemDialog(id, preset = {}){
 /* الاسم بالإنجليزي للبحث: من الغرض أو الذاكرة أو الترجمة */
 async function toEn(t, en){
   if (en && !hasAr(en)) return en;
+  const dd = enFor(t); if (dd) return dd;
   const m = obj(mem()[nameKey(t)]); if (typeof m.en === 'string' && m.en && !hasAr(m.en)) return m.en;
   const c = Tr.c['en|' + t]; if (typeof c === 'string' && c) return c;
   try { const r = await Tr.fetch([t], 'en'); return r[0] || ''; } catch (e) { return ''; }
@@ -2204,9 +2518,9 @@ async function pasteImage(done){
     z.addEventListener('beforeinput', e => { if (e.inputType !== 'insertFromPaste') e.preventDefault(); });
   });
 }
-function memLabel(m, fb){ const n = m && typeof m.n === 'string' ? m.n : fb; if (LANG !== 'en') return n; return (m && typeof m.en === 'string' && m.en) || (hasAr(n) ? Tr.peek(n) : '') || n; }
+function memLabel(m, fb){ const n = m && typeof m.n === 'string' ? m.n : fb; if (LANG !== 'en') return n; return (m && typeof m.en === 'string' && m.en) || (hasAr(n) ? (enFor(n) || Tr.peek(n)) : '') || n; }
 function acHead(){ return `<div class="ach">${tt('من الأغراض السابقة', 'From earlier items')}</div>`; }
-function acBtn(m){ return `<button type="button" data-k="${esc(m.key)}">${m.im ? `<img data-im="${esc(m.im)}" alt="">` : `<span class="ph">${icon('bag')}</span>`}<span class="acn"><span translate="no">${esc(memLabel(m, m.n))}</span><small>${esc(catName(m.c || 'أخرى'))}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`; }
+function acBtn(m){ return `<button type="button" data-k="${esc(m.key)}">${m.im ? `<img data-im="${esc(m.im)}" alt="">` : `<span class="ph">${icon('bag')}</span>`}<span class="acn"><span translate="no">${esc(memLabel(m, m.n))}</span><small>${esc(catName(catKey(m.c)))}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`; }
 function memMatches(text, max = 6){
   const k = nameKey(text); if (!k) return [];
   const active = new Set(items().filter(i => !i.dn && i.l === curList()).map(i => nameKey(i.n)));
@@ -2242,7 +2556,7 @@ function memMatches(text, max = 6){
   ac.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     const m = obj(mem()[b.dataset.k]);
-    if (addItem(m.n || b.dataset.k, {c: CATS.includes(m.c) ? m.c : undefined, en: typeof m.en === 'string' ? m.en : ''})) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); }
+    if (addItem(m.n || b.dataset.k, {c: cats().includes(CAT_ALIAS[m.c] || m.c) ? catKey(m.c) : undefined, en: typeof m.en === 'string' ? m.en : ''})) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); }
   });
   clr.addEventListener('click', () => { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); });
   $('#addform').addEventListener('submit', e => {
@@ -2295,7 +2609,8 @@ function drawSettings(v){
     <h2 class="grp-h">${tt('العائلة', 'Family')}</h2>
     ${cloud && admin ? `<div class="card"><h3>العائلة والأجهزة</h3><p>الموافقة على الأجهزة الجديدة وتحديد الصلاحيات.${pend ? ` <b style="color:var(--accent-text)">${tt('طلبات بانتظار الموافقة: ', 'Requests waiting: ')}${pend}</b>` : ''}</p><a class="btn sm" href="#/members">${icon('users')}فتح</a></div>` : ''}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
-    ${admin ? `<div class="card"><h3>المحلات وترتيب الأقسام</h3><p>رتّب أقسام كل محل حسب ممراته، والقائمة تترتب عليه وقت التسوق.</p><a class="btn sm" href="#/stores">${icon('store')}فتح</a></div>
+    ${admin ? `<div class="card"><h3>${tt('الأقسام والمحلات', 'Sections and stores')}</h3><p>${tt('أضف الأقسام وعدّل أسماءها وألوانها، ورتّب أقسام كل محل حسب ممراته.', "Add sections and change their names and colors, and order each store's sections by its aisles.")}</p><div class="btns"><a class="btn sm" href="#/cats">${icon('list')}${tt('الأقسام', 'Sections')}</a><a class="btn sm" href="#/stores">${icon('store')}${tt('المحلات', 'Stores')}</a></div></div>
+    <div class="card"><h3>${tt('القاموس وذاكرة الأغراض', 'Dictionary and item memory')}</h3><p>${tt('أسماء الأغراض بالإنجليزي للسائق، والأغراض السابقة التي تظهر منها الاقتراحات أثناء الكتابة.', 'English item names for the driver, and the earlier items that suggestions come from while typing.')}</p><div class="btns"><a class="btn sm" href="#/dict">${icon('book')}${tt('القاموس', 'Dictionary')}</a><a class="btn sm" href="#/mem">${icon('bag')}${tt('ذاكرة الأغراض', 'Item memory')}</a></div></div>
     <h2 class="grp-h">${tt('الربط', 'Links')}</h2>
     <div class="card"><h3>ربط مطبخي</h3>${mkId ? `<p>${tt(`مربوط. قائمة مشتريات الأسبوع من مطبخي تظهر في «${esc((lists()[0] || {}).n || '')}»، وعلامة «تم الشراء» تصل إلى مطبخي.`, `Linked. The Matbakhi weekly shopping list shows in "${esc((lists()[0] || {}).n || '')}", and "Bought" marks reach Matbakhi.`)}</p><button class="btn sm danger" id="s-mkoff">إلغاء الربط</button>` : `<p>في مطبخي: المشتريات ثم «رابط صفحة المشتريات» وانسخ الرابط، ثم ألصقه هنا.</p><input class="inp" id="s-mk" placeholder="الصق الرابط هنا" data-live="1"><button class="btn sm primary" id="s-mkon" style="margin-top:8px">${icon('link')}ربط</button>`}</div>
     <div class="card"><h3>رابط السائق</h3>${!cloud ? `<p>يعمل بعد تفعيل المزامنة.</p>` : drvT ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => i.dr).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => i.dr).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>` : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`}</div>` : ''}
@@ -2352,7 +2667,8 @@ function drawStores(v){
     ${st.length > 1 ? `<p class="dhint">${tt('ثبّت إصبعك على ≡ بجانب اسم المحل لحظة ثم اسحب لإعادة ترتيب المحلات.', 'Hold ≡ next to a store name for a moment, then drag to reorder the stores.')}</p>` : ''}
     <div id="st-box">${st.map(s => { const ord = catOrder(s); return `<div class="card" data-key="${esc(s.id)}"><div style="display:flex;align-items:center;gap:8px">${st.length > 1 ? gripHtml() : ''}<h3 style="flex:1;margin:0" translate="no">${esc(s.n)}</h3><button class="iconbtn" data-sren="${esc(s.id)}" aria-label="إعادة التسمية">${icon('edit')}</button><button class="iconbtn" data-sdel="${esc(s.id)}" aria-label="حذف المحل">${icon('trash')}</button></div>
       <button class="btn sm" data-sopen="${esc(s.id)}" style="margin-top:8px">${icon(open === s.id ? 'up' : 'down')}ترتيب الأقسام</button>
-      ${open === s.id ? `${dragHint()}<div class="ordbox" data-sid="${esc(s.id)}">${ord.map((c, i) => `<div class="ordrow" data-key="${esc(c)}">${gripHtml()}<span class="i">${i + 1}</span><span class="t">${esc(catName(c))}</span></div>`).join('')}</div><button class="linkbtn" data-sreset="${esc(s.id)}">إرجاع الترتيب الافتراضي</button>` : ''}</div>`; }).join('')}</div>
+      ${open === s.id ? `${dragHint()}<div class="ordbox" data-sid="${esc(s.id)}">${ord.map((c, i) => `<div class="ordrow" data-key="${esc(c)}">${gripHtml()}<span class="i">${i + 1}</span><span class="t">${esc(catName(c))}</span></div>`).join('')}</div><button class="linkbtn" data-sreset="${esc(s.id)}">إرجاع الترتيب الافتراضي</button>` : ''}
+      ${(() => { const xs = Object.entries(obj(obj(D('stores')[s.id]).x)).filter(([, c]) => typeof c === 'string' && cats().includes(CAT_ALIAS[c] || c)); return xs.length ? `<div class="fl">${tt('أماكن خاصة بهذا المحل', 'Special places in this store')}</div><ul class="list">${xs.map(([k, c]) => `<li><span class="t" translate="no">${esc(obj(mem()[k]).n || k)}<small>${esc(catName(CAT_ALIAS[c] || c))}</small></span><button class="iconbtn" data-sxdel="${esc(s.id)}" data-xk="${esc(k)}" aria-label="${tt('إزالة', 'Remove')}">${icon('x')}</button></li>`).join('')}</ul>` : ''; })()}</div>`; }).join('')}</div>
     <button class="btn wide" id="st-add" style="margin-top:14px">${icon('plus')}إضافة محل</button>`;
   $$('[data-sopen]').forEach(b => b.onclick = () => { S.ui.sopen = S.ui.sopen === b.dataset.sopen ? '' : b.dataset.sopen; saveUI(); render(); });
   sortable($('#st-box'), (keys, before, key) => {
@@ -2366,22 +2682,217 @@ function drawStores(v){
   $$('[data-sreset]').forEach(b => b.onclick = () => {
     put('stores/' + b.dataset.sreset + '/ord', null); toast(tt('تمت إعادة الترتيب الافتراضي.', 'Default order restored.'));
   });
+  $$('[data-sxdel]').forEach(b => b.onclick = () => {
+    const p = 'stores/' + b.dataset.sxdel + '/x/' + b.dataset.xk, old = obj(obj(D('stores')[b.dataset.sxdel]).x)[b.dataset.xk];
+    put(p, null); toast(tt('أُزيل المكان الخاص، والغرض يظهر في قسمه العام.', 'Removed. The item shows in its usual section.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put(p, old)});
+  });
   $$('[data-sren]').forEach(b => b.onclick = async () => { const s = D('stores')[b.dataset.sren]; const n = await promptBox('اسم المحل', s && s.n || ''); if (n) put('stores/' + b.dataset.sren + '/n', n); });
   $$('[data-sdel]').forEach(b => b.onclick = async () => { const s = D('stores')[b.dataset.sdel]; if (!await ask('حذف المحل', tt('«' + (s && s.n || '') + '» سيُحذف.', '"' + (s && s.n || '') + '" will be deleted.'), 'حذف', true)) return; put('stores/' + b.dataset.sdel, null); toast(tt('حُذف المحل.', 'Store deleted.')); });
   $('#st-add').onclick = async () => { const n = await promptBox('محل جديد', '', 'مثلاً: جمعية الشامية'); if (n) { put('stores/s' + uid(8), {n, o: stores().length + 1}); toast(tt('أُضيف المحل في آخر القائمة.', 'Store added at the end.')); } };
 }
+/* نافذة بعدة خيارات: ترجع رقم الخيار، أو -1 عند الإلغاء */
+function choose(title, text, opts){
+  return new Promise(res => {
+    let v = -1;
+    const el = modal(`<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="acts col" style="flex-direction:column">${opts.map((o, i) => `<button class="btn ${i ? '' : 'primary'} wide" data-ch="${i}">${esc(o)}</button>`).join('')}<button class="btn wide" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, s => { s.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; v = Number(b.dataset.ch); el.close(); }); });
+    el.onclose = () => res(v);
+  });
+}
+/* غرض من مطبخي: الاسم والكمية من مطبخي، والمشرف يغيّر قسمه في جمعيتي */
+function mkDialog(id){
+  const m = Mk.items().find(x => x.id === id); if (!m) return;
+  if (!isAdmin()) { toast('هذا الغرض من قائمة مطبخي، ويُعدّل من هناك.'); return; }
+  const st = curStore(), [p1, p2] = dispName(m), eff = effCat(m, st);
+  modal(`<h2 translate="no">${esc(p1)}${p2 ? `<span class="alt">${esc(p2)}</span>` : ''}</h2><p>${tt('هذا الغرض من قائمة مطبخي، واسمه وكميته يُعدّلان من هناك. ويمكن تغيير قسمه في جمعيتي هنا.', 'This item comes from the Matbakhi list, and its name and quantity are edited there. You can change its section in Jamiyati here.')}</p>
+    <label class="fl" for="mk-c">${tt('القسم', 'Section')}</label><select class="inp" id="mk-c">${cats().map(c => `<option value="${esc(c)}" ${c === eff ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select>
+    <div class="acts"><button class="btn primary" id="mk-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    $('#mk-ok', s).onclick = async () => {
+      const v = $('#mk-c', s).value; if (v === eff) { close(); return; }
+      const k = nameKey(m.n), xOld = storeCat(st, m.n), map = {};
+      let r = 0;
+      if (st) { r = await choose(tt('مكان الغرض', 'Item section'), tt(`«${p1}» في قسم «${catName(v)}»:`, `"${p1}" in "${catName(v)}":`), [tt('في كل المحلات', 'In all stores'), tt(`في «${st.n}» فقط`, `In "${st.n}" only`)]); if (r < 0) return; }
+      if (r === 0) { map['set/mkc/' + k] = v; if (xOld) map['stores/' + st.id + '/x/' + k] = null; }
+      else map['stores/' + st.id + '/x/' + k] = v === m.c ? null : v;
+      putMany(map); close(); toast(tt('حُفظ القسم.', 'Section saved.'));
+    };
+  });
+}
+/* حقل بحث بزر مسح، يفلتر صفوف القائمة بدون إعادة رسم */
+function searchHtml(id){ return `<div class="field" style="box-shadow:none;margin-top:12px"><span class="sic">${icon('search')}</span><input id="${id}" placeholder="${tt('بحث', 'Search')}" maxlength="40" enterkeyhint="search" autocomplete="off" data-live="1"><button type="button" class="clr hidden" id="${id}x" aria-label="${tt('مسح النص', 'Clear text')}">${icon('x')}</button></div>`; }
+function searchWire(id, box, after){
+  const inp = $('#' + id), x = $('#' + id + 'x');
+  const run = () => { const q = nameKey(inp.value) || inp.value.trim().toLowerCase(); x.classList.toggle('hidden', !inp.value); let n = 0; $$('[data-f]', box).forEach(li => { const on = !q || li.dataset.f.includes(q); li.classList.toggle('hidden', !on); if (on) n++; }); if (after) after(inp.value, n); };
+  inp.addEventListener('input', run);
+  x.onclick = () => { inp.value = ''; run(); inp.focus(); };
+}
+/* ===== الأقسام ===== */
+function drawCats(v){
+  const all = cats(), cnt = {};
+  for (const i of items().concat(Mk.items())) if (!i.dn) cnt[i.c] = (cnt[i.c] || 0) + 1;
+  v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="${tt('رجوع', 'Back')}">${icon('back')}</a><h1 class="h1" style="flex:1">${tt('الأقسام', 'Sections')}</h1></div>
+    <p class="dhint">${tt('اضغط على القسم لتعديل اسمه ولونه. ترتيب الأقسام لكل محل من «المحلات».', "Tap a section to change its name and color. Each store's order is set in Stores.")}</p>
+    <div class="card"><ul class="list">${all.map(c => { const x = catNames(c), sub = LANG === 'en' ? x.ar : x.en; return `<li style="--cc:${catColor(c)}"><button class="cbtn" data-cedit="${esc(c)}"><i class="cdot big"></i><span class="t">${esc(catName(c))}${sub ? `<small translate="no">${esc(sub)}</small>` : ''}</span>${cnt[c] ? `<span class="n">${cnt[c]}</span>` : ''}</button>${c !== 'أخرى' ? `<button class="iconbtn" data-cdel="${esc(c)}" aria-label="${tt('حذف القسم', 'Delete section')}">${icon('trash')}</button>` : ''}</li>`; }).join('')}</ul></div>
+    <button class="btn wide" id="c-add" style="margin-top:14px">${icon('plus')}${tt('إضافة قسم', 'Add section')}</button>`;
+  $$('[data-cedit]').forEach(b => b.onclick = () => catDialog(b.dataset.cedit));
+  $$('[data-cdel]').forEach(b => b.onclick = () => delCat(b.dataset.cdel));
+  $('#c-add').onclick = () => catDialog('');
+}
+function catDialog(key){
+  const d = obj(catDefs()[key]), isNew = !key, cn = key ? catNames(key) : {ar: '', en: ''};
+  const used = new Set(cats().map(catColor));
+  let col = key ? catColor(key) : (PAL.find(p => !used.has(p)) || PAL[0]);
+  modal(`<h2>${isNew ? tt('قسم جديد', 'New section') : tt('تعديل القسم', 'Edit section')}</h2>
+    <label class="fl" for="cd-n">${tt('الاسم', 'Name')}</label><input class="inp" id="cd-n" maxlength="40" value="${esc(cn.ar)}" placeholder="${tt('مثلاً: قهوة وشاي', 'e.g. قهوة وشاي')}" translate="no">
+    <label class="fl" for="cd-en">${tt('الاسم بالإنجليزي (يظهر للسائق)', 'English name (shown to the driver)')}</label><input class="inp" id="cd-en" dir="ltr" maxlength="40" value="${esc(cn.en)}" placeholder="e.g. Coffee &amp; tea" translate="no">
+    <label class="fl">${tt('اللون', 'Color')}</label><div class="swatches" role="radiogroup">${PAL.map(p => `<button type="button" role="radio" aria-checked="${p === col}" aria-label="${p}" class="${p === col ? 'on' : ''}" style="--sw:${p}" data-col="${p}"></button>`).join('')}</div>
+    <div class="acts"><button class="btn primary" id="cd-ok">${isNew ? tt('إضافة', 'Add') : tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    $('.swatches', s).onclick = e => { const b = e.target.closest('[data-col]'); if (!b) return; col = b.dataset.col; $$('[data-col]', s).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); };
+    if (isNew) setTimeout(() => $('#cd-n', s).focus(), 60);
+    $('#cd-ok', s).onclick = () => {
+      const n = clean($('#cd-n', s).value, 40), en = clean($('#cd-en', s).value, 40);
+      if (!n) { $('#cd-n', s).focus(); toast(tt('اكتب اسم القسم.', 'Enter the section name.')); return; }
+      if (en && hasAr(en)) { $('#cd-en', s).focus(); toast(tt('اكتب الاسم بالإنجليزي بحروف إنجليزية.', 'Write the English name in English letters.')); return; }
+      if (cats().some(c => c !== key && nameKey(catNames(c).ar) === nameKey(n))) { toast(tt('يوجد قسم بهذا الاسم.', 'A section with this name already exists.')); return; }
+      if (isNew) { put('set/cats/c' + uid(6), {x: true, n, en, col, o: now()}); toast(tt('أُضيف القسم قبل «أخرى».', 'Section added before "Other".')); }
+      else {
+        const nv = Object.assign({}, d);
+        if (CATS0.includes(key) && n === key) delete nv.n; else nv.n = n;
+        if (en && en !== (CAT_EN[key] || '')) nv.en = en; else delete nv.en;
+        if (col !== (CC[key] || '')) nv.col = col; else delete nv.col;
+        put('set/cats/' + key, Object.keys(nv).length ? nv : null); toast(tt('حُفظ القسم.', 'Section saved.'));
+      }
+      close();
+    };
+  });
+}
+async function delCat(key){
+  const n = catName(key), cnt = items().filter(i => i.c === key).length + Mk.items().filter(i => i.c === key).length;
+  if (!await ask(tt('حذف القسم', 'Delete section'), tt(`«${n}» سيُحذف${cnt ? '، وأغراضه (' + countAr(cnt) + ') تنتقل إلى «أخرى»' : ''}.`, `"${n}" will be deleted${cnt ? ', and its ' + countAr(cnt) + ' move to "Other"' : ''}.`), tt('حذف', 'Delete'), true)) return;
+  const before = catDefs()[key] ? clone(catDefs()[key]) : null;
+  put('set/cats/' + key, Object.assign({}, obj(before), {del: true}));
+  toast(tt('حُذف القسم.', 'Section deleted.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('set/cats/' + key, before)});
+}
+/* ===== القاموس ===== */
+function drawDict(v){
+  const u = Object.entries(dictUser()).filter(([, x]) => x && typeof x.en === 'string' && x.en).sort((a, b) => String(a[1].n || a[0]).localeCompare(String(b[1].n || b[0]), 'ar'));
+  v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="${tt('رجوع', 'Back')}">${icon('back')}</a><h1 class="h1" style="flex:1">${tt('القاموس', 'Dictionary')}</h1></div>
+    <p class="dhint">${tt(`أسماء الأغراض بالإنجليزي، للسائق وللواجهة الإنجليزية. كلماتكم هنا تتقدم على القاموس الجاهز (${DICT0_N} كلمة) وعلى الترجمة التلقائية. وتصحيح «الاسم بالإنجليزي» في نافذة الغرض يُحفظ هنا تلقائياً.`, `English item names, for the driver and the English screens. Your words here come before the built-in dictionary (${DICT0_N} words) and automatic translation. Fixing "English name" in an item window saves it here automatically.`)}</p>
+    ${searchHtml('dc-q')}
+    <p class="fhint hidden" id="dc-b"></p>
+    <div class="card"><ul class="list" id="dc-l">${u.length ? u.map(([k, x]) => `<li data-f="${esc(k + ' ' + String(x.en).toLowerCase())}"><button class="cbtn" data-dedit="${esc(k)}"><span class="t"><span translate="no">${esc(x.n || k)}</span><small dir="ltr" translate="no">${esc(x.en)}${x.c && cats().includes(CAT_ALIAS[x.c] || x.c) ? ' · ' + esc(catName(CAT_ALIAS[x.c] || x.c)) : ''}</small></span></button><button class="iconbtn" data-ddel="${esc(k)}" aria-label="${tt('حذف', 'Delete')}">${icon('trash')}</button></li>`).join('') : `<li><span class="t" style="color:var(--muted)">${tt('لا توجد كلمات مضافة بعد.', 'No words added yet.')}</span></li>`}</ul></div>
+    <button class="btn wide" id="dc-add" style="margin-top:14px">${icon('plus')}${tt('إضافة كلمة', 'Add a word')}</button>`;
+  searchWire('dc-q', $('#dc-l'), q => {
+    const b = $('#dc-b'), k = nameKey(q), hit = k && dict0()[k], uw = k && dictUser()[k];
+    b.textContent = hit && !uw ? tt(`في القاموس الجاهز: ${hit.en}`, `In the built-in dictionary: ${hit.en}`) : '';
+    b.classList.toggle('hidden', !b.textContent);
+  });
+  $$('[data-dedit]').forEach(b => b.onclick = () => dictDialog(b.dataset.dedit));
+  $$('[data-ddel]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ddel, old = clone(dictUser()[k]);
+    put('set/dict/' + k, null); toast(tt('حُذفت الكلمة.', 'Word deleted.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('set/dict/' + k, old)});
+  });
+  $('#dc-add').onclick = () => dictDialog('', clean($('#dc-q').value, 60));
+}
+function dictDialog(key, preset = ''){
+  const x = obj(dictUser()[key]), isNew = !key;
+  const c0 = x.c && cats().includes(CAT_ALIAS[x.c] || x.c) ? (CAT_ALIAS[x.c] || x.c) : '';
+  modal(`<h2>${isNew ? tt('كلمة جديدة', 'New word') : tt('تعديل الكلمة', 'Edit word')}</h2>
+    <label class="fl" for="dd-n">${tt('الاسم بالعربي', 'Arabic name')}</label><input class="inp" id="dd-n" maxlength="60" value="${esc(x.n || preset)}" placeholder="${tt('مثلاً: خس', 'e.g. خس')}" translate="no">
+    <label class="fl" for="dd-en">${tt('الاسم بالإنجليزي', 'English name')}</label><input class="inp" id="dd-en" dir="ltr" maxlength="80" value="${esc(x.en || '')}" placeholder="e.g. Lettuce" translate="no">
+    <label class="fl" for="dd-c">${tt('القسم', 'Section')}</label><select class="inp" id="dd-c"><option value="" ${c0 ? '' : 'selected'}>${tt('تلقائي', 'Automatic')}</option>${cats().map(c => `<option value="${esc(c)}" ${c === c0 ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select>
+    <div class="acts"><button class="btn primary" id="dd-ok">${isNew ? tt('إضافة', 'Add') : tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    if (isNew) setTimeout(() => $(preset ? '#dd-en' : '#dd-n', s).focus(), 60);
+    $('#dd-ok', s).onclick = () => {
+      const n = clean($('#dd-n', s).value, 60), en = clean($('#dd-en', s).value, 80), c = $('#dd-c', s).value, k = nameKey(n);
+      if (!n || !k || !hasAr(n)) { $('#dd-n', s).focus(); toast(tt('اكتب الاسم بالعربي.', 'Enter the Arabic name.')); return; }
+      if (!en || hasAr(en)) { $('#dd-en', s).focus(); toast(tt('اكتب الاسم بالإنجليزي بحروف إنجليزية.', 'Write the English name in English letters.')); return; }
+      const map = {['set/dict/' + k]: Object.assign({n, en, at: now()}, c ? {c} : {})};
+      if (key && key !== k) map['set/dict/' + key] = null;
+      putMany(map); close(); toast(isNew ? tt('أُضيفت الكلمة.', 'Word added.') : tt('حُفظت الكلمة.', 'Word saved.'));
+    };
+  });
+}
+/* ===== ذاكرة الأغراض ===== */
+function drawMem(v){
+  const all = Object.entries(mem()).filter(([, m]) => m && typeof m.n === 'string').sort((a, b) => (Number(b[1].u) || 0) - (Number(a[1].u) || 0) || a[1].n.localeCompare(b[1].n, 'ar'));
+  v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="${tt('رجوع', 'Back')}">${icon('back')}</a><h1 class="h1" style="flex:1">${tt('ذاكرة الأغراض', 'Item memory')}</h1></div>
+    <p class="dhint">${tt(`الأغراض التي أُضيفت من قبل (${all.length})، ومنها تظهر الاقتراحات أثناء الكتابة بصورها وأقسامها. اضغط على أي غرض لتعديله.`, `Items added before (${all.length}). Suggestions while typing come from here, with their photos and sections. Tap an item to edit it.`)}</p>
+    ${all.length ? searchHtml('mm-q') : ''}
+    <div class="card"><ul class="list" id="mm-l">${all.length ? all.map(([k, m]) => `<li data-f="${esc(k + ' ' + (typeof m.en === 'string' ? m.en.toLowerCase() : ''))}"><button class="cbtn" data-medit="${esc(k)}">${/^[a-z0-9]{6,40}$/.test(m.im || '') ? `<img data-im="${esc(m.im)}" alt="">` : `<span class="ph">${icon('bag')}</span>`}<span class="t"><span translate="no">${esc(m.n)}</span><small>${esc(catName(catKey(m.c)))}${typeof m.en === 'string' && m.en ? ` · <span dir="ltr" translate="no">${esc(m.en)}</span>` : ''}</small></span></button><button class="iconbtn" data-mdel="${esc(k)}" aria-label="${tt('حذف', 'Delete')}">${icon('trash')}</button></li>`).join('') : `<li><span class="t" style="color:var(--muted)">${tt('الذاكرة فارغة.', 'The memory is empty.')}</span></li>`}</ul></div>
+    ${all.length ? `<button class="btn wide danger" id="mm-clr" style="margin-top:14px">${icon('trash')}${tt('مسح الذاكرة كلها', 'Clear all memory')}</button>` : ''}`;
+  if (all.length) searchWire('mm-q', $('#mm-l'));
+  $$('[data-medit]').forEach(b => b.onclick = () => memDialog(b.dataset.medit));
+  $$('[data-mdel]').forEach(b => b.onclick = () => {
+    const k = b.dataset.mdel, old = clone(mem()[k]);
+    put('mem/' + k, null);
+    toast(tt(`حُذف «${old.n}» من الذاكرة.`, `"${old.n}" was deleted from the memory.`), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('mem/' + k, old)});
+    if (old.im) setTimeout(() => { if (!mem()[k]) Img.gc(old.im); }, 6000);
+  });
+  const clr = $('#mm-clr'); if (clr) clr.onclick = async () => {
+    if (!await ask(tt('مسح الذاكرة كلها', 'Clear all memory'), tt(`ستُحذف كل الأغراض المحفوظة (${countAr(all.length)}) من كل الأجهزة، فلا تظهر في الاقتراحات أثناء الكتابة. القائمة نفسها لا تتغير.`, `All ${countAr(all.length)} saved items will be deleted from every device, so they stop showing as suggestions. The list itself does not change.`), tt('مسح', 'Clear'), true)) return;
+    const before = clone(mem()); put('mem', null);
+    toast(tt('مُسحت الذاكرة.', 'Memory cleared.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('mem', before)});
+    setTimeout(() => { if (!Object.keys(mem()).length) for (const m of Object.values(before)) if (m && m.im) Img.gc(m.im); }, 6000);
+  };
+}
+function memDialog(key){
+  const m = obj(mem()[key]); if (!m.n) return;
+  let imgId = /^[a-z0-9]{6,40}$/.test(m.im || '') ? m.im : '', newImg = '';
+  const c0 = catKey(m.c);
+  modal(`<h2>${tt('تعديل الغرض المحفوظ', 'Edit saved item')}</h2>
+    <label class="fl" for="me-n">${tt('الاسم', 'Name')}</label><input class="inp" id="me-n" maxlength="80" value="${esc(m.n)}" translate="no">
+    <label class="fl" for="me-en">${tt('الاسم بالإنجليزي (يظهر للسائق)', 'English name (shown to the driver)')}</label><input class="inp" id="me-en" dir="ltr" maxlength="80" value="${esc(typeof m.en === 'string' ? m.en : '')}" placeholder="${esc(enFor(m.n) && !m.en ? enFor(m.n) + tt(' (تلقائي)', ' (automatic)') : 'e.g. Milk')}" translate="no">
+    <label class="fl" for="me-c">${tt('القسم', 'Section')}</label><select class="inp" id="me-c">${cats().map(c => `<option value="${esc(c)}" ${c === c0 ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select>
+    <label class="fl">${tt('الصورة', 'Photo')}</label>
+    <div class="photo"><img id="me-img" alt="" class="zoomable ${imgId ? '' : 'hidden'}" ${imgId ? `data-im="${esc(imgId)}"` : ''}>
+      <button type="button" class="btn sm" id="me-ph">${icon('camera')}${tt('صورة', 'Photo')}</button>
+      <button type="button" class="btn sm danger ${imgId ? '' : 'hidden'}" id="me-rm">${icon('x')}${tt('إزالة', 'Remove')}</button></div>
+    <div class="acts"><button class="btn primary" id="me-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    fillImgs(s);
+    const img = $('#me-img', s), rm = $('#me-rm', s);
+    const show = src => { if (src) { img.src = src; img.classList.remove('hidden'); rm.classList.remove('hidden'); } else { img.removeAttribute('src'); img.removeAttribute('data-im'); img.classList.add('hidden'); rm.classList.add('hidden'); } };
+    const setNew = data => { newImg = data; imgId = ''; show(data); };
+    $('#me-ph', s).onclick = () => modal(`<h2>${tt('صورة الغرض', 'Item photo')}</h2><div class="phopts">${[['cam', 'camera', tt('الكاميرا', 'Camera')], ['gal', 'image', tt('من الصور', 'From photos')], ['web', 'search', tt('بحث في النت', 'Search the web')], ['pst', 'paste', tt('لصق الصورة', 'Paste photo')]].map(([k2, ic, t]) => `<button type="button" class="btn wide" data-po="${k2}">${icon(ic)}${t}</button>`).join('')}</div><div class="acts"><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s2, close2) => {
+      s2.addEventListener('click', async e => {
+        const b = e.target.closest('[data-po]'); if (!b) return; const w = b.dataset.po;
+        if (w === 'web') { close2(); webSearchDialog(clean($('#me-n', s).value) || m.n, setNew, typeof m.en === 'string' ? m.en : ''); return; }
+        if (w === 'pst') { close2(); pasteImage(setNew); return; }
+        const f = await pickFile(w === 'cam'); close2(); if (!f) return;
+        try { setNew(await fileToData(f, 800, 0.75)); } catch (err) { toast(tt('تعذّر فتح الصورة.', 'Could not open the photo.')); }
+      });
+    });
+    rm.onclick = () => { newImg = ''; imgId = ''; show(''); };
+    $('#me-ok', s).onclick = async () => {
+      const n = clean($('#me-n', s).value, 80), en = clean($('#me-en', s).value, 80), c = $('#me-c', s).value, k = nameKey(n);
+      if (!n || !k) { $('#me-n', s).focus(); toast(tt('اكتب اسم الغرض.', 'Enter the item name.')); return; }
+      if (en && hasAr(en)) { $('#me-en', s).focus(); toast(tt('اكتب الاسم بالإنجليزي بحروف إنجليزية.', 'Write the English name in English letters.')); return; }
+      if (newImg) imgId = await Img.save(newImg);
+      const nv = {n, c, at: Number(m.at) || now(), u: Number(m.u) || 1};
+      if (imgId) nv.im = imgId; if (en) nv.en = en;
+      const map = {['mem/' + k]: nv};
+      if (k !== key) { const o = obj(mem()[k]); if (o.n) nv.u += Number(o.u) || 0; map['mem/' + key] = null; }
+      putMany(map);
+      if (en && hasAr(n)) saveDict(n, en);
+      if (m.im && m.im !== imgId) Img.gc(m.im);
+      close(); toast(tt('حُفظ الغرض.', 'Item saved.'));
+    };
+  });
+}
 const GUIDE_EN = `
     <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and tap +. A number at the start becomes the quantity, like "2 milk".</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
-    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section has its own color: a dot next to its title and a line along its items.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like.</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
+    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section has its own color: a dot next to its title and a line along its items.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The box next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
     <h3>Later</h3><ul><li>An item you did not find in the store can be swiped to "Later". It moves to the folded "Later" section under the list (in shopping mode it is called "Not found: later").</li><li>When you tap "Finish shopping", postponed items go back on the list for next time. You can bring them back earlier by swiping, then "Back", or with "Bring all back".</li></ul>
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
+    <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
+    <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows brand names in all their spellings, like Fairy, Ariel and Kleenex.</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
+    <h3>Item memory</h3><ul><li>In Settings, then Item memory (admins): search, edit the name, section, English name and photo of a saved item, delete it, or "Clear all memory". Each delete has an "Undo" button.</li></ul>
     <h3>Text size</h3><ul><li>In Settings, then Text size, or at the top of shopping mode: Normal, Large or Extra large. It applies to this device only, and shopping mode is always bigger.</li></ul>
     <h3>Ordering</h3><ul><li>Lists, stores and each store's sections are ordered by dragging: hold ≡ for a moment, then drag. After a move, an "Undo" button shows for a few seconds.</li></ul>
     <h3>You may need</h3><ul><li>The app learns how often you buy each item and suggests it when it is due. X hides the suggestion for a while.</li></ul>
-    <h3>Matbakhi and the driver link</h3><ul><li>After linking, the Matbakhi weekly shopping list shows in the first list, and "Bought" marks reach Matbakhi.</li><li>The driver link opens without the app, in English, and shows only the items with "Show in driver link" turned on.</li><li>"Choose for the driver" on the list page: tick the items the driver should buy (Matbakhi items too), or "Select all", then Save. Every family member can do it.</li><li>"Save and send to the driver" saves, then opens sharing (WhatsApp and others) with the link. On a computer the link is copied.</li></ul>
+    <h3>Matbakhi and the driver link</h3><ul><li>After linking, the Matbakhi weekly shopping list shows in the first list, and "Bought" marks reach Matbakhi.</li><li>The driver link opens without the app, in English, and shows only the items with "Show in driver link" turned on.</li><li>"Choose for the driver" on the list page: tick the items the driver should buy (Matbakhi items too), or "Select all", then Save. Every family member can do it.</li><li>"Save and send to the driver" saves, then opens sharing (WhatsApp and others) with the link. On a computer the link is copied.</li><li>In "Choose for the driver", each item shows where it came from: "Matbakhi" or the name of who added it.</li><li>The English names are prepared on your device before sending. If the translation is late, the driver page tries again by itself.</li></ul>
     <h3>Language</h3><ul><li>In Settings, then Language, each device chooses Arabic or English. The choice applies to this device only.</li></ul>
     <h3>Family</h3><ul><li>Each new device sends a join request, and gets in only after an admin approves it in Settings, then Family and devices.</li><li>If the app is deleted from the Home Screen, the device needs a new approval, unless it is moved with a transfer code.</li><li>"Synced" means the device is connected and receiving updates. "Connecting…" means the app is reconnecting by itself.</li><li>The devices list shows when each device was last connected, so an old device is easy to spot and remove.</li></ul>
     <h3>Moving this device</h3><ul><li>Before deleting the app from the Home Screen (to change the icon, for example): in Settings, then Move this device, copy the code and keep it in Notes.</li><li>After adding the app again, tap "I have a transfer code" on the start screen and paste it. The device comes back with the same name and permissions. Do not send the code to anyone. The Gemini key is entered again.</li></ul>
@@ -2390,17 +2901,20 @@ function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
     <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط +. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب.</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
-    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>لكل قسم لون خاص: نقطة بجانب عنوانه، وخط على طرف أغراضه.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها.</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
+    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>لكل قسم لون خاص: نقطة بجانب عنوانه، وخط على طرف أغراضه.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>المربع بجانب الغرض يعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
+    <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
+    <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
+    <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
     <h3>مطبخي</h3><ul><li>بعد الربط تظهر مشتريات الأسبوع من مطبخي في القائمة الأولى مع علامة «مطبخي»، وعلامة «تم الشراء» تصل إلى مطبخي.</li><li>أغراض مطبخي يمكن اختيارها للسائق أيضاً، وعندما يشطبها السائق تصل علامة «تم الشراء» إلى مطبخي.</li></ul>
-    <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق (ومنها أغراض مطبخي)، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li><li>«حفظ وإرسال للسائق» يحفظ ثم يفتح المشاركة (واتساب وغيره) مع الرابط. وفي الكمبيوتر يُنسخ الرابط.</li></ul>
+    <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق (ومنها أغراض مطبخي)، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li><li>«حفظ وإرسال للسائق» يحفظ ثم يفتح المشاركة (واتساب وغيره) مع الرابط. وفي الكمبيوتر يُنسخ الرابط.</li><li>في نافذة «اختيار للسائق» يظهر مصدر كل غرض: «مطبخي» أو اسم من أضافه.</li><li>الأسماء الإنجليزية تُجهّز في جهازك قبل الإرسال، وإذا تأخرت الترجمة تعيد صفحة السائق المحاولة وحدها.</li></ul>
     <h3>اللغة</h3><ul><li>من «الإعدادات» ثم «اللغة» يختار كل جهاز العربية أو الإنجليزية. الاختيار لهذا الجهاز فقط.</li></ul>
     <h3>العائلة</h3><ul><li>كل جهاز جديد يرسل طلب انضمام، ولا يدخل إلا بموافقة مشرف من «الإعدادات» ثم «العائلة والأجهزة».</li><li>إذا حُذف التطبيق من الشاشة الرئيسية، يحتاج الجهاز موافقة جديدة، إلا إذا نُقل برمز النقل.</li><li>«متزامن» يعني أن الجهاز متصل ويستقبل التحديثات. «جارٍ الاتصال…» يعني أن التطبيق يعيد الاتصال تلقائياً.</li><li>قائمة الأجهزة تبيّن آخر اتصال لكل جهاز، ليسهل معرفة الجهاز القديم وإزالته.</li></ul>
     <h3>نقل الجهاز</h3><ul><li>قبل حذف التطبيق من الشاشة الرئيسية (لتغيير الأيقونة مثلاً): من «الإعدادات» ثم «نقل الجهاز» انسخ الرمز واحفظه في الملاحظات.</li><li>بعد إضافة التطبيق من جديد اضغط «لدي رمز نقل» في شاشة البداية والصق الرمز، فيرجع الجهاز بنفس اسمه وصلاحياته. لا ترسل الرمز لأحد. مفتاح Gemini يُكتب من جديد.</li></ul>
@@ -2607,14 +3121,16 @@ function drawDriver(v){
   if (!DV.ok) { v.innerHTML = `<div class="empty">Loading…</div>`; return; }
   /* الاسم بالإنجليزي: المحفوظ مع الغرض، وإلا ترجمة تلقائية، وإلا العربي */
   const enOf = t => !t ? '' : hasAr(t) ? (Tr.peek(t) || t) : t;
-  const d = obj(DV.data), list = Object.entries(obj(d.i)).filter(([, x]) => x && typeof x.n === 'string').map(([id, x]) => ({id, n: x.n, en: typeof x.en === 'string' && x.en ? x.en : '', q: String(x.q || ''), nt: String(x.nt || ''), c: CATS.includes(x.c) ? x.c : 'أخرى', k: id in DV.pend ? DV.pend[id] : x.k === true, m: okImg(obj(d.m)[id]) ? d.m[id] : ''}));
+  const d = obj(DV.data), list = Object.entries(obj(d.i)).filter(([, x]) => x && typeof x.n === 'string').map(([id, x]) => { const c = typeof x.c === 'string' && x.c ? (CAT_ALIAS[x.c] || x.c) : 'أخرى', co = typeof x.co === 'number' && x.co >= 0 ? x.co : CATS0.indexOf(c); return {id, n: x.n, en: typeof x.en === 'string' && x.en && !hasAr(x.en) ? x.en : '', q: String(x.q || ''), nt: String(x.nt || ''), c, ce: typeof x.ce === 'string' && x.ce && !hasAr(x.ce) ? x.ce : (CAT_EN[c] || 'Other'), co: co < 0 ? 900 : co, k: id in DV.pend ? DV.pend[id] : x.k === true, m: okImg(obj(d.m)[id]) ? d.m[id] : ''}; });
   if (!d.i && !d.at) { v.innerHTML = `<div class="empty">${icon('link')}<div>This link is not valid, or it has been stopped.</div></div>`; return; }
-  const row = x => { const p = x.en || (hasAr(x.n) ? Tr.peek(x.n) : '') || x.n; const extra = [enOf(x.nt)].filter(Boolean);
+  const row = x => { const p = x.en || (hasAr(x.n) ? (enFor(x.n) || Tr.peek(x.n)) : '') || x.n; const extra = [enOf(x.nt)].filter(Boolean);
     return `<li class="row ${x.k ? 'done' : ''}" data-did="${esc(x.id)}"><button class="bxb" data-dk aria-label="Bought"><span class="bx">${icon('check')}</span></button>${x.m ? `<img class="th" src="${x.m}" alt="">` : ''}<span class="rtx"><span class="nm">${esc(p)}${qtyHtml(enOf(x.q))}${p !== x.n ? `<span class="alt" lang="ar">${esc(x.n)}</span>` : ''}</span>${extra.length ? `<span class="sub">${extra.map(esc).join(' · ')}</span>` : ''}</span></li>`; };
   const act = list.filter(x => !x.k), dn = list.filter(x => x.k);
-  const by = {}; act.forEach(x => (by[x.c] = by[x.c] || []).push(x));
+  const by = {}, ord = {}; act.forEach(x => { (by[x.c] = by[x.c] || []).push(x); ord[x.c] = Math.min(x.co, ord[x.c] == null ? 999 : ord[x.c]); });
+  /* الاسم اللي ما وصلته ترجمة: نعيد المحاولة بعد شوي بدل ما يبقى بالعربي */
+  if (list.some(x => !x.en && hasAr(x.n) && !enFor(x.n) && typeof Tr.c['en|' + x.n] !== 'string') && !DV.rt) DV.rt = setTimeout(() => { DV.rt = 0; render(); }, 20000);
   v.innerHTML = `<div class="topbar"><h1 class="brand">Shopping list</h1></div><p style="color:var(--muted);font-size:16px;margin:4px 0 0">Tick the box after you buy each item.</p>
-    ${CATS.filter(c => by[c]).map(c => `<div class="sec"><div class="sec-h">${esc(CAT_EN[c] || c)}</div><ul class="rows">${by[c].map(row).join('')}</ul></div>`).join('')}
+    ${Object.keys(by).sort((a, b) => ord[a] - ord[b]).map(c => `<div class="sec"><div class="sec-h">${esc(by[c][0].ce)}</div><ul class="rows">${by[c].map(row).join('')}</ul></div>`).join('')}
     ${!act.length ? `<div class="empty">${icon('check')}<div>${list.length ? 'All items are bought. Thank you.' : 'No items right now.'}</div></div>` : ''}
     ${dn.length ? `<div class="sec"><div class="sec-h">Bought (${dn.length})</div><ul class="rows">${dn.map(row).join('')}</ul></div>` : ''}`;
   v.onclick = e => {
@@ -2633,7 +3149,7 @@ function boot(){
   I18N.start(); Swipe.init();
   setTimeout(() => Upd.check(), 4000);
   if (DRIVER) { render(); return; }
-  if (!fbCfg()) { S.mode = 'local'; if (S.me.n) ensureDefaults(); checkP(); render(); Arab.retry(); return; }
+  if (!fbCfg()) { S.mode = 'local'; if (S.me.n) { ensureDefaults(); migrate15(); } checkP(); render(); Arab.retry(); return; }
   const a = lsJSON(LS.auth, null);
   if (a && a.uid && S.me.r) { S.mode = 'cloud'; render(); Cloud.live(); Cloud.flush(); Img.flush(); Prices.flush(); Mk.start(); Mk.flush(); checkMember(); checkP(); }
   else { render(); checkMember(); }
