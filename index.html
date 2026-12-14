@@ -461,6 +461,17 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 .prow.good{background:var(--good-bg);border-radius:12px;padding:8px 10px;border-top-color:transparent}
 .prow.good .pv b{color:var(--good)}
 .prow.good+.prow{border-top-color:transparent}
+.prow.sv{flex-direction:column;align-items:stretch;gap:6px;padding:10px 2px}
+.prow .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prow .pnm{min-width:0;overflow-wrap:anywhere}
+.prow .ph .save{flex:none;white-space:nowrap}
+.stb{display:flex;flex-direction:column;font-size:calc(14px * var(--k))}
+.stb>span{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:4px 8px;border-radius:8px}
+.stb>span>span{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.stb .h{color:var(--muted);font-size:calc(12.5px * var(--k))}
+.stb .g{background:var(--good-bg);color:var(--good);font-weight:700}
+.stb small,.prow.sv>small{display:block;font-size:calc(12.5px * var(--k));color:var(--muted);font-weight:500}
+.prow.sv>small{padding:0 8px}
 .plbl{font-size:calc(14px * var(--k));color:var(--muted);margin:12px 0 2px;font-weight:500}
 .pfil{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .pfil .chip{min-height:44px}
@@ -484,8 +495,10 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 .rcalc{margin-top:10px;background:var(--tag-bg);color:var(--tag-text);border-radius:10px;padding:8px 12px;font-weight:600;font-size:calc(14.5px * var(--k));line-height:1.6}
 .rcalc:empty{display:none}
 /* خانة التاريخ في iOS ما تطلع برا الشاشة (1.7.1) */
-input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:start}
-input[type=date].inp::-webkit-date-and-time-value{text-align:start;margin:0}
+.datebox{position:relative;min-width:0}
+.datebox>span{display:flex;align-items:center;white-space:nowrap}
+.datebox>input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;border:0;opacity:0;font-size:16px}
+.datebox:focus-within>span{border-color:var(--primary)}
 .rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);padding:0 14px 10px}
 .ac.sm{margin:6px 0 0}
 .ac.sm button{min-height:calc(48px * var(--k));justify-content:space-between}
@@ -550,7 +563,7 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:start;margin:0}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -811,7 +824,7 @@ function dayStart(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); return d.ge
 function endOfDay(t){ const d = new Date(t); d.setHours(23, 59, 59, 999); return d.getTime(); }
 function dueIn(ud){ return Math.round((dayStart(ud) - dayStart(now())) / DAY); }
 function dueLabel(ud){ const n = dueIn(ud); if (LANG === 'en') return n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + daysAr(n); return n < 0 ? 'متأخر' : n === 0 ? 'اليوم' : n === 1 ? 'غداً' : 'خلال ' + daysAr(n); }
-function fmtDate(t){ try { return new Date(t).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'ar-KW-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (e) { return new Date(t).toISOString().slice(0, 10); } }
+function fmtDate(t){ const d = new Date(t), z = n => String(n).padStart(2, '0'); return isNaN(d) ? '' : `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}`; }
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function deviceName(){
   const ua = navigator.userAgent || '';
@@ -3113,7 +3126,7 @@ function drawGuide(v){
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
-    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج سطران: «دفعت» كم وفي أي محل، و«نفس الكمية بأرخص سعر» كم ومن أي حجم ومحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
+    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج جدول صغير: «الحجم»، و«دفعت»، وسعر الوحدة، والسطر الأخضر هو الأرخص، ومعه اسم المحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3478,8 +3491,8 @@ const PR = {
       const bb = bestP[b.pk]; if (!bb) continue;
       const d = b.p - b.a * bb.up; if (!(d > 0.0005)) continue;
       save += d;
-      const e = P[b.pk] = P[b.pk] || {pk: b.pk, n: b.pn, best: bb, save: 0, paid: 0, cnt: 0, ss: new Set()};
-      e.save += d; e.paid += b.p; e.cnt++; e.ss.add(b.s);
+      const e = P[b.pk] = P[b.pk] || {pk: b.pk, n: b.pn, best: bb, save: 0, paid: 0, rows: []};
+      e.save += d; e.paid += b.p; e.rows.push(b);
     }
     const prods = Object.values(P).map(e => Object.assign(e, {save: r3(e.save), paid: r3(e.paid), would: r3(e.paid - e.save)})).filter(e => e.save > 0.0005).sort((a, b) => b.save - a.save);
     return {byS, bestP, inP, prods, save: r3(save), stores: Object.keys(byS).length};
@@ -3497,12 +3510,13 @@ const PR = {
     one.sort(byN); none.sort(byN);
     return {main, one, none, total: r3(total)};
   },
-  /* سطر التوفير (1.7.1، الشكل 1): دفعت كذا، ونفس الكمية بأرخص سعر لنفس المنتج */
+  /* التوفير جدول صغير (1.7.2): الحجم، ودفعت، وسعر الوحدة، والأرخص بالأخضر */
   tip(o, p){
-    const b = p.best, v = n => `<bdi dir="ltr">${Number(n).toFixed(3)}</bdi>`, sz = buyLabel(b.x);
-    const l1 = `دفعت ${v(p.paid)}${p.ss.size === 1 ? ' في ' + esc([...p.ss][0]) : ''}${p.cnt > 1 ? ' (' + esc(timesAr(p.cnt)) + ')' : ''}`;
-    const l2 = `نفس الكمية بأرخص سعر: ${v(p.would)} (${sz ? 'سعر ' + esc(sz) + ' ' : ''}في ${esc(b.s)})`;
-    return `<small>${l1}</small><small>${l2}</small>`;
+    const b = p.best, v = n => `<bdi dir="ltr">${Number(n).toFixed(3)}</bdi>`, lab = x => buyLabel(x.x) || 'حبة';
+    const seen = new Set(), rows = p.rows.slice().sort((x, y) => y.up - x.up).filter(x => { const k = [x.s, lab(x), x.p].join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3).concat(b);
+    const many = new Set(rows.map(x => x.s)).size > 1;
+    const tr = x => `<span class="${x === b ? 'g' : ''}"><span>${esc(lab(x))}${many ? `<small>${esc(x.s)}</small>` : ''}</span><span>${v(x.p)}</span><span>${v(x.up * o.f)}</span></span>`;
+    return `<span class="stb"><span class="h"><span>الحجم</span><span>دفعت</span><span>${o.uw}</span></span>${rows.map(tr).join('')}</span>${many ? '' : `<small>${esc(b.s)}</small>`}`;
   },
   /* تلميح القائمة: لو الغرض أرخص في محل غير المحل المختار */
   hint(n){
@@ -3560,7 +3574,7 @@ function wirePg(root){ $$('[data-pg]', root).forEach(b => b.onclick = () => goSu
 /* صف صنف: مع التوفير (sv) أو مع أرخص سعر */
 function prRow(e, sv){
   const {o, p} = e, b = o.buys[0];
-  if (sv) return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(p.n)}</span>${PR.tip(o, p)}</span><span class="pv"><span class="save">وفّر <bdi dir="ltr">${p.save.toFixed(3)}</bdi></span></span></button>`;
+  if (sv) return `<button type="button" class="prow sv" data-pg="${esc(o.gk)}"><span class="ph"><span class="pnm" translate="no">${esc(p.n)}</span><span class="save">وفّر <bdi dir="ltr">${p.save.toFixed(3)}</bdi></span></span>${PR.tip(o, p)}</button>`;
   return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.label)}</span><small>آخر سعر في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv"><span class="flip">${icon('back')}</span></span></button>`;
 }
 const prodsAr = n => n === 2 ? 'منتجان' : n <= 10 ? n + ' منتجات' : n + ' منتجاً';
@@ -3770,13 +3784,17 @@ function receiptDialog(id, r){
     ${hasImg || r.th ? `<img class="rimg zoomable" id="r-img" src="${r.img || r.th || ''}" alt="صورة الفاتورة">` : ''}
     <div id="r-vf"></div>
     <div class="row2"><div><label class="fl" for="r-s">المحل</label><select class="inp" id="r-s"><option value="">غير محدد</option>${st.map(s => `<option value="${esc(s)}" ${s === r.s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-    <div><label class="fl" for="r-d">التاريخ</label><input class="inp" type="date" id="r-d" value="${ds}"></div></div>
+    <div><label class="fl" for="r-d">التاريخ</label><div class="datebox"><span class="inp" aria-hidden="true"><bdi dir="ltr" id="r-dt">${fmtDate(r.at)}</bdi></span><input type="date" id="r-d" value="${ds}"></div></div></div>
     <label class="fl" for="r-t">الإجمالي (د.ك)</label><input class="inp" id="r-t" inputmode="decimal" value="${r.t ? Number(r.t).toFixed(3) : ''}" style="direction:ltr;text-align:right">
     <label class="fl">الأغراض</label><div id="r-rows"></div>
     <button type="button" class="btn sm" id="r-add" style="margin-top:8px">${icon('plus')}سطر</button>
     <p id="r-sum" style="font-size:14px"></p>
     <div class="acts"><button class="btn primary" id="r-save">حفظ</button>${id ? `<button class="btn danger" id="r-del">${icon('trash')}حذف</button>` : ''}<button class="btn" data-close>إلغاء</button></div>`, (s, close) => {
-    const box = $('#r-rows', s), vf = $('#r-vf', s), tin = $('#r-t', s);
+    const box = $('#r-rows', s), vf = $('#r-vf', s), tin = $('#r-t', s), din = $('#r-d', s);
+    /* التاريخ يظهر بالأرقام (1.7.2)، والخانة الأصلية شفافة فوقه */
+    const showDate = () => { $('#r-dt', s).textContent = din.value ? fmtDate(new Date(din.value + 'T12:00:00').getTime()) : 'اختر التاريخ'; };
+    din.addEventListener('input', showDate); din.addEventListener('change', showDate);
+    din.addEventListener('click', () => { if (matchMedia('(pointer: fine)').matches) { try { din.showPicker(); } catch (e) {} } });
     /* صورة الفاتورة المحفوظة: الصغيرة أول، والكبيرة تنزل لما تنفتح */
     if (!imgData && r.im && id) Prices.getImg(id).then(v => { if (v) { imgData = v; const im = $('#r-img', s); if (im) im.src = v; paintVf(); } });
     let openRow = null, pool = null, sres = [];
