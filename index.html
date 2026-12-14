@@ -483,6 +483,9 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 .seg button.on{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
 .rcalc{margin-top:10px;background:var(--tag-bg);color:var(--tag-text);border-radius:10px;padding:8px 12px;font-weight:600;font-size:calc(14.5px * var(--k));line-height:1.6}
 .rcalc:empty{display:none}
+/* خانة التاريخ في iOS ما تطلع برا الشاشة (1.7.1) */
+input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:start}
+input[type=date].inp::-webkit-date-and-time-value{text-align:start;margin:0}
 .rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);padding:0 14px 10px}
 .ac.sm{margin:6px 0 0}
 .ac.sm button{min-height:calc(48px * var(--k));justify-content:space-between}
@@ -547,7 +550,7 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1782,7 +1785,7 @@ function parseJsonLoose(t){
   if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
   return null;
 }
-const RECEIPT_SCHEMA = {type: 'OBJECT', properties: {store: {type: 'STRING'}, date: {type: 'STRING'}, total: {type: 'NUMBER'}, items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, cat: {type: 'STRING'}, g: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['name', 'price']}}, count: {type: 'INTEGER'}}, required: ['items']};
+const RECEIPT_SCHEMA = {type: 'OBJECT', properties: {store: {type: 'STRING'}, date: {type: 'STRING'}, total: {type: 'NUMBER'}, items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, cat: {type: 'STRING'}, g: {type: 'STRING'}, prod: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['name', 'price']}}, count: {type: 'INTEGER'}}, required: ['items']};
 const RECEIPT_PROMPT = `Read this supermarket receipt from Kuwait (a co-operative society or a market). Prices are in Kuwaiti dinars with 3 decimals.
 Return JSON: store (the store name as printed), date (YYYY-MM-DD, or empty), total (the final amount paid), items: [{name, price, qty}].
 - price is the line total for that product after any discount shown right under it. qty is the count or weight (1 if not shown).
@@ -1792,7 +1795,11 @@ Return JSON: store (the store name as printed), date (YYYY-MM-DD, or empty), tot
 /* وصف الاسم العام والحجم لـ Gemini (1.7.0) */
 const SIZE_RULES = `- g: the general product type in short simple Arabic, without brand, size, flavor or package, so the same product from different brands matches (for example: حليب، أرز بسمتي، مايونيز، خبز توست، بيض، ماء).
 - size: the size of ONE piece as written in the name, number only (0 if not written). unit: one of kg, g, l, ml, pc (pc for a count of pieces, like 30 eggs). Empty if no size.
-- pack: the number of pieces in a multipack, for example 4 for "4x1L" or "6 × 330 مل" (1 if not a multipack).`;
+- pack: the number of pieces in a multipack, for example 4 for "4x1L" or "6 × 330 مل" (1 if not a multipack).
+- prod: the specific product in short Arabic: brand and product type, with the flavor or variant when it makes a different product (for example: حليب المراعي كامل الدسم، نم 2 سوفت، ويردرس بحشوة الكريمة). Without size, weight, count, pack or offer words (like 3+1 or مجاناً). The same product must get the same prod on every receipt, whatever its size.
+- Sheets, layers and ply are not a size. For tissues, napkins, toilet paper and kitchen rolls the piece is the box or the roll: size 0 and unit empty, never the number of sheets.`;
+/* الأوراق والطبقات مو حجم (1.7.1): المناديل تنحسب بالعلبة أو الرول */
+const sheetLike = n => /ورق|منديل|مناديل|محارم|طبقة|طبقات|sheet|ply|pulls?\b/i.test(String(n || ''));
 
 /* ===== شاشة مضاءة في وضع التسوق ===== */
 const Wake = {
@@ -3106,7 +3113,7 @@ function drawGuide(v){
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
-    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صنف واحد)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب الأصناف من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة في آخر 3 شهور، من أي محل وبأي حجم. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل بالأخضر، وكل مرات الشراء. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان الغرض أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
+    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج سطران: «دفعت» كم وفي أي محل، و«نفس الكمية بأرخص سعر» كم ومن أي حجم ومحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3302,7 +3309,7 @@ function drawPrices(v){
     <div class="card"><h3>الأسعار<small>آخر 3 شهور</small></h3>
       <div class="field" style="box-shadow:none"><input id="pr-q" placeholder="ابحث باسم الصنف" maxlength="40" data-live="1" enterkeyhint="search"><button type="button" class="clr hidden" id="pr-qx" aria-label="مسح النص">${icon('x')}</button></div>
       <div id="pr-res"></div>
-      ${top3.length ? `<div class="plbl">أكثر ما يمكن توفيره</div>${top3.map(e => prRow(e, true)).join('')}` : '<p>عندما تشتري الصنف نفسه من أكثر من محل أو بأكثر من حجم، تظهر هنا الأصناف التي يمكن توفير سعرها.</p>'}
+      ${top3.length ? `<div class="plbl">أكثر ما يمكن توفيره</div>${top3.map(e => prRow(e, true)).join('')}` : '<p>عندما تشتري المنتج نفسه من أكثر من محل أو بأكثر من حجم، تظهر هنا المنتجات التي يمكن توفير سعرها.</p>'}
       <button type="button" class="btn wide" id="pr-rep" style="margin-top:10px">تقرير الأسعار كامل${flip}</button></div>
     <div class="card"><h3>مفتاح Gemini</h3><p>يبقى في هذا الجهاز فقط، ولا يُرسل للعائلة.</p>
       <div class="field" style="box-shadow:none"><input id="pr-k" type="password" value="${esc(Gemini.key())}" placeholder="الصق المفتاح هنا" autocomplete="off" data-live="1"><button type="button" class="clr" id="pr-eye" aria-label="إظهار المفتاح">${icon('eye')}</button></div>
@@ -3327,7 +3334,7 @@ function drawPrices(v){
     const k = nameKey(q.value); if (!k) { res.innerHTML = ''; return; }
     const seen = new Set(), out = [];
     for (const o of PR.all()) if (!seen.has(o.gk) && (o.gk.includes(k) || [...o.names].some(n => n.includes(k)))) { seen.add(o.gk); out.push(o); }
-    res.innerHTML = out.length ? out.slice(0, 8).map(o => { const c = PR.calc(o, now() - 92 * DAY, now() + DAY, ''), b = c.best || o.buys[0]; return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.n)}</span><small>${c.stores > 1 ? 'أرخص في ' : ''}${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv flip">${icon('back')}</span></button>`; }).join('') : '<p>لا توجد نتائج.</p>';
+    res.innerHTML = out.length ? out.slice(0, 8).map(o => { const b = o.buys[0], np = new Set(o.buys.map(x => x.pk)).size; return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.n)}</span><small>${np > 1 ? esc(prodsAr(np)) + ' · ' : ''}آخر سعر في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv flip">${icon('back')}</span></button>`; }).join('') : '<p>لا توجد نتائج.</p>';
     wirePg(res);
   };
   q.addEventListener('input', search);
@@ -3354,8 +3361,9 @@ function normU(s){
 function sizeFrom(x, f, fix){
   f = f || {};
   const g = clean(f.g || '', 60); if (g) x.g = g;
+  const pd = clean(f.prod || '', 80); if (pd) x.pd = pd;
   const u = normU(f.unit), z = Number(f.size);
-  if (u && z > 0) { x.z = r3(z); x.u = u; } else if (!fix) { x.z = 0; x.u = ''; }
+  if (u && z > 0 && !(u === 'pc' && sheetLike(x.n))) { x.z = r3(z); x.u = u; } else if (!fix) { x.z = 0; x.u = ''; }
   const b = Math.round(Number(f.pack)); if (b >= 1) x.b = b; else if (!fix) x.b = 1;
   return x;
 }
@@ -3363,6 +3371,7 @@ function sizeFrom(x, f, fix){
 function lineNorm(x){
   const o = {n: x.n, p: Number(x.p) || 0, q: Number(x.q) || 0, c: typeof x.c === 'string' ? x.c : '', f: typeof x.f === 'string' ? x.f : '', m: Number(x.m) || 0};
   if (typeof x.g === 'string') o.g = x.g;
+  if (typeof x.pd === 'string') o.pd = x.pd;
   if (UNITS[x.u] && Number(x.z) > 0) { o.z = Number(x.z); o.u = x.u; }
   if (Number(x.b) > 1) o.b = Math.round(Number(x.b));
   if (x.w === 'j' || x.w === 'm') o.w = x.w;
@@ -3372,6 +3381,7 @@ function lineNorm(x){
 /* الحفظ من نافذة الفاتورة. g غير موجود = ينتظر Gemini، والفارغ بعد تعديل يدوي = اسم السطر نفسه */
 function lineOut(o, x){
   if (x.g) o.g = clean(x.g, 60); else if (x.gm) o.g = x.n;
+  if (typeof x.pd === 'string') o.pd = clean(x.pd, 80);
   if (Number(x.z) > 0 && UNITS[x.u]) { o.z = r3(x.z); o.u = x.u; }
   if (Number(x.b) > 1) o.b = Math.round(Number(x.b));
   if (x.w === 'j' || x.w === 'm') o.w = x.w;
@@ -3417,11 +3427,11 @@ function gMemo(){
   const memo = {};
   for (const r of Prices.receipts()) for (const x of r.it) {
     const k = nameKey(x.n); if (!x.gm || !k || (memo[k] && memo[k].gm >= x.gm)) continue;
-    const o = {gm: x.gm, g: x.g || '', z: Number(x.z) || 0, u: x.u || '', b: Number(x.b) || 1}; if (x.w) o.w = x.w; memo[k] = o;
+    const o = {gm: x.gm, g: x.g || '', z: Number(x.z) || 0, u: x.u || '', b: Number(x.b) || 1}; if (x.w) o.w = x.w; if (typeof x.pd === 'string') o.pd = x.pd; memo[k] = o;
   }
   return memo;
 }
-const FILL_SCHEMA = {type: 'OBJECT', properties: {items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, g: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['i', 'g']}}}, required: ['items']};
+const FILL_SCHEMA = {type: 'OBJECT', properties: {items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, g: {type: 'STRING'}, prod: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['i', 'g']}}}, required: ['items']};
 const PR = {
   /* كل الأصناف: مجموعة لكل اسم عام ونوع وحدة */
   all(){
@@ -3433,8 +3443,10 @@ const PR = {
       const m = lineAmt(x); if (!(m.a > 0)) continue;
       const key = gk + '|' + m.d;
       const o = g[key] = g[key] || {key, gk, d: m.d, buys: [], names: new Set(), maxS: 0};
-      o.buys.push({r, x, s: r.s || 'غير محدد', at: r.at, p: x.p, a: m.a, up: x.p / m.a, j: isBulk(x)});
-      o.names.add(nameKey(x.n)); o.maxS = Math.max(o.maxS, sizeBase(x));
+      /* المنتج (1.7.1): الماركة والنوع. المقارنة والتوفير بين نفس المنتج بس، وبدونه اسم السطر */
+      const pn = clean(x.pd || '', 80) || x.n, pk = nameKey(pn) || nameKey(x.n);
+      o.buys.push({r, x, s: r.s || 'غير محدد', at: r.at, p: x.p, a: m.a, up: x.p / m.a, j: isBulk(x), pn, pk});
+      o.names.add(nameKey(x.n)); o.names.add(pk); o.maxS = Math.max(o.maxS, sizeBase(x));
     }
     const list = Object.values(g), dims = {};
     for (const o of list) dims[o.gk] = (dims[o.gk] || 0) + 1;
@@ -3455,56 +3467,68 @@ const PR = {
     return [new Date(y, mo, 1).getTime(), new Date(y, mo + 1, 1).getTime()];
   },
   /* أرخص سعر وحدة لكل محل في 3 شهور تنتهي بآخر الفترة، والتوفير على مشتريات الفترة */
+  /* 1.7.1: الأرخص لكل منتج (pk)، والتوفير = المدفوع − نفس الكمية بأرخص سعر لنفس المنتج */
   calc(o, from, to, st){
     const ref = o.buys.filter(b => b.at >= to - 92 * DAY && b.at < to);
     const byS = {}; for (const b of ref) if (!byS[b.s] || b.up < byS[b.s].up) byS[b.s] = b;
-    let best = null; for (const b of ref) if (!best || b.up < best.up) best = b;
+    const bestP = {}; for (const b of ref) if (!bestP[b.pk] || b.up < bestP[b.pk].up) bestP[b.pk] = b;
     const inP = o.buys.filter(b => b.at >= from && b.at < to && (!st || b.s === st));
-    let save = 0; if (best) for (const b of inP) { const d = b.p - b.a * best.up; if (d > 0.0005) save += d; }
-    return {best, byS, inP, save: r3(save), stores: Object.keys(byS).length};
+    const P = {}; let save = 0;
+    for (const b of inP) {
+      const bb = bestP[b.pk]; if (!bb) continue;
+      const d = b.p - b.a * bb.up; if (!(d > 0.0005)) continue;
+      save += d;
+      const e = P[b.pk] = P[b.pk] || {pk: b.pk, n: b.pn, best: bb, save: 0, paid: 0, cnt: 0, ss: new Set()};
+      e.save += d; e.paid += b.p; e.cnt++; e.ss.add(b.s);
+    }
+    const prods = Object.values(P).map(e => Object.assign(e, {save: r3(e.save), paid: r3(e.paid), would: r3(e.paid - e.save)})).filter(e => e.save > 0.0005).sort((a, b) => b.save - a.save);
+    return {byS, bestP, inP, prods, save: r3(save), stores: Object.keys(byS).length};
   },
   report(per, st){
     const [from, to] = this.range(per), main = [], one = [], none = []; let total = 0;
     for (const o of this.all()) {
       const c = this.calc(o, from, to, st); if (!c.inP.length) continue;
       const e = {o, c};
-      if (c.save > 0.0005) { main.push(e); total += c.save; } else if (c.stores <= 1) one.push(e); else none.push(e);
+      if (c.prods.length) for (const p of c.prods) { main.push({o, c, p}); total += p.save; }
+      else if (c.stores <= 1) one.push(e); else none.push(e);
     }
-    main.sort((a, b) => b.c.save - a.c.save);
+    main.sort((a, b) => b.p.save - a.p.save);
     const byN = (a, b) => a.o.label.localeCompare(b.o.label, 'ar');
     one.sort(byN); none.sort(byN);
     return {main, one, none, total: r3(total)};
   },
-  /* سبب التوفير: محل أرخص، أو حجم أوفر، أو سعر أقل في نفس المحل */
-  tip(o, c){
-    const b = c.best; if (!b) return '';
-    const ux = `<bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}`, exp = c.inP.filter(x => x.up > b.up + 1e-9);
-    if (exp.some(x => x.s !== b.s)) return `أرخص في ${esc(b.s)}: ${ux}`;
-    const sz = buyLabel(b.x);
-    if (sz && exp.some(x => buyLabel(x.x) !== sz)) return `حجم ${esc(sz)} أوفر: ${ux}`;
-    return `أقل سعر في ${esc(b.s)}: ${ux}`;
+  /* سطر التوفير (1.7.1، الشكل 1): دفعت كذا، ونفس الكمية بأرخص سعر لنفس المنتج */
+  tip(o, p){
+    const b = p.best, v = n => `<bdi dir="ltr">${Number(n).toFixed(3)}</bdi>`, sz = buyLabel(b.x);
+    const l1 = `دفعت ${v(p.paid)}${p.ss.size === 1 ? ' في ' + esc([...p.ss][0]) : ''}${p.cnt > 1 ? ' (' + esc(timesAr(p.cnt)) + ')' : ''}`;
+    const l2 = `نفس الكمية بأرخص سعر: ${v(p.would)} (${sz ? 'سعر ' + esc(sz) + ' ' : ''}في ${esc(b.s)})`;
+    return `<small>${l1}</small><small>${l2}</small>`;
   },
   /* تلميح القائمة: لو الغرض أرخص في محل غير المحل المختار */
   hint(n){
     const k = nameKey(n), st = curStore(); if (!k || !st) return '';
     const os = this.all().filter(o => o.gk === k || o.names.has(k)); if (!os.length) return '';
     const o = os.slice().sort((a, b) => b.buys.length - a.buys.length)[0];
-    const c = this.calc(o, now() - 92 * DAY, now() + DAY, ''), b = c.best, cur = c.byS[st.n];
-    if (!b || !cur || b.s === st.n || cur.up <= b.up * 1.0001) return '';
-    return `<span class="tag price good">أرخص في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</span>`;
+    /* نفس المنتج بس: أرخص سعر في المحل المختار مقابل أرخص سعر في محل ثاني (1.7.1) */
+    const from = now() - 92 * DAY, mp = {};
+    for (const b of o.buys) { if (b.at < from) continue; const e = mp[b.pk] = mp[b.pk] || {best: null, cur: null}; if (!e.best || b.up < e.best.up) e.best = b; if (b.s === st.n && (!e.cur || b.up < e.cur.up)) e.cur = b; }
+    let h = null; for (const e of Object.values(mp)) if (e.cur && e.best && e.best.s !== st.n && e.cur.up > e.best.up * 1.0001 && (!h || e.cur.up - e.best.up > h.cur.up - h.best.up)) h = e;
+    if (!h) return '';
+    return `<span class="tag price good">أرخص في ${esc(h.best.s)}: <bdi dir="ltr">${(h.best.up * o.f).toFixed(3)}</bdi> ${o.per}</span>`;
   },
   /* اقتراحات الاسم العام: الأسماء العامة السابقة ثم ذاكرة الأغراض */
   gPool(){ const seen = new Set(), out = []; for (const o of this.all()) out.push({n: o.n}); for (const m of memPool()) out.push({n: m.n}); return out.filter(x => { const k = nameKey(x.n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); },
+  pPool(){ const seen = new Set(), out = []; for (const o of this.all()) for (const b of o.buys) if (!seen.has(b.pk) && b.x.pd) { seen.add(b.pk); out.push({n: b.pn}); } return out; },
   gHint(){ const names = [...new Set(this.all().map(o => o.n))].slice(0, 80); return names.length ? `\n- When it fits, use one of these g names that were used before: ${names.join('، ')}.` : ''; },
   /* الفواتير القديمة: مرة في كل فتح، أسماء الأسطر بدون g تنرسل لـ Gemini نصاً */
   async fill(){
     if (this.fbusy || !S.isP || !Gemini.key() || !navigator.onLine) return;
     const names = [], idx = {};
-    for (const r of Prices.receipts()) for (const x of r.it) if (typeof x.g !== 'string' && x.n) { const k = nameKey(x.n); if (k && !(k in idx) && names.length < 120) { idx[k] = names.length; names.push(x.n); } }
+    for (const r of Prices.receipts()) for (const x of r.it) if ((typeof x.g !== 'string' || typeof x.pd !== 'string') && x.n) { const k = nameKey(x.n); if (k && !(k in idx) && names.length < 120) { idx[k] = names.length; names.push(x.n); } }
     if (!names.length) return;
     this.fbusy = true;
     try {
-      const j = await Gemini.call([{text: `These are product names from supermarket receipts in Kuwait. For each name return {i, g, size, unit, pack}.\n${SIZE_RULES}${this.gHint()}\nNames (index: name):\n${names.map((n, i) => i + ': ' + n).join('\n')}`}], {schema: FILL_SCHEMA, timeout: 45000});
+      const j = await Gemini.call([{text: `These are product names from supermarket receipts in Kuwait. For each name return {i, g, prod, size, unit, pack}.\n${SIZE_RULES}${this.gHint()}\nNames (index: name):\n${names.map((n, i) => i + ': ' + n).join('\n')}`}], {schema: FILL_SCHEMA, timeout: 45000});
       const res = {};
       for (const f of (Array.isArray(j && j.items) ? j.items : [])) { const i = Number(f && f.i); if (Number.isInteger(i) && i >= 0 && i < names.length) res[nameKey(names[i])] = f; }
       const d = Prices.data();
@@ -3512,11 +3536,14 @@ const PR = {
         if (!v || typeof v !== 'object') continue;
         const lines = Array.isArray(v.it) ? v.it : Object.values(obj(v.it)); let ch = false;
         const nl = lines.map(x => {
-          if (!x || typeof x.n !== 'string' || typeof x.g === 'string') return x;
+          if (!x || typeof x.n !== 'string' || (typeof x.g === 'string' && typeof x.pd === 'string')) return x;
           const k = nameKey(x.n); if (!(k in idx)) return x;
           ch = true; const o = Object.assign({}, x), f = res[k] || {};
-          o.g = clean(f.g || '', 60) || x.n;
-          if (!(Number(o.z) > 0)) { const u = normU(f.unit), z = Number(f.size); if (u && z > 0) { o.z = r3(z); o.u = u; } }
+          if (typeof o.g !== 'string') o.g = clean(f.g || '', 60) || x.n;
+          if (typeof o.pd !== 'string') o.pd = clean(f.prod || '', 80) || x.n;
+          if (!(Number(o.z) > 0)) { const u = normU(f.unit), z = Number(f.size); if (u && z > 0 && !(u === 'pc' && sheetLike(x.n))) { o.z = r3(z); o.u = u; } }
+          /* 1.7.1: عدد الأوراق اللي انحسب حجم ينمسح، إذا السطر ما تعدّل يدوياً */
+          if (!(Number(o.gm) > 0) && o.u === 'pc' && sheetLike(o.n)) { delete o.z; delete o.u; }
           if (!(Number(o.b) > 1) && Math.round(Number(f.pack)) > 1) o.b = Math.round(Number(f.pack));
           return o;
         });
@@ -3532,10 +3559,11 @@ const backBtn = def => `<button type="button" class="iconbtn" data-back="${def}"
 function wirePg(root){ $$('[data-pg]', root).forEach(b => b.onclick = () => goSub('#/pi?g=' + encodeURIComponent(b.dataset.pg))); }
 /* صف صنف: مع التوفير (sv) أو مع أرخص سعر */
 function prRow(e, sv){
-  const {o, c} = e, b = c.best || o.buys[0];
-  const sub = sv ? PR.tip(o, c) : `${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}`;
-  return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.label)}</span><small>${sub}</small></span><span class="pv">${sv ? `<span class="save">وفّر <bdi dir="ltr">${c.save.toFixed(3)}</bdi></span>` : `<span class="flip">${icon('back')}</span>`}</span></button>`;
+  const {o, p} = e, b = o.buys[0];
+  if (sv) return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(p.n)}</span>${PR.tip(o, p)}</span><span class="pv"><span class="save">وفّر <bdi dir="ltr">${p.save.toFixed(3)}</bdi></span></span></button>`;
+  return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.label)}</span><small>آخر سعر في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv"><span class="flip">${icon('back')}</span></span></button>`;
 }
+const prodsAr = n => n === 2 ? 'منتجان' : n <= 10 ? n + ' منتجات' : n + ' منتجاً';
 function drawReport(v){
   const per = S.prp == null ? '3m' : S.prp, st = S.prs || '';
   const R = PR.report(per, st), rs = Prices.receipts();
@@ -3545,7 +3573,7 @@ function drawReport(v){
   v.innerHTML = `<div class="topbar">${backBtn('#/prices')}<h1 class="h1" style="flex:1">تقرير الأسعار</h1></div>
     <div class="pfil"><button type="button" class="chip ${per === '3m' ? 'on' : ''}" data-per="3m">آخر 3 شهور</button>${ms.map(m => `<button type="button" class="chip ${String(per) === String(m) ? 'on' : ''}" data-per="${m}">${esc(monthName(m))}</button>`).join('')}</div>
     <div class="rsel pst"><select class="inp" id="pr-st" aria-label="المحل"><option value="">كل المحلات</option>${sts.map(x => `<option value="${esc(x)}" ${x === st ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${icon('down')}</div>
-    <div class="card"><h3>يمكن توفير <span class="save"><bdi dir="ltr">${R.total.toFixed(3)}</bdi> د.ك</span></h3><p>${st ? 'من مشترياتك في ' + esc(st) + '، ' : ''}لو اشتريت كل صنف بأرخص سعر للوحدة في آخر 3 شهور، من أرخص محل وبأوفر حجم.</p></div>
+    <div class="card"><h3>يمكن توفير <span class="save"><bdi dir="ltr">${R.total.toFixed(3)}</bdi> د.ك</span></h3><p>${st ? 'من مشترياتك في ' + esc(st) + '، ' : ''}لو اشتريت كل منتج بأرخص سعر للوحدة دفعته له في آخر 3 شهور، من أرخص محل وبأوفر حجم. المقارنة بين المنتج نفسه فقط (الماركة والنوع).</p></div>
     ${R.main.length ? `<div class="card">${rowsOf(R.main, true)}</div>` : ''}
     ${R.none.length ? `<div class="card"><h3>اشتُريت بأرخص سعر</h3>${rowsOf(R.none)}</div>` : ''}
     ${R.one.length ? `<div class="card"><h3>سعر من محل واحد فقط</h3>${rowsOf(R.one)}</div>` : ''}
@@ -3570,16 +3598,17 @@ function pItemHtml(o){
     chart = `<div class="pchart"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="var(--line)"/><polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === n - 1 ? 4.5 : 3.5}" fill="var(--primary)"/>`).join('')}</svg>
       <div class="mx">${pts.map(p => `<span>${esc(MONTHS[p.m % 12])}<b>${p.v.toFixed(3)}</b></span>`).join('')}</div></div>`;
   }
-  const b0 = o.buys[0], b1 = o.buys[1];
+  const b0 = o.buys[0], b1 = o.buys.slice(1).find(b => b.pk === b0.pk);
   let last = `آخر سعر ${ux(b0.up)} ${o.per}`;
   if (b1) { const d = (b0.up - b1.up) * o.f; last += Math.abs(d) >= 0.0005 ? ` · ${d < 0 ? 'نقص' : 'زاد'} <bdi dir="ltr">${Math.abs(d).toFixed(3)}</bdi> عن المرة السابقة` : ' · مثل المرة السابقة'; }
   /* أرخص محل: آخر 3 شهور، وإلا كل المشتريات */
-  let byS = c.byS, old = false;
-  if (!Object.keys(byS).length) { old = true; byS = {}; for (const b of o.buys) if (!byS[b.s] || b.up < byS[b.s].up) byS[b.s] = b; }
-  const sts = Object.values(byS).sort((a, b) => a.up - b.up);
+  /* لكل منتج أرخص محل (1.7.1): ما نقارن منتجين مختلفين */
+  const rec = o.buys.filter(b => b.at >= now() - 92 * DAY), old = !rec.length, PP = {};
+  for (const b of old ? o.buys : rec) { const e = PP[b.pk] = PP[b.pk] || {n: b.pn, k: 0, s: {}}; e.k++; if (!e.s[b.s] || b.up < e.s[b.s].up) e.s[b.s] = b; }
+  const plist = Object.values(PP).sort((a, b) => b.k - a.k);
   const jt = b => `<span class="jt ${b.j ? 'j' : ''}">${b.j ? 'جملة' : 'مفرد'}</span>`;
   return `<div class="card"><h3>سعر ${o.uw} عبر الشهور${o.label !== o.n ? `<small>${esc(o.label.slice(o.n.length).trim())}</small>` : ''}</h3>${chart}<p>${last}</p></div>
-    <div class="card"><h3>أرخص محل<small>${o.per}، ${old ? 'كل المشتريات' : 'آخر 3 شهور'}</small></h3>${sts.map((b, i) => `<div class="prow ${i === 0 && sts.length > 1 ? 'good' : ''}"><span class="pn"><span>${esc(b.s)}${jt(b)}</span><small>${esc([buyLabel(b.x), fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b>${ux(b.up)}</b>${i === 0 && sts.length > 1 ? '<small>الأرخص</small>' : ''}</span></div>`).join('')}</div>
+    <div class="card"><h3>أرخص محل<small>${o.per}، ${old ? 'كل المشتريات' : 'آخر 3 شهور'}</small></h3>${plist.map(e => { const sts = Object.values(e.s).sort((a, b) => a.up - b.up); return (plist.length > 1 ? `<div class="plbl" translate="no">${esc(e.n)}</div>` : '') + sts.map((b, i) => `<div class="prow ${i === 0 && sts.length > 1 ? 'good' : ''}"><span class="pn"><span>${esc(b.s)}${jt(b)}</span><small>${esc([buyLabel(b.x), fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b>${ux(b.up)}</b>${i === 0 && sts.length > 1 ? '<small>الأرخص</small>' : ''}</span></div>`).join(''); }).join('')}</div>
     <div class="card"><h3>مرات الشراء<small>${esc(timesAr(o.buys.length))}</small></h3>${o.buys.slice(0, 40).map(b => `<button type="button" class="prow" data-prc="${esc(b.r.id)}"><span class="pn"><span translate="no">${esc(b.x.n)}${jt(b)}</span><small>${esc([buyLabel(b.x), b.s, fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b><bdi dir="ltr">${b.p.toFixed(3)}</bdi></b><small>${ux(b.up)} ${o.per}</small></span></button>`).join('')}</div>`;
 }
 function drawPItem(v){
@@ -3607,22 +3636,22 @@ function catItems(e, mr, sel){
 }
 
 /* ===== التحقق الذاتي من قراءة الفاتورة ===== */
-const LINE_SCHEMA = {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, g: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['name', 'price']};
+const LINE_SCHEMA = {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, g: {type: 'STRING'}, prod: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['name', 'price']};
 const REVIEW_SCHEMA = {type: 'OBJECT', properties: {
-  fixes: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, g: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['i']}},
+  fixes: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, g: {type: 'STRING'}, prod: {type: 'STRING'}, size: {type: 'NUMBER'}, unit: {type: 'STRING'}, pack: {type: 'INTEGER'}}, required: ['i']}},
   remove: {type: 'ARRAY', items: {type: 'INTEGER'}},
   missing: {type: 'ARRAY', items: LINE_SCHEMA},
   unsure: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, why: {type: 'STRING'}}, required: ['i']}},
   count: {type: 'INTEGER'}, total: {type: 'NUMBER'}}, required: ['fixes', 'remove', 'missing', 'unsure', 'count']};
 const MISSING_SCHEMA = {type: 'OBJECT', properties: {missing: {type: 'ARRAY', items: LINE_SCHEMA}}, required: ['missing']};
-const linesTxt = it => it.map((x, i) => `${i}: ${x.n} | ${(Number(x.p) || 0).toFixed(3)} | ${x.q || 1} | ${x.g || ''} | ${Number(x.z) > 0 ? x.z + ' ' + (x.u || '') : ''} | ${Number(x.b) > 1 ? x.b : 1}`).join('\n');
+const linesTxt = it => it.map((x, i) => `${i}: ${x.n} | ${(Number(x.p) || 0).toFixed(3)} | ${x.q || 1} | ${x.g || ''} | ${x.pd || ''} | ${Number(x.z) > 0 ? x.z + ' ' + (x.u || '') : ''} | ${Number(x.b) > 1 ? x.b : 1}`).join('\n');
 function reviewPrompt(rec){
   return `You are checking a reading of a supermarket receipt from Kuwait (prices in Kuwaiti dinars, 3 decimals). Compare each numbered line below with the receipt image.
-Lines read (index: name | price | qty | g | size unit | pack):
+Lines read (index: name | price | qty | g | prod | size unit | pack):
 ${linesTxt(rec.it)}
 Total read: ${(Number(rec.t) || 0).toFixed(3)}
 Return JSON with only what needs changing:
-- fixes: lines whose name, price, qty, g, size, unit or pack is wrong: {i, name, price, qty, g, size, unit, pack} with the correct values.
+- fixes: lines whose name, price, qty, g, prod, size, unit or pack is wrong: {i, name, price, qty, g, prod, size, unit, pack} with the correct values.
 ${SIZE_RULES}
 - remove: indexes of lines that are not products (subtotal, VAT, payment, change, card, points) or that were read twice.
 - missing: product lines printed on the receipt that are not in the list: {name, price, qty}. price is the line total after any discount shown under it. Keep Arabic names if printed in Arabic.
@@ -3751,7 +3780,7 @@ function receiptDialog(id, r){
     /* صورة الفاتورة المحفوظة: الصغيرة أول، والكبيرة تنزل لما تنفتح */
     if (!imgData && r.im && id) Prices.getImg(id).then(v => { if (v) { imgData = v; const im = $('#r-img', s); if (im) im.src = v; paintVf(); } });
     let openRow = null, pool = null, sres = [];
-    const sync = () => { $$('.rcpt', box).forEach((el, i) => { const x = rows[i]; x.n = clean($('.n', el).value, 80); x.p = num($('.p', el).value); x.q = num($('.q', el).value) > 0 ? num($('.q', el).value) : 1; const gv = clean($('.g', el).value, 60); if (gv || typeof x.g === 'string') x.g = gv; const z = num($('.z', el).value); x.z = z > 0 ? r3(z) : 0; const bi = $('.b', el); if (!bi.classList.contains('hidden')) { const bv = Math.round(num(bi.value)); x.b = bv > 0 ? bv : 1; } }); };
+    const sync = () => { $$('.rcpt', box).forEach((el, i) => { const x = rows[i]; x.n = clean($('.n', el).value, 80); x.p = num($('.p', el).value); x.q = num($('.q', el).value) > 0 ? num($('.q', el).value) : 1; const gv = clean($('.g', el).value, 60); if (gv || typeof x.g === 'string') x.g = gv; const pv = clean($('.pd', el).value, 80); if (pv || typeof x.pd === 'string') x.pd = pv; const z = num($('.z', el).value); x.z = z > 0 ? r3(z) : 0; const bi = $('.b', el); if (!bi.classList.contains('hidden')) { const bv = Math.round(num(bi.value)); x.b = bv > 0 ? bv : 1; } }); };
     const catVal = x => x.n || x.c ? lineCat(x) : 'أخرى';
     const catOpts = x => { const v = catVal(x); return cats().map(c => `<option value="${esc(c)}" ${c === v ? 'selected' : ''}>${esc(catName(c))}</option>`).join(''); };
     /* السطر المطوي: نقطة لون القسم والاسم والقسم والسعر */
@@ -3768,9 +3797,9 @@ function receiptDialog(id, r){
     };
     const updLines = () => { $$('.rrw', box).forEach((el, i) => refresh(el, rows[i])); };
     /* تغيّر الاسم: يأخذ الصنف العام والحجم المحفوظين لنفس الاسم */
-    const reG = (x, el) => { const k = nameKey(x.n); if (k === x.gk2) return; x.gk2 = k; if (x.gpick || !gmemo[k]) return; Object.assign(x, gmemo[k]); $('.g', el).value = x.g || ''; $('.z', el).value = x.z ? fmtN(x.z) : ''; $('.b', el).value = Number(x.b) > 1 ? x.b : ''; };
+    const reG = (x, el) => { const k = nameKey(x.n); if (k === x.gk2) return; x.gk2 = k; if (x.gpick) return; delete x.pd; $('.pd', el).value = ''; if (!gmemo[k]) return; Object.assign(x, gmemo[k]); $('.g', el).value = x.g || ''; $('.pd', el).value = x.pd || ''; $('.z', el).value = x.z ? fmtN(x.z) : ''; $('.b', el).value = Number(x.b) > 1 ? x.b : ''; };
     const rowOf = el => rows[$$('.rrw', box).indexOf(el.closest('.rrw'))];
-    let gpool = null, gres = [];
+    let gpool = null, gres = [], ppool = null, pres = [];
     const clearSugg = () => { $$('.rac', box).forEach(x => { x.innerHTML = ''; }); };
     const setOpen = x => { openRow = x; clearSugg(); $$('.rrw', box).forEach((el, i) => { const on = rows[i] === x; el.classList.toggle('open', on); $('.rln', el).setAttribute('aria-expanded', on); }); };
     /* بعد تغيير الاسم: قسم جديد للسطر وتحديث الخانة */
@@ -3798,6 +3827,7 @@ function receiptDialog(id, r){
     const paint = () => {
       box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}${x === openRow ? ' open' : ''}"><button type="button" class="rln" aria-expanded="${x === openRow}"></button><div class="red rcpt"><label class="fl">الاسم</label><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" aria-label="اسم الغرض" maxlength="80" autocomplete="off"><div class="rac"></div>
       <label class="fl">الصنف العام</label><input class="inp g" value="${esc(x.g || '')}" placeholder="مثل: حليب" aria-label="الصنف العام" maxlength="60" autocomplete="off"><div class="rac rag"></div>
+      <label class="fl">المنتج (الماركة والنوع)</label><input class="inp pd" value="${esc(x.pd || '')}" placeholder="مثل: حليب المراعي كامل الدسم" aria-label="المنتج" maxlength="80" autocomplete="off"><div class="rac rap"></div>
       <div class="rtwo2"><div><label class="fl">السعر (للسطر)</label><input class="inp p" inputmode="decimal" aria-label="السعر" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"></div><div><label class="fl">العدد</label><div class="rstp"><button type="button" class="iconbtn" data-qd="-1" aria-label="أقل">−</button><input class="inp q" inputmode="decimal" aria-label="العدد" value="${fmtN(Number(x.q) > 0 ? x.q : 1)}"><button type="button" class="iconbtn" data-qd="1" aria-label="أكثر">+</button></div></div></div>
       <label class="fl">حجم الحبة</label><div class="rsz"><input class="inp z" inputmode="decimal" aria-label="حجم الحبة" value="${Number(x.z) > 0 ? fmtN(x.z) : ''}" placeholder="الحجم"><div class="rchips">${Object.entries(UNITS).map(([u, d]) => `<button type="button" class="chip" data-u="${u}">${d[0]}</button>`).join('')}</div></div>
       <label class="fl">في الربطة</label><div class="rchips">${PACKS.map(b => `<button type="button" class="chip" data-bk="${b}">${b}</button>`).join('')}<button type="button" class="chip" data-bk="o">عدد آخر</button></div><input class="inp b rbx hidden" inputmode="numeric" aria-label="عدد الحبات في الربطة" value="${Number(x.b) > 1 ? x.b : ''}" placeholder="العدد">
@@ -3817,12 +3847,13 @@ function receiptDialog(id, r){
     /* اقتراح الاسم أثناء الكتابة */
     box.addEventListener('input', e => {
       if (e.target.classList.contains('g')) { const el = e.target.closest('.rrw'); if (!gpool) gpool = PR.gPool(); gres = nameMatches(e.target.value, gpool); $('.rag', el).innerHTML = gres.length ? `<div class="ac sm">${acHead()}${gres.map((m, i) => `<button type="button" data-gs="${i}"><span translate="no">${esc(m.n)}</span></button>`).join('')}</div>` : ''; }
-      if (e.target.matches('.g,.z,.b')) { const x = rowOf(e.target); x.gm = now(); x.gpick = true; }
+      if (e.target.classList.contains('pd')) { const el = e.target.closest('.rrw'); if (!ppool) ppool = PR.pPool(); pres = nameMatches(e.target.value, ppool); $('.rap', el).innerHTML = pres.length ? `<div class="ac sm">${acHead()}${pres.map((m, i) => `<button type="button" data-ps="${i}"><span translate="no">${esc(m.n)}</span></button>`).join('')}</div>` : ''; }
+      if (e.target.matches('.g,.pd,.z,.b')) { const x = rowOf(e.target); x.gm = now(); x.gpick = true; }
       if (!e.target.classList.contains('n')) return;
       const el = e.target.closest('.rrw'); if (!pool) pool = linePool();
       sres = nameMatches(e.target.value, pool); $('.rac', el).innerHTML = nameSugg(sres);
     });
-    box.addEventListener('focusin', e => { if (e.target.matches('.p,.rc,.q,.z,.b')) clearSugg(); else if (e.target.matches('.g')) $$('.rac:not(.rag)', box).forEach(x => { x.innerHTML = ''; }); else if (e.target.matches('.n')) $$('.rag', box).forEach(x => { x.innerHTML = ''; }); });
+    box.addEventListener('focusin', e => { if (e.target.matches('.p,.rc,.q,.z,.b')) clearSugg(); else if (e.target.matches('.g')) $$('.rac:not(.rag)', box).forEach(x => { x.innerHTML = ''; }); else if (e.target.matches('.pd')) $$('.rac:not(.rap)', box).forEach(x => { x.innerHTML = ''; }); else if (e.target.matches('.n')) $$('.rag,.rap', box).forEach(x => { x.innerHTML = ''; }); });
     box.addEventListener('mousedown', e => { if (e.target.closest('.rac')) e.preventDefault(); });
     box.addEventListener('input', e => { if (e.target.classList.contains('rc')) return; dirty = true; const el = e.target.closest('.rrw'); if (el && e.target.matches('.n,.p,.q')) unflag($$('.rrw', box).indexOf(el)); sum(); });
     tin.addEventListener('input', () => { dirty = true; paintVf(); });
@@ -3833,6 +3864,7 @@ function receiptDialog(id, r){
       const bk = e.target.closest('[data-bk]'); if (bk) { sync(); const el = bk.closest('.rrw'), x = rowOf(el); if (bk.dataset.bk === 'o') { x.bo = true; refresh(el, x); $('.b', el).focus(); } else { x.bo = false; x.b = Number(bk.dataset.bk); $('.b', el).value = x.b > 1 ? x.b : ''; } x.gm = now(); x.gpick = true; dirty = true; sum(); return; }
       const wb = e.target.closest('[data-w]'); if (wb) { sync(); const x = rowOf(wb); x.w = wb.dataset.w; x.gm = now(); x.gpick = true; dirty = true; sum(); return; }
       const gs = e.target.closest('[data-gs]'); if (gs) { const el = gs.closest('.rrw'), x = rowOf(el), m = gres[Number(gs.dataset.gs)]; if (m) { $('.g', el).value = m.n; x.gm = now(); x.gpick = true; } sync(); dirty = true; clearSugg(); sum(); return; }
+      const ps = e.target.closest('[data-ps]'); if (ps) { const el = ps.closest('.rrw'), x = rowOf(el), m = pres[Number(ps.dataset.ps)]; if (m) { $('.pd', el).value = m.n; x.gm = now(); x.gpick = true; } sync(); dirty = true; clearSugg(); sum(); return; }
       const ln = e.target.closest('.rln'); if (ln) { recat(); setOpen(rows[$$('.rrw', box).indexOf(ln.closest('.rrw'))]); return; }
       const sg = e.target.closest('[data-s]'); if (sg) {
         const el = sg.closest('.rrw'), i = $$('.rrw', box).indexOf(el), x = rows[i], m = sres[Number(sg.dataset.s)];
