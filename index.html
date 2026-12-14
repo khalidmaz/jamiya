@@ -394,7 +394,11 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .donut{display:flex;gap:16px;align-items:center}
 .donut svg{width:120px;height:120px;flex-shrink:0;transform:rotate(-90deg)}
 .dlg{flex:1;min-width:0;font-size:calc(15px * var(--k))}
-.dlg div{display:flex;justify-content:space-between;gap:8px;min-height:30px;align-items:center}
+.dlg button{display:flex;width:100%;justify-content:space-between;gap:8px;min-height:44px;align-items:center;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.donut circle[data-cat]{cursor:pointer}
+.kvb{width:100%;border-width:1px 0 0;border-style:solid;border-color:var(--line);background:transparent;padding:0;font:inherit;font-size:16px;color:inherit;text-align:start;cursor:pointer}
+.kvb:first-child{border-top-width:0}
+.dlg button:active,.kvb:active{background:var(--soft)}
 .dlg span{min-width:0;overflow-wrap:anywhere}
 .dlg b{font-weight:500;flex-shrink:0}
 .cdot2{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:6px;flex-shrink:0;vertical-align:0}
@@ -477,7 +481,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -3002,7 +3006,7 @@ function drawGuide(v){
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
-    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل)، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
+    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3143,14 +3147,14 @@ function drawPrices(v){
     for (const x of r.it) { const c = lineCat(x); byCat[c] = (byCat[c] || 0) + x.p; s += x.p; }
     if (r.t - s > 0.004) rest += r.t - s;
   }
-  const catEnt = Object.entries(byCat).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([c, t]) => ({n: catName(c), col: catColor(c), t}));
-  if (rest > 0.004) catEnt.push({n: 'بدون تفاصيل', col: '#9AA3B5', t: rest, none: true});
+  const catEnt = Object.entries(byCat).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([c, t]) => ({c, n: catName(c), col: catColor(c), t}));
+  if (rest > 0.004) catEnt.push({c: '-', n: 'بدون تفاصيل', col: '#9AA3B5', t: rest, none: true});
   const catSum = catEnt.reduce((a, x) => a + x.t, 0) || 1;
   const pct = t => Math.round(t / catSum * 100);
   const shown = catEnt.filter(x => !x.none).slice(0, 4), others = catEnt.filter(x => !shown.includes(x));
-  const legend = shown.map(x => ({n: x.n, col: x.col, t: x.t})).concat(others.length ? [{n: others.length === 1 ? others[0].n : 'باقي الأقسام', col: others.length === 1 ? others[0].col : '#9AA3B5', t: others.reduce((a, x) => a + x.t, 0)}] : []);
+  const legend = shown.map(x => ({c: x.c, n: x.n, col: x.col, t: x.t})).concat(others.length ? [{c: others.length === 1 ? others[0].c : '*', n: others.length === 1 ? others[0].n : 'باقي الأقسام', col: others.length === 1 ? others[0].col : '#9AA3B5', t: others.reduce((a, x) => a + x.t, 0)}] : []);
   let off = 0;
-  const donut = legend.map(x => { const p = x.t / catSum * 100, s = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${x.col}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += p; return s; }).join('');
+  const donut = legend.map(x => { const p = x.t / catSum * 100, s = `<circle data-cat="${esc(x.c)}" cx="21" cy="21" r="15.9155" fill="none" stroke="${x.col}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += p; return s; }).join('');
   /* أكثر الأغراض صرفاً */
   const byItem = {};
   for (const r of mr) for (const x of r.it) { const k = nameKey(x.n); if (!k) continue; const o = byItem[k] = byItem[k] || {n: x.n, t: 0, c: 0, s: new Set()}; o.t += x.p; o.c++; o.s.add(r.s || 'غير محدد'); }
@@ -3171,9 +3175,9 @@ function drawPrices(v){
     ${stEnt.length ? `<div class="card"><h3>حسب المحل</h3>${stEnt.map(([s, t]) => `<div class="hb"><div class="l"><span>${esc(s)}</span><b>${t.toFixed(3)}</b></div><div class="t"><i style="width:${Math.max(2, Math.round(t / stMax * 100))}%"></i></div></div>`).join('')}</div>` : ''}
     ${catEnt.length ? `<div class="card"><h3>حسب القسم</h3>
       <div class="donut"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--soft)" stroke-width="6"/>${donut}</svg>
-      <div class="dlg">${legend.map(x => `<div><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${pct(x.t)}%</b></div>`).join('')}</div></div>
+      <div class="dlg">${legend.map(x => `<button type="button" data-cat="${esc(x.c)}"><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${pct(x.t)}%</b></button>`).join('')}</div></div>
       ${catEnt.length > legend.length || others.length > 1 ? `<button type="button" class="btn sm wide" id="pc-all" style="margin-top:10px">${S.pcAll ? 'إخفاء التفاصيل' : 'كل الأقسام (' + catEnt.length + ')'}${icon(S.pcAll ? 'up' : 'down')}</button>` : ''}
-      ${S.pcAll ? `<div style="margin-top:6px">${catEnt.map(x => `<div class="kv"><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${x.t.toFixed(3)}</b></div>`).join('')}</div>` : ''}</div>` : ''}
+      ${S.pcAll ? `<div style="margin-top:6px">${catEnt.map(x => `<button type="button" class="kv kvb" data-cat="${esc(x.c)}"><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${x.t.toFixed(3)}</b></button>`).join('')}</div>` : ''}</div>` : ''}
     ${topItems.length ? `<div class="card"><h3>أكثر الأغراض صرفاً</h3>${topItems.map(x => `<div class="kv"><span>${esc(x.n)}<span class="sub">${timesAr(x.c)}${x.s.size > 1 ? ' · ' + storesAr(x.s.size) : ''}</span></span><b>${x.t.toFixed(3)}</b></div>`).join('')}</div>` : ''}
     <div class="card"><h3>فواتير ${esc(monthName(sel))}</h3>${mr.length ? `<ul class="list rlist">${mr.map(r => `<li><button class="rtx rrow" data-rc="${esc(r.id)}">${r.th ? `<img class="rth" src="${r.th}" alt="">` : `<span class="rth">${icon('receipt')}</span>`}<span class="rm"><span class="rn">${esc(r.s || 'غير محدد')}</span><span class="sub">${esc(fmtDate(r.at))} · ${r.it.length ? countAr(r.it.length) : 'الإجمالي فقط'}${badgeHtml(r)}</span></span></button><b>${r.t.toFixed(3)}</b></li>`).join('')}</ul>` : `<p>لا توجد فواتير في ${esc(monthName(sel))}.</p>`}</div>
     <div class="card"><h3>مقارنة سعر غرض</h3>
@@ -3187,6 +3191,11 @@ function drawPrices(v){
   $('#pm-next').onclick = () => go(sel + 1);
   $$('[data-pm]', v).forEach(b => b.onclick = () => go(Number(b.dataset.pm)));
   const all = $('#pc-all'); if (all) all.onclick = () => { S.pcAll = !S.pcAll; render(); };
+  $$('[data-cat]', v).forEach(b => b.onclick = () => {
+    const c = b.getAttribute('data-cat');
+    if (c === '*') { S.pcAll = true; render(); return; }
+    const e = catEnt.find(x => x.c === c); if (e) catItems(e, mr, sel);
+  });
   $('#pr-cam').onclick = () => receiptFlow(true);
   $('#pr-gal').onclick = () => receiptFlow(false);
   $('#pr-man').onclick = () => receiptDialog(null, {s: (curStore() || {}).n || '', at: now(), t: 0, it: []});
@@ -3205,6 +3214,21 @@ function drawPrices(v){
   $('#pr-eye').onclick = () => { k.type = k.type === 'password' ? 'text' : 'password'; $('#pr-eye').innerHTML = icon(k.type === 'password' ? 'eye' : 'eyeoff'); };
   $('#pr-ks').onclick = () => { lsSet(LS.gk, k.value.trim()); k.blur(); toast(k.value.trim() ? 'حُفظ المفتاح.' : 'أُزيل المفتاح.'); render(); };
   $('#pr-kh').onclick = () => modal(`<h2>مفتاح Gemini</h2><ol class="steps"><li>افتح aistudio.google.com/apikey وسجّل دخولك بحساب Google.</li><li>اضغط «Create API key».</li><li>انسخ المفتاح وألصقه هنا ثم «حفظ المفتاح».</li></ol><p>المفتاح مجاني، ويبقى في هذا الجهاز فقط.</p><div class="acts"><a class="btn primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">فتح الموقع</a><button class="btn" data-close>إغلاق</button></div>`);
+}
+
+/* أغراض قسم في الشهر المختار. «-» مبالغ بدون تفاصيل. الضغط على السطر يفتح فاتورته */
+function catItems(e, mr, sel){
+  const rows = [];
+  for (const r of mr) {
+    if (e.c === '-') { const d = r.t - r.it.reduce((a, x) => a + x.p, 0); if (d > 0.004) rows.push({r, n: r.s || 'غير محدد', p: d, q: 1}); }
+    else for (const x of r.it) if (x.p > 0 && lineCat(x) === e.c) rows.push({r, n: x.n, p: x.p, q: x.q});
+  }
+  rows.sort((a, b) => b.p - a.p);
+  modal(`<h2>${esc(e.n)}</h2><p>${esc(monthName(sel))} · <bdi dir="ltr">${e.t.toFixed(3)}</bdi> د.ك</p>
+    <ul class="list">${rows.map((x, i) => `<li><button class="rtx" type="button" data-ci="${i}"><span class="rn">${esc(x.n)}${x.q > 1 ? ' <bdi>× ' + x.q + '</bdi>' : ''}</span><span class="sub">${e.c === '-' ? '' : esc(x.r.s || 'غير محدد') + ' · '}${esc(fmtDate(x.r.at))}</span></button><b>${x.p.toFixed(3)}</b></li>`).join('')}</ul>
+    <div class="acts"><button class="btn" data-close>إغلاق</button></div>`, (s, close) => {
+    $$('[data-ci]', s).forEach(b => b.onclick = () => { const r = rows[Number(b.dataset.ci)].r; close(); receiptDialog(r.id, r); });
+  });
 }
 
 /* ===== التحقق الذاتي من قراءة الفاتورة ===== */
