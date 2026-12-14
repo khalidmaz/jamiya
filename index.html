@@ -419,7 +419,13 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .vbox .vgo{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:4px 0;text-align:start;min-height:36px;cursor:pointer}
 .vbox .btns{margin-top:8px}
 .vbox .btns .btn{background:var(--surface);color:var(--text)}
-.rrw.bad .inp{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rrw.bad .rcpt .inp{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rrw+.rrw{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
+.rcat{display:flex;align-items:center;gap:8px;margin-top:6px}
+.rcat span{flex:none;color:var(--muted);font-size:calc(14px * var(--k))}
+.rcat{position:relative}
+.rcat .inp{flex:1;min-width:0;min-height:44px;padding:6px 12px;padding-inline-end:40px}
+.rcat svg{position:absolute;inset-inline-end:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
 .rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);margin:4px 0 2px}
 @media (prefers-color-scheme: dark){.vf.ok,.vbox.ok{background:#1F3A2B;color:#8FD8AA}}
 </style>
@@ -481,7 +487,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1602,7 +1608,7 @@ const Prices = {
   receipts(){
     return Object.entries(obj(this.data().r)).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => ({
       id, s: String(v.s || ''), at: Number(v.at) || 0, t: Number(v.t) || 0,
-      it: (Array.isArray(v.it) ? v.it : Object.values(obj(v.it))).filter(x => x && typeof x.n === 'string').map(x => ({n: x.n, p: Number(x.p) || 0, q: Number(x.q) || 0, c: typeof x.c === 'string' ? x.c : '', f: typeof x.f === 'string' ? x.f : ''})),
+      it: (Array.isArray(v.it) ? v.it : Object.values(obj(v.it))).filter(x => x && typeof x.n === 'string').map(x => ({n: x.n, p: Number(x.p) || 0, q: Number(x.q) || 0, c: typeof x.c === 'string' ? x.c : '', f: typeof x.f === 'string' ? x.f : '', m: Number(x.m) || 0})),
       th: okImg(v.th) ? v.th : '', im: !!v.im, v: ['ok', 'warn', 'fail'].includes(v.v) ? v.v : '', n: Number(v.n) || 0
     })).sort((a, b) => b.at - a.at);
   },
@@ -3006,7 +3012,7 @@ function drawGuide(v){
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
-    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
+    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة تحت كل غرض خانة «القسم». تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3116,6 +3122,22 @@ function linesAr(n){ return n === 1 ? 'سطر واحد' : n === 2 ? 'سطران'
 function monthName(m){ const y = Math.floor(m / 12); return MONTHS[m % 12] + (y !== new Date().getFullYear() ? ' ' + y : ''); }
 /* قسم سطر الفاتورة: المحفوظ معه لو موجود، وإلا نفس تصنيف الأغراض */
 function lineCat(x){ const all = cats(), c = CAT_ALIAS[x.c] || x.c; return c && all.includes(c) ? c : catOf(x.n); }
+/* القسم المختار يدوياً لكل اسم، من أسطر الفواتير المحفوظة (m وقت الاختيار، والأحدث يفوز) */
+function catMemo(){
+  const all = cats(), memo = {};
+  for (const r of Prices.receipts()) for (const x of r.it) {
+    const k = nameKey(x.n), c = CAT_ALIAS[x.c] || x.c;
+    if (x.m && k && all.includes(c) && (!memo[k] || x.m > memo[k].m)) memo[k] = {c, m: x.m};
+  }
+  return memo;
+}
+/* يعيد تصنيف السطر إذا تغيّر اسمه (x.k الاسم الذي صُنّف عليه). ما اختير باليد في هذه النافذة لا يتغير */
+function reCat(x, memo){
+  const k = nameKey(x.n); if (k === x.k) return; x.k = k;
+  if (x.pick || !k) return;
+  if (memo[k]) { x.c = memo[k].c; x.m = memo[k].m; return; }
+  const g = catOf(x.n); if (g !== 'أخرى' || !x.c) { x.c = g; delete x.m; }
+}
 function badgeHtml(r){
   if (r.v === 'ok') return `<span class="vf ok">${icon('check')}تم التحقق</span>`;
   if (r.v === 'fail') return `<span class="vf no">لم تكتمل المراجعة</span>`;
@@ -3351,7 +3373,9 @@ async function receiptFlow(cam){
 }
 function receiptDialog(id, r){
   const st = stores().map(s => s.n); if (r.s && !st.includes(r.s)) st.push(r.s);
-  const rows = r.it.map(x => Object.assign({}, x));
+  /* الفاتورة الجديدة تأخذ القسم الذي اختاره المستخدم سابقاً لنفس الاسم */
+  const memo = catMemo();
+  const rows = r.it.map(x => { const o = Object.assign({}, x); o.k = nameKey(o.n); if (!id && memo[o.k]) { o.c = memo[o.k].c; o.m = memo[o.k].m; } return o; });
   const date = new Date(r.at); const ds = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   /* حالة التحقق: من المراجعة الحين، أو المحفوظة مع الفاتورة. الإدخال اليدوي بدون حالة */
   let vs = r.vr ? r.vr.s : (r.v || ''), vr = r.vr || null, dirty = !!r.vr, conf = false, n = Number(r.n) || 0;
@@ -3371,6 +3395,10 @@ function receiptDialog(id, r){
     /* صورة الفاتورة المحفوظة: الصغيرة أول، والكبيرة تنزل لما تنفتح */
     if (!imgData && r.im && id) Prices.getImg(id).then(v => { if (v) { imgData = v; const im = $('#r-img', s); if (im) im.src = v; paintVf(); } });
     const sync = () => { $$('.rcpt', box).forEach((el, i) => { rows[i].n = clean($('.n', el).value, 80); rows[i].p = num($('.p', el).value); }); };
+    const catVal = x => x.n || x.c ? lineCat(x) : 'أخرى';
+    const catOpts = x => { const v = catVal(x); return cats().map(c => `<option value="${esc(c)}" ${c === v ? 'selected' : ''}>${esc(catName(c))}</option>`).join(''); };
+    /* بعد تغيير الاسم: قسم جديد للسطر وتحديث الخانة */
+    const recat = () => { sync(); $$('.rrw', box).forEach((el, i) => { reCat(rows[i], memo); $('.rc', el).value = catVal(rows[i]); }); };
     const issues = () => {
       if (!vs || conf || (vs === 'ok' && !dirty)) return {glob: [], bad: []};
       return {glob: autoCheck(rows, num(tin.value), n).glob, bad: rows.map((x, i) => x.f ? i : -1).filter(i => i >= 0)};
@@ -3391,10 +3419,15 @@ function receiptDialog(id, r){
       $$('[data-go]', vf).forEach(b => b.onclick = () => { const el = $$('.rrw', box)[Number(b.dataset.go)]; if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); const inp = $('.p', el); if (inp) setTimeout(() => inp.focus({preventScroll: true}), 350); } });
     };
     const sum = () => { sync(); $('#r-sum', s).textContent = 'مجموع الأسطر: ' + fmtKD(rows.reduce((a, x) => a + x.p, 0)); paintVf(); };
-    const paint = () => { box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}"><div class="rcpt"><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" maxlength="80"><input class="inp p" inputmode="decimal" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"><button type="button" class="iconbtn" data-rx="${i}" aria-label="حذف السطر">${icon('x')}</button></div>${x.f ? `<div class="rwhy"><span>${esc(x.f)}</span><button type="button" class="btn sm" data-okr="${i}">${icon('check')}النتيجة صحيحة</button></div>` : ''}</div>`).join(''); sum(); };
+    const paint = () => { box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}"><div class="rcpt"><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" maxlength="80"><input class="inp p" inputmode="decimal" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"><button type="button" class="iconbtn" data-rx="${i}" aria-label="حذف السطر">${icon('x')}</button></div><label class="rcat"><span>القسم</span><select class="inp rc" data-i="${i}">${catOpts(x)}</select>${icon('down')}</label>${x.f ? `<div class="rwhy"><span>${esc(x.f)}</span><button type="button" class="btn sm" data-okr="${i}">${icon('check')}النتيجة صحيحة</button></div>` : ''}</div>`).join(''); sum(); };
     const unflag = i => { if (!rows[i] || !rows[i].f) return; delete rows[i].f; const el = $$('.rrw', box)[i]; if (el) { el.classList.remove('bad'); const w = $('.rwhy', el); if (w) w.remove(); } };
     paint();
-    box.addEventListener('input', e => { dirty = true; const el = e.target.closest('.rrw'); if (el) unflag($$('.rrw', box).indexOf(el)); sum(); });
+    box.addEventListener('change', e => {
+      const t = e.target;
+      if (t.classList.contains('rc')) { const x = rows[Number(t.dataset.i)]; x.c = t.value; x.pick = true; x.m = now(); }
+      else if (t.classList.contains('n')) recat();
+    });
+    box.addEventListener('input', e => { if (e.target.classList.contains('rc')) return; dirty = true; const el = e.target.closest('.rrw'); if (el) unflag($$('.rrw', box).indexOf(el)); sum(); });
     tin.addEventListener('input', () => { dirty = true; paintVf(); });
     box.addEventListener('click', e => {
       const ok = e.target.closest('[data-okr]'); if (ok) { sync(); unflag(Number(ok.dataset.okr)); paintVf(); toast('تم تأكيد السطر.'); return; }
@@ -3410,15 +3443,15 @@ function receiptDialog(id, r){
       const rec = {t: num(tin.value), n, it: rows.filter(x => x.n || x.p).map(x => Object.assign({}, x))};
       const res = await verifyReceipt(rec, imgData, w.signal, w.set);
       w.done();
-      rows.length = 0; rec.it.forEach(x => rows.push(x)); n = rec.n || 0; vr = res; vs = res.s; dirty = true; conf = false;
+      rows.length = 0; rec.it.forEach(x => { reCat(x, memo); rows.push(x); }); n = rec.n || 0; vr = res; vs = res.s; dirty = true; conf = false;
       if (rec.t) tin.value = Number(rec.t).toFixed(3);
       paint();
       toast(res.s === 'ok' ? 'تم التحقق.' : res.s === 'fail' ? 'لم تكتمل المراجعة.' : 'انتهت المراجعة، وبقيت أسطر للمراجعة.');
     }
     if (id) $('#r-del', s).onclick = async () => { if (!await ask('حذف الفاتورة', 'تُحذف الفاتورة وصورتها.', 'حذف', true)) return; Prices.save(id, null); if (r.im) Prices.delImg(id); close(); };
     const doSave = () => {
-      sync();
-      const all = cats(), it = rows.filter(x => x.n).map(x => { const o = {n: x.n, p: r3(x.p), q: x.q || 1}, c = CAT_ALIAS[x.c] || x.c; o.c = c && all.includes(c) ? c : catOf(x.n); if (x.f && vs && !conf) o.f = x.f; return o; });
+      recat();
+      const all = cats(), it = rows.filter(x => x.n).map(x => { const o = {n: x.n, p: r3(x.p), q: x.q || 1}, c = CAT_ALIAS[x.c] || x.c; o.c = c && all.includes(c) ? c : catOf(x.n); if (x.m) o.m = x.m; if (x.f && vs && !conf) o.f = x.f; return o; });
       let t = num(tin.value); if (!t) t = it.reduce((a, x) => a + x.p, 0);
       if (!t && !it.length) { toast('أدخل الإجمالي أو الأغراض.'); return; }
       const dv = $('#r-d', s).value; let at = r.at || now(); if (/^\d{4}-\d{2}-\d{2}$/.test(dv)) at = new Date(dv + 'T12:00:00').getTime();
