@@ -158,6 +158,8 @@ select.inp{appearance:none;-webkit-appearance:none}
 .fl{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px;font-weight:700}
 .row2{display:flex;gap:10px}
 .row2>*{flex:1;min-width:0}
+/* نافذة الغرض على «كبير» و«كبير جداً»: الكمية والقسم كل واحد بسطر، عشان اسم القسم الطويل ما ينقص */
+html.fs-l .row2.qc,html.fs-xl .row2.qc{flex-direction:column;gap:0}
 .photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .photo img{width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--soft);cursor:zoom-in}
 .bigimg{width:100%;max-height:50dvh;object-fit:contain;border-radius:16px;background:var(--soft);margin-top:8px}
@@ -424,7 +426,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -827,13 +829,30 @@ const Tr = {
     }
     if (got) { render(); if (typeof Drv !== 'undefined') Drv.schedule(); }
   },
+  async gtx(arr, to, signal){
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + to + '&dt=t&q=' + encodeURIComponent(arr.join('\n')), {signal});
+    if (!r.ok) throw new Error('tr ' + r.status);
+    const j = await r.json();
+    return (Array.isArray(j) && Array.isArray(j[0]) ? j[0] : []).map(x => Array.isArray(x) ? String(x[0] || '') : '').join('').split('\n').map(x => clean(x, 80));
+  },
+  /* خدمة احتياطية لما ترفض الأولى (429). لغة المصدر محددة، لأن auto يحسب الكلمة العربية القصيرة فارسية */
+  async alt(arr, to){
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const r = await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=' + (to === 'en' ? 'ar' : 'en') + '&tl=' + to + '&q=' + encodeURIComponent(arr.join('\n')), {signal: ctl.signal});
+      if (!r.ok) throw new Error('tr ' + r.status);
+      const j = await r.json(), x = Array.isArray(j) ? j[0] : '';
+      const t = String((Array.isArray(x) ? x[0] : x) || '');
+      if (!t) throw new Error('tr empty');
+      return t.split('\n').map(v => clean(v, 80));
+    } finally { clearTimeout(tm); }
+  },
   async fetch(arr, to){
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
     try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + to + '&dt=t&q=' + encodeURIComponent(arr.join('\n')), {signal: ctl.signal});
-      if (!r.ok) throw new Error('tr ' + r.status);
-      const j = await r.json();
-      let out = (Array.isArray(j) && Array.isArray(j[0]) ? j[0] : []).map(x => Array.isArray(x) ? String(x[0] || '') : '').join('').split('\n').map(x => clean(x, 80));
+      let out;
+      try { out = await this.gtx(arr, to, ctl.signal); }
+      catch (e) { out = await this.alt(arr, to); }
       if (out.length !== arr.length) {
         if (arr.length === 1) out = [clean(out.join(' '), 80)];
         else { out = []; for (const x of arr) out.push((await this.fetch([x], to))[0] || ''); return out; }
@@ -2348,7 +2367,7 @@ function itemDialog(id, preset = {}){
     <label class="fl" for="d-n">الاسم</label>
     <div class="field" style="box-shadow:none"><input id="d-n" maxlength="80" value="${esc(cur.n)}" placeholder="مثلاً: حليب المراعي" autocomplete="off"><button type="button" class="clr ${cur.n ? '' : 'hidden'}" id="d-nx" aria-label="مسح النص">${icon('x')}</button></div>
     <div id="d-ac"></div>
-    <div class="row2"><div><label class="fl" for="d-q">الكمية</label><input class="inp" id="d-q" maxlength="30" value="${esc(cur.q)}" placeholder="مثلاً: 2 كرتون"></div>
+    <div class="row2 qc"><div><label class="fl" for="d-q">الكمية</label><input class="inp" id="d-q" maxlength="30" value="${esc(cur.q)}" placeholder="مثلاً: 2 كرتون"></div>
     <div><label class="fl" for="d-c">القسم</label><select class="inp" id="d-c">${cats().map(c => `<option value="${esc(c)}" ${c === c0 ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select></div></div>
     <p class="fhint ${xHint ? '' : 'hidden'}" id="d-cx">${esc(xHint)}</p>
     <label class="fl" for="d-nt">ملاحظة</label><input class="inp" id="d-nt" maxlength="120" value="${esc(cur.nt)}" placeholder="مثلاً: قليل الدسم">
