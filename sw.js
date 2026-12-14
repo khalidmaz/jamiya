@@ -1,4 +1,4 @@
-const CACHE = 'jamiya-v13';
+const CACHE = 'jamiya-v14';
 // الخط Tajawal ملفات داخل التطبيق (من 1.4.0)، فما نحتاج كاش خطوط Google
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/Tajawal-Regular.ttf', 'fonts/Tajawal-Medium.ttf', 'fonts/Tajawal-Bold.ttf'];
 
