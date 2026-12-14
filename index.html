@@ -24,6 +24,7 @@
   --text:#1E2638;--muted:#43506C;--line:rgba(30,38,56,.13);--soft:rgba(67,80,108,.08);--danger:#C73536;
   --urg-bg:#FDE4E4;--urg-text:#B52F30;--late-bg:#EF4B4C;--late-text:#fff;--tag-bg:#E1E8F3;--tag-text:#3D619B;
   --shadow:0 4px 14px rgba(30,38,56,.10);--nav:#FFFFFF;
+  --pp-bg:#FBEFD6;--pp-line:#B57A12;--pp-text:#7A5007;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme: dark){
@@ -32,6 +33,7 @@
     --text:#E9E9EB;--muted:#A7B0C4;--line:rgba(233,233,235,.13);--soft:rgba(233,233,235,.06);--danger:#FF8E8F;
     --urg-bg:#4A2430;--urg-text:#FFA9AA;--late-bg:#F26667;--late-text:#fff;--tag-bg:#2E3D5C;--tag-text:#B5CBEE;
     --shadow:0 4px 14px rgba(0,0,0,.40);--nav:#212B40;--acbg:#22304A;
+    --pp-bg:#3B2F17;--pp-line:#C99230;--pp-text:#F2C66D;
   }
 }
 html{touch-action:manipulation}
@@ -287,6 +289,11 @@ html[dir=ltr] .sw.on::after{left:23px}
 .opts .t{flex:1;min-width:0}
 .opts small{color:var(--accent-text);font-size:calc(14px * var(--k));font-weight:700}
 .opts .ck{width:22px;height:22px;color:var(--primary)}
+.opts li.lrow{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);background:var(--bg)}
+.opts li.lrow:first-child{border-top:0}
+.opts li.lrow [data-lp]{flex:1;width:auto;min-width:0;border:0;padding-inline:6px;overflow-wrap:break-word}
+.opts li.lrow .t small{display:block}
+.opts li.lrow .iconbtn{width:44px;min-height:44px;padding:0;justify-content:center;border:1px solid var(--line)}
 /* الكيبورد مفتوح: شريط الإضافة فوقه بالضبط وشريط التبويبات مخفي */
 body.kb .nav{display:none}
 body.kb .addbar{bottom:0;padding-bottom:8px}
@@ -319,14 +326,19 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .rows .row{position:relative;overflow:hidden;touch-action:pan-y}
 .row.swp>:not(.sacts){transform:translateX(var(--sx,0px))}
 .row.swa>:not(.sacts){transition:transform .18s ease}
-.sacts{position:absolute;top:0;bottom:0;z-index:2;display:flex}
-.sacts.l{left:0}.sacts.r{right:0}
-.sacts button{width:80px;border:0;border-radius:0;color:#fff;font-size:calc(14px * var(--k));font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;line-height:1.25}
+.sacts{position:absolute;top:0;bottom:0;z-index:2;display:flex;overflow:hidden}
+/* عرض الأزرار يساوي مسافة السحب، فتنكشف مع الإصبع بدل ما تغطي السطر */
+.sacts.l{left:0;width:var(--sx,0px)}.sacts.r{right:0;width:calc(var(--sx,0px) * -1)}
+.row.swa>.sacts{transition:width .18s ease}
+/* وقت السحب يتحرك اسم الغرض مع باقي السطر: بدون تأثير الضغط */
+.row.swp>.rtx:active{transform:translateX(var(--sx,0px))!important;background:transparent}
+.row.swp:not(.swa)>:not(.sacts){transition:none}
+.sacts button{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;border:0;border-radius:0;color:#fff;font-size:calc(14px * var(--k));font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;line-height:1.25}
 .sacts button .ic{width:22px;height:22px}
 .sacts .pp{background:#B57A12}.sacts .del{background:#C73536}.sacts .back{background:var(--primary);color:var(--on-primary)}
 .swhint{display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--k));color:var(--muted);margin:10px 2px 0}
 .swhint .x{margin-inline-start:auto}
-.ppbox{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1px dashed var(--line);background:var(--surface);font-size:calc(16px * var(--k));font-weight:700;color:var(--muted);text-align:start}
+.ppbox{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1.5px solid var(--pp-line);background:var(--pp-bg);font-size:calc(16px * var(--k));font-weight:700;color:var(--pp-text);text-align:start}
 .ppbox span{display:inline-flex;align-items:center;gap:8px}
 .pprow{display:flex;justify-content:flex-end;margin-top:4px}
 .fsseg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:14px;background:rgba(255,255,255,.13);flex-shrink:0}
@@ -398,7 +410,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1542,7 +1554,7 @@ function sortable(box, onDrop){
       follow();
     };
     const loop = () => { raf = requestAnimationFrame(() => {
-      if (!started) return;
+      if (!started || box.closest('.sheet')) return;
       const H = innerHeight, m = 56; let v = 0;
       if (y < m) v = -Math.min(18, 2 + (m - y) / m * 16); else if (y > H - m) v = Math.min(18, 2 + (y - (H - m)) / m * 16);
       if (v) { const before2 = scrollY; window.scrollBy(0, v); if (scrollY !== before2) place(); }
@@ -1844,13 +1856,36 @@ async function clearList(){
 }
 /* نافذة اختيار القائمة */
 function listPick(){
-  const L = lists(), lid = curList();
-  modal(`<h2>${tt('القوائم', 'Lists')}</h2><ul class="opts">${L.map(l => { const n = listLeft(l); return `<li><button data-lp="${esc(l.id)}" class="${l.id === lid ? 'on' : ''}"><span class="t" translate="no">${esc(l.n)}</span>${n ? `<small>${esc(leftLabel(n))}</small>` : ''}${l.id === lid ? icon('check') : ''}</button></li>`; }).join('')}</ul>
-    <div class="acts">${isAdmin() ? `<button class="btn" id="lp-new">${icon('plus')}${tt('قائمة جديدة', 'New list')}</button>` : ''}${isAdmin() && (() => { const d = listData(); return d.active.length + d.pp.length + d.done.length; })() ? `<button class="btn danger" id="lp-clr">${icon('trash')}${tt('مسح القائمة', 'Clear list')}</button>` : ''}<button class="btn" data-close>${tt('إغلاق', 'Close')}</button></div>`, (s, close) => {
-    s.addEventListener('click', e => { const b = e.target.closest('[data-lp]'); if (!b) return; S.ui.list = b.dataset.lp; saveUI(); close(); render(); });
+  const L = lists(), lid = curList(), adm = isAdmin(), many = L.length > 1;
+  const row = l => { const n = listLeft(l); return `<li class="lrow" data-key="${esc(l.id)}">${adm && many ? gripHtml() : ''}<button data-lp="${esc(l.id)}" class="${l.id === lid ? 'on' : ''}"><span class="t"><span translate="no">${esc(l.n)}</span>${n ? `<small>${esc(leftLabel(n))}</small>` : ''}</span>${l.id === lid ? icon('check') : ''}</button>${adm ? `<button class="iconbtn" data-lren="${esc(l.id)}" aria-label="${tt('إعادة التسمية', 'Rename')}">${icon('edit')}</button>${many ? `<button class="iconbtn" data-ldel="${esc(l.id)}" aria-label="${tt('حذف القائمة', 'Delete list')}">${icon('trash')}</button>` : ''}` : ''}</li>`; };
+  modal(`<h2>${tt('القوائم', 'Lists')}</h2>${adm && many ? dragHint() : ''}<ul class="opts" id="lp-lists">${L.map(row).join('')}</ul>
+    <div class="acts">${adm ? `<button class="btn" id="lp-new">${icon('plus')}${tt('قائمة جديدة', 'New list')}</button>` : ''}${adm && (() => { const d = listData(); return d.active.length + d.pp.length + d.done.length; })() ? `<button class="btn danger" id="lp-clr">${icon('trash')}${tt('مسح القائمة', 'Clear list')}</button>` : ''}<button class="btn" data-close>${tt('إغلاق', 'Close')}</button></div>`, (s, close) => {
+    s.addEventListener('click', e => {
+      const r = e.target.closest('[data-lren]'); if (r) { close(); renList(r.dataset.lren); return; }
+      const d = e.target.closest('[data-ldel]'); if (d) { close(); delList(d.dataset.ldel); return; }
+      const b = e.target.closest('[data-lp]'); if (!b) return; S.ui.list = b.dataset.lp; saveUI(); close(); render();
+    });
     const nb = $('#lp-new', s); if (nb) nb.onclick = () => { close(); newList(); };
     const cb = $('#lp-clr', s); if (cb) cb.onclick = () => { close(); clearList(); };
+    if (adm && many) sortable($('#lp-lists', s), (keys, before, key) => {
+      const set = arr => { const map = {}; arr.forEach((k, i) => { if (D('lists')[k]) map['lists/' + k + '/o'] = i + 1; }); putMany(map); };
+      set(keys); undoToast(obj(D('lists')[key]).n || '', () => { set(before); close(); listPick(); });
+    });
   });
+}
+/* تعديل اسم القائمة وحذفها من نافذة القوائم، وبعدها ترجع النافذة */
+async function renList(id){
+  const l = D('lists')[id], n = await promptBox('اسم القائمة', l && l.n || '');
+  if (n) { put('lists/' + id + '/n', n); render(); }
+  listPick();
+}
+async function delList(id){
+  const l = D('lists')[id], its = items().filter(i => i.l === id);
+  if (await ask('حذف القائمة', tt(`«${l && l.n || ''}»${its.length ? ' وما فيها (' + countAr(its.length) + ')' : ''} ستُحذف.`, `"${l && l.n || ''}"${its.length ? ' and its ' + countAr(its.length) : ''} will be deleted.`), 'حذف', true)) {
+    const map = {['lists/' + id]: null}; its.forEach(i => { map['items/' + i.id] = null; }); putMany(map);
+    its.forEach(i => { if (i.im) Img.gc(i.im); }); render(); toast(tt('حُذفت القائمة.', 'List deleted.'));
+  }
+  listPick();
 }
 /* نافذة اختيار المحل (ترتيب الأقسام) */
 function storePick(){
@@ -2257,11 +2292,10 @@ function drawSettings(v){
     <h2 class="grp-h">${tt('هذا الجهاز', 'This device')}</h2>
     <div class="card"><h3>اسمي</h3><p translate="no">${esc(S.me.n || '')}${cloud ? ` · ${S.me.r === 'a' ? tt('مشرف', 'Admin') : tt('فرد', 'Member')} · ${esc(dvLabel(deviceName()))}` : ''}</p><button class="btn sm" id="s-name">${icon('edit')}تغيير الاسم</button></div>
     <div class="card"><h3>${tt('حجم الخط', 'Text size')}</h3><p>${tt('لهذا الجهاز فقط. وضع التسوق أكبر دائماً، ويتغير منه أيضاً.', 'This device only. Shopping mode is always bigger, and you can change it there too.')}</p><div class="langs">${[['', tt('عادي', 'Normal')], ['l', tt('كبير', 'Large')], ['xl', tt('كبير جداً', 'Extra large')]].map(([k, t], i) => `<button class="chip fsch ${fsGet() === k ? 'on' : ''}" data-fs="${k}"><b style="font-size:${[14, 18, 22][i]}px">${tt('أ', 'A')}</b>${t}</button>`).join('')}</div></div>
-    <h2 class="grp-h">${tt('العائلة والقوائم', 'Family and lists')}</h2>
+    <h2 class="grp-h">${tt('العائلة', 'Family')}</h2>
     ${cloud && admin ? `<div class="card"><h3>العائلة والأجهزة</h3><p>الموافقة على الأجهزة الجديدة وتحديد الصلاحيات.${pend ? ` <b style="color:var(--accent-text)">${tt('طلبات بانتظار الموافقة: ', 'Requests waiting: ')}${pend}</b>` : ''}</p><a class="btn sm" href="#/members">${icon('users')}فتح</a></div>` : ''}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
-    ${admin ? `<div class="card"><h3>القوائم</h3>${lists().length > 1 ? dragHint() : ''}<ul class="list" id="s-lists">${lists().map(l => `<li data-key="${esc(l.id)}">${lists().length > 1 ? gripHtml() : ''}<span class="t" translate="no">${esc(l.n)}</span><button class="iconbtn" data-lren="${esc(l.id)}" aria-label="إعادة التسمية">${icon('edit')}</button>${lists().length > 1 ? `<button class="iconbtn" data-ldel="${esc(l.id)}" aria-label="حذف القائمة">${icon('trash')}</button>` : ''}</li>`).join('')}</ul><button class="btn sm" id="s-nl" style="margin-top:8px">${icon('plus')}قائمة جديدة</button></div>
-    <div class="card"><h3>المحلات وترتيب الأقسام</h3><p>رتّب أقسام كل محل حسب ممراته، والقائمة تترتب عليه وقت التسوق.</p><a class="btn sm" href="#/stores">${icon('store')}فتح</a></div>
+    ${admin ? `<div class="card"><h3>المحلات وترتيب الأقسام</h3><p>رتّب أقسام كل محل حسب ممراته، والقائمة تترتب عليه وقت التسوق.</p><a class="btn sm" href="#/stores">${icon('store')}فتح</a></div>
     <h2 class="grp-h">${tt('الربط', 'Links')}</h2>
     <div class="card"><h3>ربط مطبخي</h3>${mkId ? `<p>${tt(`مربوط. قائمة مشتريات الأسبوع من مطبخي تظهر في «${esc((lists()[0] || {}).n || '')}»، وعلامة «تم الشراء» تصل إلى مطبخي.`, `Linked. The Matbakhi weekly shopping list shows in "${esc((lists()[0] || {}).n || '')}", and "Bought" marks reach Matbakhi.`)}</p><button class="btn sm danger" id="s-mkoff">إلغاء الربط</button>` : `<p>في مطبخي: المشتريات ثم «رابط صفحة المشتريات» وانسخ الرابط، ثم ألصقه هنا.</p><input class="inp" id="s-mk" placeholder="الصق الرابط هنا" data-live="1"><button class="btn sm primary" id="s-mkon" style="margin-top:8px">${icon('link')}ربط</button>`}</div>
     <div class="card"><h3>رابط السائق</h3>${!cloud ? `<p>يعمل بعد تفعيل المزامنة.</p>` : drvT ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => i.dr).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => i.dr).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>` : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`}</div>` : ''}
@@ -2281,18 +2315,6 @@ function drawSettings(v){
   let taps = 0, tapT = null;
   $('#s-ver').onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => { taps = 0; }, 1500); if (taps >= 5) { taps = 0; priceDeviceDialog(); } };
   if (!admin) return;
-  $$('[data-lren]').forEach(b => b.onclick = async () => { const l = D('lists')[b.dataset.lren]; const n = await promptBox('اسم القائمة', l && l.n || ''); if (n) put('lists/' + b.dataset.lren + '/n', n); });
-  $$('[data-ldel]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.ldel, l = D('lists')[id], its = items().filter(i => i.l === id);
-    if (!await ask('حذف القائمة', tt(`«${l && l.n || ''}»${its.length ? ' وما فيها (' + countAr(its.length) + ')' : ''} ستُحذف.`, `"${l && l.n || ''}"${its.length ? ' and its ' + countAr(its.length) : ''} will be deleted.`), 'حذف', true)) return;
-    const map = {['lists/' + id]: null}; its.forEach(i => { map['items/' + i.id] = null; }); putMany(map);
-    its.forEach(i => { if (i.im) Img.gc(i.im); }); toast(tt('حُذفت القائمة.', 'List deleted.'));
-  });
-  $('#s-nl').onclick = newList;
-  sortable($('#s-lists'), (keys, before, key) => {
-    const set = arr => { const map = {}; arr.forEach((k, i) => { if (D('lists')[k]) map['lists/' + k + '/o'] = i + 1; }); putMany(map); };
-    set(keys); undoToast(obj(D('lists')[key]).n || '', () => set(before));
-  });
   const mkOn = $('#s-mkon'); if (mkOn) mkOn.onclick = async () => {
     const id = mkIdFrom($('#s-mk').value); if (!id) { toast('الرابط غير صحيح. انسخ رابط صفحة المشتريات من مطبخي.'); return; }
     mkOn.disabled = true; mkOn.textContent = tt('جارٍ الربط…', 'Linking…');
@@ -2350,7 +2372,7 @@ function drawStores(v){
 }
 const GUIDE_EN = `
     <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and tap +. A number at the start becomes the quantity, like "2 milk".</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
-    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists or make a new one. Under it: how many items are still to buy, like "4 left".</li><li>Each section has its own color: a dot next to its title and a line along its items.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like.</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
+    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section has its own color: a dot next to its title and a line along its items.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like.</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The box next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
@@ -2368,14 +2390,14 @@ function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
     <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط +. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب.</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
-    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم أو لإنشاء قائمة جديدة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>لكل قسم لون خاص: نقطة بجانب عنوانه، وخط على طرف أغراضه.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها.</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
+    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>لكل قسم لون خاص: نقطة بجانب عنوانه، وخط على طرف أغراضه.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها.</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>المربع بجانب الغرض يعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
-    <h3>الترتيب</h3><ul><li>القوائم والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
+    <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
     <h3>مطبخي</h3><ul><li>بعد الربط تظهر مشتريات الأسبوع من مطبخي في القائمة الأولى مع علامة «مطبخي»، وعلامة «تم الشراء» تصل إلى مطبخي.</li><li>أغراض مطبخي يمكن اختيارها للسائق أيضاً، وعندما يشطبها السائق تصل علامة «تم الشراء» إلى مطبخي.</li></ul>
     <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق (ومنها أغراض مطبخي)، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li><li>«حفظ وإرسال للسائق» يحفظ ثم يفتح المشاركة (واتساب وغيره) مع الرابط. وفي الكمبيوتر يُنسخ الرابط.</li></ul>
