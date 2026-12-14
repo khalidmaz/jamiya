@@ -192,9 +192,6 @@ html.fs-l .row2.qc,html.fs-xl .row2.qc{flex-direction:column;gap:0}
 .kv:first-child{border-top:0}
 .kv b{font-weight:700}
 .kv.best b{color:var(--primary)}
-.rcpt{display:flex;gap:6px;align-items:center;margin-top:8px}
-.rcpt .inp{min-height:46px;padding:8px 10px}
-.rcpt .p{max-width:110px;direction:ltr;text-align:left}
 .timer{font-size:40px;font-weight:700;color:var(--primary);text-align:center;margin:10px 0}
 /* وضع التسوق */
 body.shopping .nm{font-size:calc(28px * var(--k))}
@@ -419,14 +416,38 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .vbox .vgo{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:4px 0;text-align:start;min-height:36px;cursor:pointer}
 .vbox .btns{margin-top:8px}
 .vbox .btns .btn{background:var(--surface);color:var(--text)}
-.rrw.bad .rcpt .inp{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.rrw+.rrw{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
-.rcat{display:flex;align-items:center;gap:8px;margin-top:6px}
-.rcat span{flex:none;color:var(--muted);font-size:calc(14px * var(--k))}
-.rcat{position:relative}
-.rcat .inp{flex:1;min-width:0;min-height:44px;padding:6px 12px;padding-inline-end:40px}
-.rcat svg{position:absolute;inset-inline-end:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
-.rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);margin:4px 0 2px}
+/* أسطر الفاتورة (1.6.3): قائمة هادئة، والسطر يفتح للتعديل */
+#r-rows{background:var(--surface);border-radius:16px}
+#r-rows:empty{display:none}
+.rrw+.rrw{border-top:1px solid var(--line)}
+.rln{display:flex;align-items:center;gap:10px;width:100%;min-height:calc(58px * var(--k));padding:8px 14px;border:0;background:transparent;text-align:start}
+.rdot{width:10px;height:10px;border-radius:5px;flex:none}
+.rtx2{flex:1;min-width:0;display:flex;flex-direction:column}
+.rnm{font-size:calc(17px * var(--k));font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.rtx2 small{font-size:calc(13px * var(--k));color:var(--muted)}
+.rln b{font-size:calc(17px * var(--k));direction:ltr;flex:none}
+.red{display:none;padding:2px 12px 12px}
+.rrw.open{background:var(--soft)}
+.rrw.open:first-child{border-radius:16px 16px 0 0}
+.rrw.open:last-child{border-radius:0 0 16px 16px}
+.rrw.open .red{display:block}
+.rrw.open .rln{display:none}
+.red .fl{margin:8px 0 3px}
+.red .inp{min-height:46px;padding:8px 12px}
+.red .p{direction:ltr;text-align:left}
+.rtwo{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr);gap:8px}
+html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
+.rsel{position:relative}
+.rsel select.inp{padding-inline-end:38px;text-overflow:ellipsis}
+.rsel svg{position:absolute;inset-inline-end:12px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+.rbtns{display:flex;gap:8px;margin-top:10px}
+.rbtns .btn{flex:1}
+.rrw.bad .rln{box-shadow:inset -4px 0 0 var(--accent)}
+.rrw.bad .red .n,.rrw.bad .red .p{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);padding:0 14px 10px}
+.ac.sm{margin:6px 0 0}
+.ac.sm button{min-height:calc(48px * var(--k));justify-content:space-between}
+.ac.sm .scat{display:flex;align-items:center;gap:6px;flex:none;font-size:calc(13px * var(--k));color:var(--muted)}
 @media (prefers-color-scheme: dark){.vf.ok,.vbox.ok{background:#1F3A2B;color:#8FD8AA}}
 </style>
 </head>
@@ -487,7 +508,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.6.3';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2474,7 +2495,7 @@ function itemDialog(id, preset = {}){
       nX.classList.toggle('hidden', !nIn.value);
       if (!cTouched && nIn.value.trim()) cSel.value = storeCat(st, nIn.value) || catOf(nIn.value);
       if (!it) { const h = nIn.value.trim() ? xLine(nIn.value) : ''; cx.textContent = h; cx.classList.toggle('hidden', !h); const a = hasAr(nIn.value) ? enFor(nIn.value) : ''; enIn.placeholder = a ? a + tt(' (تلقائي)', ' (automatic)') : 'e.g. Milk'; }
-      const res = it ? [] : memMatches(nIn.value, 4);
+      const res = it ? memMatches(nIn.value, 6).filter(m => m.n !== nIn.value).slice(0, 4) : memMatches(nIn.value, 4);
       acBox.innerHTML = res.length ? `<div class="ac" style="margin:8px 0 0">${acHead()}${res.map(m => acBtn(m)).join('')}</div>` : '';
       fillImgs(acBox);
     };
@@ -2483,7 +2504,7 @@ function itemDialog(id, preset = {}){
       const b = e.target.closest('[data-k]'); if (!b) return;
       const m = obj(mem()[b.dataset.k]);
       nIn.value = memLabel(m, m.n || ''); { const x = storeCat(st, m.n || ''), mc = CAT_ALIAS[m.c] || m.c; if (x) { cSel.value = x; cTouched = true; } else if (cats().includes(mc)) { cSel.value = mc; cTouched = true; } }
-      if (m.im && !newImg) { imgId = m.im; img.setAttribute('data-im', m.im); delete img.dataset.done; img.classList.remove('hidden'); rm.classList.remove('hidden'); fillImgs(s); }
+      if (m.im && !newImg && !(it && imgId)) { imgId = m.im; img.setAttribute('data-im', m.im); delete img.dataset.done; img.classList.remove('hidden'); rm.classList.remove('hidden'); fillImgs(s); }
       acBox.innerHTML = ''; nX.classList.toggle('hidden', !nIn.value);
     });
     nX.onclick = () => { nIn.value = ''; refreshAc(); nIn.focus(); };
@@ -2623,6 +2644,28 @@ async function pasteImage(done){
 function memLabel(m, fb){ const n = m && typeof m.n === 'string' ? m.n : fb; if (LANG !== 'en') return n; return (m && typeof m.en === 'string' && m.en) || (hasAr(n) ? (enFor(n) || Tr.peek(n)) : '') || n; }
 function acHead(){ return `<div class="ach">${tt('من الأغراض السابقة', 'From earlier items')}</div>`; }
 function acBtn(m){ return `<button type="button" data-k="${esc(m.key)}">${m.im ? `<img data-im="${esc(m.im)}" alt="">` : `<span class="ph">${icon('bag')}</span>`}<span class="acn"><span translate="no">${esc(memLabel(m, m.n))}</span><small>${esc(catName(catKey(m.c)))}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`; }
+/* اقتراح الاسم في خانات الأسماء (الفاتورة والقاموس): pool = [{n, c, en}] */
+function memPool(){ return Object.values(mem()).filter(m => m && typeof m.n === 'string').sort((a, b) => (Number(b.u) || 0) - (Number(a.u) || 0)).map(m => ({n: m.n, c: catKey(m.c), en: typeof m.en === 'string' ? m.en : ''})); }
+function linePool(){
+  const out = [];
+  for (const r of Prices.receipts()) for (const x of r.it) out.push({n: x.n, c: lineCat(x), en: ''});
+  return out.concat(memPool());
+}
+function nameMatches(text, pool, max = 5){
+  const k = nameKey(text), typed = clean(text, 80); if (!k) return [];
+  const seen = new Set(), res = [];
+  pool.forEach((m, i) => {
+    const key = nameKey(m.n), pos = (' ' + key).indexOf(' ' + k);
+    if (!key || seen.has(key) || !key.includes(k)) return;
+    seen.add(key);
+    if (m.n === typed) return;
+    res.push(Object.assign({score: (pos === 0 ? 0 : pos > 0 ? 1 : 2) * 100000 + i}, m));
+  });
+  return res.sort((a, b) => a.score - b.score).slice(0, max);
+}
+function nameSugg(res){
+  return res.length ? `<div class="ac sm">${acHead()}${res.map((m, i) => `<button type="button" data-s="${i}"><span translate="no">${esc(m.n)}</span><span class="scat"><i class="rdot" style="background:${catColor(m.c)}"></i>${esc(catName(m.c))}</span></button>`).join('')}</div>` : '';
+}
 function memMatches(text, max = 6){
   const k = nameKey(text); if (!k) return [];
   const active = new Set(items().filter(i => !i.dn && i.l === curList()).map(i => nameKey(i.n)));
@@ -2899,11 +2942,15 @@ function dictDialog(key, preset = ''){
   const x = obj(dictUser()[key]), isNew = !key;
   const c0 = x.c && cats().includes(CAT_ALIAS[x.c] || x.c) ? (CAT_ALIAS[x.c] || x.c) : '';
   modal(`<h2>${isNew ? tt('كلمة جديدة', 'New word') : tt('تعديل الكلمة', 'Edit word')}</h2>
-    <label class="fl" for="dd-n">${tt('الاسم بالعربي', 'Arabic name')}</label><input class="inp" id="dd-n" maxlength="60" value="${esc(x.n || preset)}" placeholder="${tt('مثلاً: خس', 'e.g. خس')}" translate="no">
+    <label class="fl" for="dd-n">${tt('الاسم بالعربي', 'Arabic name')}</label><input class="inp" id="dd-n" maxlength="60" value="${esc(x.n || preset)}" placeholder="${tt('مثلاً: خس', 'e.g. خس')}" autocomplete="off" translate="no"><div id="dd-ac"></div>
     <label class="fl" for="dd-en">${tt('الاسم بالإنجليزي', 'English name')}</label><input class="inp" id="dd-en" dir="ltr" maxlength="80" value="${esc(x.en || '')}" placeholder="e.g. Lettuce" translate="no">
     <label class="fl" for="dd-c">${tt('القسم', 'Section')}</label><select class="inp" id="dd-c"><option value="" ${c0 ? '' : 'selected'}>${tt('تلقائي', 'Automatic')}</option>${cats().map(c => `<option value="${esc(c)}" ${c === c0 ? 'selected' : ''}>${esc(catName(c))}</option>`).join('')}</select>
     <div class="acts"><button class="btn primary" id="dd-ok">${isNew ? tt('إضافة', 'Add') : tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
     if (isNew) setTimeout(() => $(preset ? '#dd-en' : '#dd-n', s).focus(), 60);
+    const dn = $('#dd-n', s), dac = $('#dd-ac', s), pool = memPool(); let res = [];
+    dn.addEventListener('input', () => { res = nameMatches(dn.value, pool); dac.innerHTML = nameSugg(res); });
+    dac.addEventListener('mousedown', e => e.preventDefault());
+    dac.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; const m = res[Number(b.dataset.s)]; dn.value = m.n; if (m.en && !$('#dd-en', s).value) $('#dd-en', s).value = m.en; dac.innerHTML = ''; });
     $('#dd-ok', s).onclick = () => {
       const n = clean($('#dd-n', s).value, 60), en = clean($('#dd-en', s).value, 80), c = $('#dd-c', s).value, k = nameKey(n);
       if (!n || !k || !hasAr(n)) { $('#dd-n', s).focus(); toast(tt('اكتب الاسم بالعربي.', 'Enter the Arabic name.')); return; }
@@ -3012,7 +3059,7 @@ function drawGuide(v){
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
-    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة تحت كل غرض خانة «القسم». تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
+    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3394,11 +3441,17 @@ function receiptDialog(id, r){
     const box = $('#r-rows', s), vf = $('#r-vf', s), tin = $('#r-t', s);
     /* صورة الفاتورة المحفوظة: الصغيرة أول، والكبيرة تنزل لما تنفتح */
     if (!imgData && r.im && id) Prices.getImg(id).then(v => { if (v) { imgData = v; const im = $('#r-img', s); if (im) im.src = v; paintVf(); } });
+    let openRow = null, pool = null, sres = [];
     const sync = () => { $$('.rcpt', box).forEach((el, i) => { rows[i].n = clean($('.n', el).value, 80); rows[i].p = num($('.p', el).value); }); };
     const catVal = x => x.n || x.c ? lineCat(x) : 'أخرى';
     const catOpts = x => { const v = catVal(x); return cats().map(c => `<option value="${esc(c)}" ${c === v ? 'selected' : ''}>${esc(catName(c))}</option>`).join(''); };
+    /* السطر المطوي: نقطة لون القسم والاسم والقسم والسعر */
+    const lineHtml = x => { const c = catVal(x); return `<i class="rdot" style="background:${catColor(c)}"></i><span class="rtx2"><span class="rnm" translate="no">${esc(x.n || 'سطر بدون اسم')}</span><small>${esc(catName(c))}</small></span><b>${Number(x.p || 0).toFixed(3)}</b>`; };
+    const updLines = () => { $$('.rrw', box).forEach((el, i) => { $('.rln', el).innerHTML = lineHtml(rows[i]); }); };
+    const clearSugg = () => { $$('.rac', box).forEach(x => { x.innerHTML = ''; }); };
+    const setOpen = x => { openRow = x; clearSugg(); $$('.rrw', box).forEach((el, i) => { const on = rows[i] === x; el.classList.toggle('open', on); $('.rln', el).setAttribute('aria-expanded', on); }); };
     /* بعد تغيير الاسم: قسم جديد للسطر وتحديث الخانة */
-    const recat = () => { sync(); $$('.rrw', box).forEach((el, i) => { reCat(rows[i], memo); $('.rc', el).value = catVal(rows[i]); }); };
+    const recat = () => { sync(); $$('.rrw', box).forEach((el, i) => { reCat(rows[i], memo); $('.rc', el).value = catVal(rows[i]); }); updLines(); };
     const issues = () => {
       if (!vs || conf || (vs === 'ok' && !dirty)) return {glob: [], bad: []};
       return {glob: autoCheck(rows, num(tin.value), n).glob, bad: rows.map((x, i) => x.f ? i : -1).filter(i => i >= 0)};
@@ -3416,24 +3469,48 @@ function receiptDialog(id, r){
       }
       const reb = $('#r-re', vf); if (reb) reb.onclick = reverify;
       const cb = $('#r-conf', vf); if (cb) cb.onclick = () => { sync(); rows.forEach(x => delete x.f); conf = true; paint(); };
-      $$('[data-go]', vf).forEach(b => b.onclick = () => { const el = $$('.rrw', box)[Number(b.dataset.go)]; if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); const inp = $('.p', el); if (inp) setTimeout(() => inp.focus({preventScroll: true}), 350); } });
+      $$('[data-go]', vf).forEach(b => b.onclick = () => { const i = Number(b.dataset.go), el = $$('.rrw', box)[i]; if (el) { setOpen(rows[i]); el.scrollIntoView({block: 'center', behavior: 'smooth'}); const inp = $('.p', el); if (inp) setTimeout(() => inp.focus({preventScroll: true}), 350); } });
     };
-    const sum = () => { sync(); $('#r-sum', s).textContent = 'مجموع الأسطر: ' + fmtKD(rows.reduce((a, x) => a + x.p, 0)); paintVf(); };
-    const paint = () => { box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}"><div class="rcpt"><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" maxlength="80"><input class="inp p" inputmode="decimal" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"><button type="button" class="iconbtn" data-rx="${i}" aria-label="حذف السطر">${icon('x')}</button></div><label class="rcat"><span>القسم</span><select class="inp rc" data-i="${i}">${catOpts(x)}</select>${icon('down')}</label>${x.f ? `<div class="rwhy"><span>${esc(x.f)}</span><button type="button" class="btn sm" data-okr="${i}">${icon('check')}النتيجة صحيحة</button></div>` : ''}</div>`).join(''); sum(); };
+    const sum = () => { sync(); updLines(); $('#r-sum', s).textContent = 'مجموع الأسطر: ' + fmtKD(rows.reduce((a, x) => a + x.p, 0)); paintVf(); };
+    const paint = () => {
+      box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}${x === openRow ? ' open' : ''}"><button type="button" class="rln" aria-expanded="${x === openRow}"></button><div class="red rcpt"><label class="fl">الاسم</label><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" aria-label="اسم الغرض" maxlength="80" autocomplete="off"><div class="rac"></div><div class="rtwo"><div><label class="fl">السعر</label><input class="inp p" inputmode="decimal" aria-label="السعر" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"></div><div><label class="fl">القسم</label><div class="rsel"><select class="inp rc" data-i="${i}" aria-label="القسم">${catOpts(x)}</select>${icon('down')}</div></div></div><div class="rbtns"><button type="button" class="btn primary" data-rdone>تم</button><button type="button" class="btn danger" data-rx="${i}">${icon('trash')}حذف السطر</button></div></div>${x.f ? `<div class="rwhy"><span>${esc(x.f)}</span><button type="button" class="btn sm" data-okr="${i}">${icon('check')}النتيجة صحيحة</button></div>` : ''}</div>`).join('');
+      sum();
+    };
     const unflag = i => { if (!rows[i] || !rows[i].f) return; delete rows[i].f; const el = $$('.rrw', box)[i]; if (el) { el.classList.remove('bad'); const w = $('.rwhy', el); if (w) w.remove(); } };
     paint();
     box.addEventListener('change', e => {
       const t = e.target;
       if (t.classList.contains('rc')) { const x = rows[Number(t.dataset.i)]; x.c = t.value; x.pick = true; x.m = now(); }
       else if (t.classList.contains('n')) recat();
+      updLines();
     });
+    /* اقتراح الاسم أثناء الكتابة */
+    box.addEventListener('input', e => {
+      if (!e.target.classList.contains('n')) return;
+      const el = e.target.closest('.rrw'); if (!pool) pool = linePool();
+      sres = nameMatches(e.target.value, pool); $('.rac', el).innerHTML = nameSugg(sres);
+    });
+    box.addEventListener('focusin', e => { if (e.target.matches('.p,.rc')) clearSugg(); });
+    box.addEventListener('mousedown', e => { if (e.target.closest('.rac')) e.preventDefault(); });
     box.addEventListener('input', e => { if (e.target.classList.contains('rc')) return; dirty = true; const el = e.target.closest('.rrw'); if (el) unflag($$('.rrw', box).indexOf(el)); sum(); });
     tin.addEventListener('input', () => { dirty = true; paintVf(); });
     box.addEventListener('click', e => {
+      const ln = e.target.closest('.rln'); if (ln) { recat(); setOpen(rows[$$('.rrw', box).indexOf(ln.closest('.rrw'))]); return; }
+      const sg = e.target.closest('[data-s]'); if (sg) {
+        const el = sg.closest('.rrw'), i = $$('.rrw', box).indexOf(el), x = rows[i], m = sres[Number(sg.dataset.s)];
+        $('.n', el).value = m.n; sync(); x.k = nameKey(x.n); dirty = true;
+        if (!x.pick) { if (memo[x.k]) { x.c = memo[x.k].c; x.m = memo[x.k].m; } else { x.c = m.c; delete x.m; } }
+        $('.rc', el).value = catVal(x); unflag(i); clearSugg(); sum(); return;
+      }
+      if (e.target.closest('[data-rdone]')) {
+        recat(); const i = rows.indexOf(openRow);
+        if (i >= 0 && !rows[i].n && !rows[i].p) { rows.splice(i, 1); openRow = null; paint(); } else setOpen(null);
+        return;
+      }
       const ok = e.target.closest('[data-okr]'); if (ok) { sync(); unflag(Number(ok.dataset.okr)); paintVf(); toast('تم تأكيد السطر.'); return; }
       const b = e.target.closest('[data-rx]'); if (!b) return; sync(); dirty = true; rows.splice(Number(b.dataset.rx), 1); paint();
     });
-    $('#r-add', s).onclick = () => { sync(); dirty = true; rows.push({n: '', p: 0, q: 1}); paint(); const ins = $$('.rcpt .n', box); ins[ins.length - 1].focus(); };
+    $('#r-add', s).onclick = () => { sync(); dirty = true; const x = {n: '', p: 0, q: 1}; rows.push(x); openRow = x; paint(); const ins = $$('.rcpt .n', box); ins[ins.length - 1].focus(); };
     /* إعادة التحقق: تبدأ من جديد على الأسطر الحالية */
     async function reverify(){
       sync();
