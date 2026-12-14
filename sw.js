@@ -1,4 +1,4 @@
-const CACHE = 'jamiya-v18';
+const CACHE = 'jamiya-v19';
 // الخط Tajawal ملفات داخل التطبيق (من 1.4.0)، فما نحتاج كاش خطوط Google
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/Tajawal-Regular.ttf', 'fonts/Tajawal-Medium.ttf', 'fonts/Tajawal-Bold.ttf'];
 
@@ -32,4 +32,24 @@ self.addEventListener('fetch', e => {
   }
 
   e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req)));
+});
+
+// تنبيه «القائمة جاهزة» (من 1.8.0): يُعرض دائماً (الآيفون يشترط)، والنص يكتبه خادم jamiya-push
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  const url = /^\.\//.test(String(d.url || '')) ? d.url : './';
+  e.waitUntil(self.registration.showNotification(String(d.title || 'جمعيتي'), {
+    body: String(d.body || ''), tag: String(d.tag || 'jamiya'), icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl', data: {url}
+  }));
+});
+
+// الضغط على التنبيه: يرجع للتطبيق المفتوح، وإلا يفتحه (يقبل بس روابط تبدأ بـ ./)
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    const w = list.find(c => c.url.startsWith(self.registration.scope));
+    return w ? w.focus() : self.clients.openWindow(url);
+  }));
 });

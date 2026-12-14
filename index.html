@@ -117,6 +117,18 @@ body.nonav .addbar{bottom:var(--safe-b)}
 .clr .ic{width:20px;height:20px;background:var(--line);border-radius:50%;padding:3px;box-sizing:border-box}
 .addbtn{width:52px;height:52px;border-radius:16px;border:0;background:var(--primary);color:var(--on-primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow)}
 .morebtn{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow)}
+/* «القائمة جاهزة» (1.8.0): شريط فوق خانة الإضافة لمن أضاف أغراضاً، وشريط تنبيه للمشرف تحت الرأس */
+.rdy{max-width:900px;margin:0 auto 8px;background:var(--hero);color:#fff;border-radius:16px;padding:8px;padding-inline-start:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(30,38,56,.25)}
+.rdy .tx{flex:1;min-width:0;font-size:calc(15px * var(--k));line-height:1.4}
+.rdy .tx b{display:block;font-size:calc(16px * var(--k))}
+.rdy .btn{background:#fff;color:#2B3A55;border:0;min-height:44px;flex:none;padding:0 14px}
+body.kb .rdy{display:none}
+body.rdyon .wrap{padding-bottom:calc(220px + var(--safe-b))}
+.rdban{display:flex;align-items:center;gap:10px;background:var(--urg-bg);color:var(--urg-text);border-radius:16px;padding:4px;padding-inline-start:10px;margin:0 0 12px}
+.rdban .bl{width:36px;height:36px;border-radius:50%;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rdban .tx{flex:1;min-width:0;font-size:calc(15px * var(--k));line-height:1.45;padding:6px 0;cursor:pointer}
+.rdban .tx b{font-size:calc(16px * var(--k))}
+.rdban .x{width:44px;height:44px;border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:22px}
 /* صندوق اقتراحات الذاكرة: لون وإطار وظل مختلفين وعنوان، عشان يبين إنه اقتراحات */
 .ac{max-width:900px;margin:0 auto 8px;background:var(--acbg);border:1.5px solid var(--primary);border-radius:16px;box-shadow:0 8px 24px rgba(30,38,56,.22);overflow:hidden;max-height:min(50dvh,380px);overflow-y:auto}
 .ach{font-size:calc(13px * var(--k));font-weight:700;color:var(--primary);padding:8px 14px 4px;position:sticky;top:0;z-index:1;background:var(--acbg)}
@@ -540,11 +552,14 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
   <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8H8.5a4.5 4.5 0 0 0 0 9H17"/><path d="M12 5l3 3-3 3"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-6.5 18-4.5-7-7-4.5z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
 </svg>
 
 <main id="view" class="wrap"></main>
 
 <div id="addbar" class="addbar hidden">
+  <div id="rdy" class="rdy hidden" role="status"></div>
   <div id="ac" class="ac hidden"></div>
   <form id="addform" class="addin" autocomplete="off">
     <button type="button" class="morebtn" id="morebtn" aria-label="المزيد: غرض بالتفصيل أو لصق قائمة"></button>
@@ -563,13 +578,13 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.8.0';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
 const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh'};
+const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh', rdx:'jm_rdx', push:'jm_push', pushdev:'jm_pushdev'};
 const DAY = 86400000;
 /* الأقسام الافتراضية. المفتاح هو الاسم الأصلي ويبقى ثابتاً في البيانات، والاسم المعروض واللون يتعدّلان من «الأقسام» (set/cats، من 1.5.0) */
 const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
@@ -2166,6 +2181,7 @@ function draw(){
   const showAdd = !gate && (r === '' || r === 'list');
   document.body.className = [gate ? 'nonav' : '', showAdd ? '' : 'noadd', shopping ? 'shopping nonav noadd' : ''].join(' ');
   $('#addbar').classList.toggle('hidden', !showAdd);
+  Ready.upd(showAdd);
   $('#nav').classList.toggle('hidden', gate || shopping);
   if (!shopping) Wake.off();
   if (gate) { if (fbCfg() && S.mode === 'local') v.innerHTML = `<div class="empty">جارٍ التحميل…</div>`; else drawGate(v); return; }
@@ -2421,6 +2437,7 @@ function drawList(v){
       <div class="hleft">${active.length ? esc(leftLabel(active.length)).replace(/(\d+)/, '<b>$1</b>') : tt('لا توجد أغراض باقية', 'Nothing left')}</div>
       ${(isAdmin() && active.length) || stores().length ? `<div class="hacts">${isAdmin() && active.length ? `<button class="btn go" data-act="go">${icon('bag')}${tt('بدء التسوق', 'Start shopping')}</button>` : ''}${storeBtn()}</div>` : ''}
     </div>
+    ${readyBanner()}
     ${S.mode === 'cloud' && Drv.token() && active.length ? `<button class="btn wide" data-act="drvpick" style="margin-top:10px">${icon('car')}${tt('اختيار للسائق', 'Choose for the driver')}${(() => { const n = active.filter(i => i.dr).length; return n ? ` <span class="n" style="color:var(--muted);font-weight:500">(${n})</span>` : ''; })()}</button>` : ''}
     ${sg.length ? `<div class="sec"><div class="sec-h">${icon('spark')} قد تحتاج</div><div class="sugg">${sg.map(s => `<span class="sg"><button class="linkbtn" style="color:inherit;padding:0;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:16px" data-sg="${esc(s.key)}" translate="no">${s.im ? `<img data-im="${esc(s.im)}" alt="">` : ''}${esc(memLabel(obj(mem()[s.key]), s.n))}</button><button class="x" data-sgx="${esc(s.key)}" aria-label="إخفاء الاقتراح">${icon('x')}</button></span>`).join('')}</div></div>` : ''}
     ${urgent.length ? `<div class="sec"><div class="sec-h urg">${icon('clock')} عاجل <span class="n">${urgent.length}</span></div><ul class="rows">${urgent.map(rowHtml).join('')}</ul></div>` : ''}
@@ -2459,6 +2476,7 @@ document.addEventListener('click', e => {
   const st = e.target.closest('[data-store]'); if (st) { S.ui.store = st.dataset.store; saveUI(); render(); return; }
   const li = e.target.closest('[data-list]'); if (li) { S.ui.list = li.dataset.list; saveUI(); render(); return; }
   const lg = e.target.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
+  const rx = e.target.closest('[data-rdx]'); if (rx) { const m = lsJSON(LS.rdx, {}); m[rx.dataset.rdx] = Number(rx.dataset.at) || now(); lsPut(LS.rdx, m); render(); return; }
   const sg = e.target.closest('[data-sg]'); if (sg) { const k = sg.dataset.sg; const f = obj(D('freq')[k]); addItem(f.n || k, {en: obj(mem()[k]).en}); return; }
   const sgx = e.target.closest('[data-sgx]'); if (sgx) { const k = sgx.dataset.sgx; const s = suggestions().find(x => x.key === k); S.ui.sn[k] = now() + (s ? s.med * 0.5 : 3 * DAY); saveUI(); render(); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -2817,6 +2835,7 @@ function drawSettings(v){
     <h2 class="grp-h">${tt('هذا الجهاز', 'This device')}</h2>
     <div class="card"><h3>اسمي</h3><p translate="no">${esc(S.me.n || '')}${cloud ? ` · ${S.me.r === 'a' ? tt('مشرف', 'Admin') : tt('فرد', 'Member')} · ${esc(dvLabel(deviceName()))}` : ''}</p><button class="btn sm" id="s-name">${icon('edit')}تغيير الاسم</button></div>
     <div class="card"><h3>${tt('حجم الخط', 'Text size')}</h3><p>${tt('لهذا الجهاز فقط. وضع التسوق أكبر دائماً، ويتغير منه أيضاً.', 'This device only. Shopping mode is always bigger, and you can change it there too.')}</p><div class="langs">${[['', tt('عادي', 'Normal')], ['l', tt('كبير', 'Large')], ['xl', tt('كبير جداً', 'Extra large')]].map(([k, t], i) => `<button class="chip fsch ${fsGet() === k ? 'on' : ''}" data-fs="${k}"><b style="font-size:${[14, 18, 22][i]}px">${tt('أ', 'A')}</b>${t}</button>`).join('')}</div></div>
+    ${cloud && admin ? pushCard() : ''}
     <h2 class="grp-h">${tt('العائلة', 'Family')}</h2>
     ${cloud && admin ? `<div class="card"><h3>العائلة والأجهزة</h3><p>الموافقة على الأجهزة الجديدة وتحديد الصلاحيات.${pend ? ` <b style="color:var(--accent-text)">${tt('طلبات بانتظار الموافقة: ', 'Requests waiting: ')}${pend}</b>` : ''}</p><a class="btn sm" href="#/members">${icon('users')}فتح</a></div>` : ''}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
@@ -2841,6 +2860,7 @@ function drawSettings(v){
   let taps = 0, tapT = null;
   $('#s-ver').onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => { taps = 0; }, 1500); if (taps >= 5) { taps = 0; priceDeviceDialog(); } };
   if (!admin) return;
+  pushWire();
   const mkOn = $('#s-mkon'); if (mkOn) mkOn.onclick = async () => {
     const id = mkIdFrom($('#s-mk').value); if (!id) { toast('الرابط غير صحيح. انسخ رابط صفحة المشتريات من مطبخي.'); return; }
     mkOn.disabled = true; mkOn.textContent = tt('جارٍ الربط…', 'Linking…');
@@ -3101,6 +3121,7 @@ const GUIDE_EN = `
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The box next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
     <h3>Later</h3><ul><li>An item you did not find in the store can be swiped to "Later". It moves to the folded "Later" section under the list (in shopping mode it is called "Not found: later").</li><li>When you tap "Finish shopping", postponed items go back on the list for next time. You can bring them back earlier by swiping, then "Back", or with "Bring all back".</li></ul>
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
+    <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, tap "Turn on" and allow it. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
     <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
     <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows brand names in all their spellings, like Fairy, Ariel and Kleenex.</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
     <h3>Item memory</h3><ul><li>In Settings, then Item memory (admins): search, edit the name, section, English name and photo of a saved item, delete it, or "Clear all memory". Each delete has an "Undo" button.</li></ul>
@@ -3122,6 +3143,7 @@ function drawGuide(v){
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>المربع بجانب الغرض يعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
+    <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» اضغط «تفعيل التنبيه» ووافق. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
@@ -3975,6 +3997,142 @@ function drawDriver(v){
   };
 }
 
+/* ===== «القائمة جاهزة» (1.8.0) =====
+   الشخص يضيف أغراضه، ثم يضغط «القائمة جاهزة» في الشريط فوق خانة الإضافة. يُكتب rd/<uid>/<القائمة> = {at, c}
+   (الشريط يختفي لين يضيف غرض جديد بعدها، ويظهر للمشرفين شريط تنبيه تحت الرأس)، ويُرسل طلب لخادم jamiya-push
+   اللي يتأكد من الشخص بتوكن Firebase ويرسل إشعار الجوال لأجهزة المشرفين ما عدا المرسل. */
+const PUSH_URL = 'https://jamiya-push.maz-khalid.workers.dev';
+function pushUrl(){ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const d = lsGet(LS.pushdev); if (d) return d; } return PUSH_URL; }
+function hmTime(t){ const d = new Date(t), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0'); return `${h % 12 || 12}:${m} ${tt(h < 12 ? 'ص' : 'م', h < 12 ? 'AM' : 'PM')}`; }
+function readyWhen(t){ return new Date(t).toDateString() === new Date().toDateString() ? hmTime(t) : fmtDate(t) + ' ' + hmTime(t); }
+function arCount(n){ return n === 1 ? 'غرض واحد' : n === 2 ? 'غرضان' : n <= 10 ? n + ' أغراض' : n + ' غرضاً'; }
+const Ready = {
+  busy: false,
+  last(u, lid){ return Number(obj(obj(obj(D('rd'))[u])[lid]).at) || 0; },
+  /* أغراضي الباقية في القائمة الحالية اللي انضافت بعد آخر إبلاغ */
+  mine(){
+    if (S.mode !== 'cloud') return [];
+    const me = myUid(), lid = curList(), t = this.last(me, lid);
+    return items().filter(i => i.l === lid && i.by === me && !i.dn && !i.pp && i.at > t);
+  },
+  upd(show){
+    const el = $('#rdy'); if (!el) return;
+    const n = show ? this.mine().length : 0;
+    document.body.classList.toggle('rdyon', !!n);
+    if (!n) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    el.classList.remove('hidden');
+    el.innerHTML = `<div class="tx"><b>${tt('أضفت ' + countAr(n), 'You added ' + countAr(n))}</b>${tt('هل انتهيت؟', 'Done adding?')}</div><button type="button" class="btn" id="rdy-go"${this.busy ? ' disabled' : ''}>${icon('send')}${this.busy ? tt('جارٍ الإرسال…', 'Sending…') : tt('القائمة جاهزة', 'List is ready')}</button>`;
+    $('#rdy-go').onclick = () => this.send();
+  },
+  async send(){
+    const its = this.mine(); if (this.busy || !its.length) return;
+    const lid = curList(), L = lists().find(l => l.id === lid) || {}, me = myUid();
+    this.busy = true; this.upd(true);
+    const d = arCount(its.length) + (lists().length > 1 && L.n ? ` في «${L.n}»` : '');
+    let sent = 0;
+    try {
+      const tok = await Cloud.token();
+      const r = await fetch(pushUrl() + '/ready', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tok, d})});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) sent = Number(j.sent) || 0;
+    } catch (e) {}
+    this.busy = false;
+    put(`rd/${me}/${lid}`, {at: now(), c: its.length});
+    toast(sent ? tt('تم إبلاغ المشرفين أن القائمة جاهزة.', 'The admins were told the list is ready.') : tt('تم إبلاغ المشرفين داخل التطبيق.', 'The admins were told in the app.'), 3500);
+  }
+};
+/* شريط التنبيه للمشرف تحت الرأس: آخر 3 أيام، وX يخفيه في هذا الجهاز، والضغط عليه يفتح القائمة */
+function readyBanner(){
+  if (S.mode !== 'cloud' || !isAdmin()) return '';
+  const me = myUid(), dis = lsJSON(LS.rdx, {}), L = lists(), out = [];
+  for (const [u, per] of Object.entries(D('rd'))) {
+    if (u === me) continue;
+    const m = obj(D('members')[u]); if (!m.n) continue;
+    for (const [lid, r] of Object.entries(obj(per))) {
+      const at = Number(obj(r).at) || 0, l = L.find(x => x.id === lid);
+      if (!l || !at || now() - at > 3 * DAY || at <= (Number(dis[u + '/' + lid]) || 0)) continue;
+      out.push({k: u + '/' + lid, lid, at, c: Number(obj(r).c) || 0, n: m.n, ln: l.n});
+    }
+  }
+  return out.sort((a, b) => b.at - a.at).map(o => `<div class="rdban" role="status"><span class="bl">${icon('bell')}</span><div class="tx" data-list="${esc(o.lid)}"><b translate="no">${esc(o.n)}</b><b>${tt(': القائمة جاهزة', ': the list is ready')}</b> · ${readyWhen(o.at)}${o.c ? ' · ' + countAr(o.c) : ''}${L.length > 1 ? ` · <span translate="no">${esc(o.ln)}</span>` : ''}</div><button type="button" class="x" data-rdx="${esc(o.k)}" data-at="${o.at}" aria-label="${tt('إخفاء التنبيه', 'Hide')}">${icon('x')}</button></div>`).join('');
+}
+/* إشعارات الجوال للمشرف (Web Push). LS jm_push = {on, ep, at}. على الآيفون تعمل فقط من الشاشة الرئيسية */
+const Push = {
+  ok(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+  st(){ return lsJSON(LS.push, {}); },
+  key64(s){ s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); },
+  async call(op, body){
+    const tok = await Cloud.token();
+    const r = await fetch(pushUrl() + '/' + op, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({tok}, body))});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || 'HTTP ' + r.status); e.status = r.status; throw e; }
+    return j;
+  },
+  async subscribe(reg){
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const r = await fetch(pushUrl() + '/key'); const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.key) throw new Error('key');
+      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: this.key64(j.key)});
+    }
+    await this.call('sub', {sub: sub.toJSON()});
+    lsPut(LS.push, {on: true, ep: sub.endpoint, at: now()});
+  },
+  async enable(){
+    /* طلب الموافقة لازم أول شي داخل لمسة الزر (شرط الآيفون) */
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { const e = new Error('denied'); e.denied = true; throw e; }
+    await this.subscribe(await navigator.serviceWorker.ready);
+  },
+  async disable(){
+    lsPut(LS.push, {on: false});
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await this.call('unsub', {endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe(); } } catch (e) {}
+  },
+  test(){ return this.call('test', {endpoint: this.st().ep}); },
+  /* عند الفتح: يشترك من جديد لو الاشتراك انمسح (مثلاً بعد «إصلاح التطبيق»)، ويجدد التسجيل كل 7 أيام، ويوقف لو صار الجهاز فرداً */
+  async reconcile(){
+    const s = this.st(); if (!s.on || !this.ok() || S.mode !== 'cloud') return;
+    if (!isAdmin()) { this.disable(); return; }
+    if (Notification.permission !== 'granted') return;
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub && sub.endpoint === s.ep && now() - (Number(s.at) || 0) < 7 * DAY) return;
+      await this.subscribe(reg);
+    } catch (e) {}
+  }
+};
+function pushCard(){
+  const h = `<div class="card" id="s-push"><h3>${tt('تنبيه «القائمة جاهزة»', '"List is ready" alert')}</h3><p>${tt('يصل إلى هذا الجهاز عندما يضغط أحد أفراد العائلة «القائمة جاهزة»، حتى لو كان التطبيق مغلقاً.', 'Reaches this device when someone in the family taps "List is ready", even when the app is closed.')}</p>`;
+  if (!Push.ok()) {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return h + `<p>${ios ? tt('على الآيفون والآيباد يعمل التنبيه فقط عند فتح التطبيق من الشاشة الرئيسية.', 'On iPhone and iPad the alert works only when the app is opened from the Home Screen.') : tt('هذا المتصفح لا يدعم التنبيهات.', 'This browser does not support alerts.')}</p></div>`;
+  }
+  const perm = Notification.permission, on = Push.st().on && perm === 'granted';
+  if (on) return h + `<p><b>${tt('مفعّل على هذا الجهاز.', 'On for this device.')}</b></p><div class="btns"><button class="btn sm" id="s-ptest">${icon('bell')}${tt('إرسال تنبيه تجريبي', 'Send a test alert')}</button><button class="btn sm danger" id="s-poff">${tt('إيقاف', 'Turn off')}</button></div></div>`;
+  if (perm === 'denied') return h + `<p>${tt('التنبيهات مرفوضة لهذا التطبيق. فعّلها من إعدادات الجهاز ثم ارجع إلى هنا.', 'Alerts are blocked for this app. Allow them in the device settings, then come back here.')}</p></div>`;
+  return h + `<button class="btn sm primary" id="s-pon">${icon('bell')}${tt('تفعيل التنبيه', 'Turn on')}</button></div>`;
+}
+function pushWire(){
+  const pOn = $('#s-pon'); if (pOn) pOn.onclick = async () => {
+    pOn.disabled = true; pOn.textContent = tt('جارٍ التفعيل…', 'Turning on…');
+    try { await Push.enable(); toast(tt('تم تفعيل التنبيه على هذا الجهاز.', 'Alerts are on for this device.')); }
+    catch (e) { toast(e && e.denied ? tt('لم يُسمح بالتنبيهات. يمكن السماح بها من إعدادات الجهاز.', 'Alerts were not allowed. You can allow them in the device settings.') : tt('تعذّر التفعيل. تأكد من الاتصال وحاول مرة أخرى.', 'Could not turn on. Check the connection and try again.'), 4000); }
+    render();
+  };
+  const pT = $('#s-ptest'); if (pT) pT.onclick = async () => {
+    pT.disabled = true;
+    try {
+      try { await Push.test(); } catch (e) { if (e.status !== 404) throw e; await Push.enable(); await Push.test(); }
+      toast(tt('أُرسل تنبيه تجريبي، ويصل خلال ثوانٍ.', 'A test alert was sent. It arrives in a few seconds.'));
+    } catch (e) { toast(e && e.status === 429 ? tt('انتظر قليلاً ثم جرّب مرة أخرى.', 'Wait a little and try again.') : tt('تعذّر إرسال التنبيه التجريبي. تأكد من الاتصال وحاول مرة أخرى.', 'Could not send the test alert. Check the connection and try again.'), 4000); }
+    pT.disabled = false;
+  };
+  const pOff = $('#s-poff'); if (pOff) pOff.onclick = async () => {
+    if (!await ask(tt('إيقاف التنبيه', 'Turn off alerts'), tt('لن يصل تنبيه «القائمة جاهزة» إلى هذا الجهاز.', 'The "List is ready" alert will not reach this device.'), tt('إيقاف', 'Turn off'), true)) return;
+    await Push.disable(); toast(tt('أُوقف التنبيه على هذا الجهاز.', 'Alerts are off for this device.')); render();
+  };
+}
+
 /* ===== التشغيل ===== */
 window.addEventListener('hashchange', render);
 $('#modal-root').addEventListener('click', e => { const z = e.target.closest('img.zoomable'); if (z && z.src) zoomImg(z.src); });
@@ -3985,7 +4143,7 @@ function boot(){
   if (DRIVER) { render(); return; }
   if (!fbCfg()) { S.mode = 'local'; if (S.me.n) { ensureDefaults(); migrate15(); } checkP(); render(); Arab.retry(); return; }
   const a = lsJSON(LS.auth, null);
-  if (a && a.uid && S.me.r) { S.mode = 'cloud'; render(); Cloud.live(); Cloud.flush(); Img.flush(); Prices.flush(); Mk.start(); Mk.flush(); checkMember(); checkP(); }
+  if (a && a.uid && S.me.r) { S.mode = 'cloud'; render(); Cloud.live(); Cloud.flush(); Img.flush(); Prices.flush(); Mk.start(); Mk.flush(); checkMember(); checkP(); setTimeout(() => Push.reconcile(), 5000); }
   else { render(); checkMember(); }
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
