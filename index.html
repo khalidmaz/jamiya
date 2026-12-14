@@ -367,6 +367,57 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .phopts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .phopts .btn{justify-content:flex-start}
 .ghint{font-size:calc(14px * var(--k))!important;background:var(--tag-bg);color:var(--tag-text)!important;border-radius:12px;padding:8px 12px;margin-top:8px!important}
+
+/* السجل (1.6.0) */
+.rhero .hrow .h1{margin:0}
+.mnav{display:flex;align-items:center;gap:4px;color:var(--hero-2);font-size:calc(16px * var(--k))}
+.mnav .mname{min-width:76px;text-align:center;font-weight:500;white-space:nowrap}
+.mnav .iconbtn:disabled{opacity:.35;cursor:default}
+.flip{display:inline-flex}.flip .ic{transform:scaleX(-1)}
+.rstat{margin-top:2px}
+.rtot{font-size:calc(40px * var(--k));font-weight:700;line-height:1.2;margin-top:6px}
+.rtot small{font-size:calc(18px * var(--k));font-weight:500;color:var(--hero-2)}
+.rdelta{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:4px 10px;font-size:calc(15px * var(--k));margin-top:6px;color:#9FE0B6;line-height:1.4}
+.rdelta.up{color:var(--hero-red)}
+.rdelta .ic{width:16px;height:16px}
+.rhero .hacts .hsel{max-width:none;width:50px;padding:0;justify-content:center}
+.rhero .hacts .hsel .ic{width:20px;height:20px}
+.rbars .b{border:0;background:transparent;padding:0;font-family:inherit;color:var(--muted);cursor:pointer}
+.rbars .b i{opacity:.32}
+.rbars .b.cur i{background:var(--primary);opacity:1}
+.rbars .b.cur{color:var(--text);font-weight:700}
+.hb{margin-top:10px}
+.hb .l{display:flex;justify-content:space-between;gap:10px;font-size:calc(16px * var(--k))}
+.hb .l span{min-width:0;overflow-wrap:anywhere}
+.hb .t{height:10px;background:var(--soft);border-radius:6px;margin-top:5px;overflow:hidden}
+.hb .t i{display:block;height:100%;border-radius:6px;background:var(--primary)}
+.donut{display:flex;gap:16px;align-items:center}
+.donut svg{width:120px;height:120px;flex-shrink:0;transform:rotate(-90deg)}
+.dlg{flex:1;min-width:0;font-size:calc(15px * var(--k))}
+.dlg div{display:flex;justify-content:space-between;gap:8px;min-height:30px;align-items:center}
+.dlg span{min-width:0;overflow-wrap:anywhere}
+.dlg b{font-weight:500;flex-shrink:0}
+.cdot2{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:6px;flex-shrink:0;vertical-align:0}
+.rlist .rrow{flex-direction:row;align-items:center;gap:12px}
+.rm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rn{font-size:calc(17px * var(--k));font-weight:500}
+.rth{width:44px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:var(--soft);flex-shrink:0;display:inline-grid;place-items:center;color:var(--muted)}
+.vf{display:inline-flex;align-items:center;gap:3px;font-size:12px;border-radius:7px;padding:1px 7px;margin-inline-start:6px;font-weight:500;vertical-align:1px;white-space:nowrap}
+.vf .ic{width:13px;height:13px}
+.vf.ok{background:#E3F3E9;color:#2E7D4F}
+.vf.no{background:var(--urg-bg);color:var(--urg-text)}
+.rimg{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:var(--soft);display:block;margin:4px 0 8px;cursor:zoom-in}
+.vbox{border-radius:14px;padding:10px 12px;margin:8px 0;font-size:calc(15px * var(--k));line-height:1.6}
+.vbox.ok{background:#E3F3E9;color:#2E7D4F;display:flex;gap:8px;align-items:flex-start}
+.vbox.ok .ic{width:20px;height:20px;margin-top:2px}
+.vbox.bad{background:var(--urg-bg);color:var(--urg-text)}
+.vbox ul{margin:4px 0;padding-inline-start:18px}
+.vbox .vgo{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:4px 0;text-align:start;min-height:36px;cursor:pointer}
+.vbox .btns{margin-top:8px}
+.vbox .btns .btn{background:var(--surface);color:var(--text)}
+.rrw.bad .inp{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rwhy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:calc(14px * var(--k));color:var(--urg-text);margin:4px 0 2px}
+@media (prefers-color-scheme: dark){.vf.ok,.vbox.ok{background:#1F3A2B;color:#8FD8AA}}
 </style>
 </head>
 <body>
@@ -426,13 +477,13 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.6.0';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
 const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh'};
+const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh'};
 const DAY = 86400000;
 /* الأقسام الافتراضية. المفتاح هو الاسم الأصلي ويبقى ثابتاً في البيانات، والاسم المعروض واللون يتعدّلان من «الأقسام» (set/cats، من 1.5.0) */
 const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
@@ -728,7 +779,7 @@ function isLatin(s){ s = String(s || ''); return /[A-Za-z]/.test(s) && !hasAr(s)
 const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','خضروات وفواكه':'Fruits & vegetables','أجبان ومرتديلا بالوزن':'Deli: cheese & cold cuts','كاكاو وحلويات':'Chocolate & sweets','بطاط وشبس':'Chips & snacks','منتجات صحية':'Health food','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
 const EN = Object.assign({
   'إضافة بالتفصيل':'Add with details','المزيد: غرض بالتفصيل أو لصق قائمة':'More: item with details or paste a list','أضف غرضاً…':'Add an item…','اسم الغرض':'Item name','مسح النص':'Clear text','إضافة':'Add',
-  'القائمة':'List','الأسعار':'Prices','الإعدادات':'Settings','جارٍ الإرسال…':'Sending…','متزامن':'Synced','جارٍ الاتصال…':'Connecting…',
+  'القائمة':'List','الأسعار':'Prices','السجل':'Records','الإعدادات':'Settings','جارٍ الإرسال…':'Sending…','متزامن':'Synced','جارٍ الاتصال…':'Connecting…',
   'بانتظار الموافقة':'Waiting for approval','تحديث':'Refresh','لا يوجد اتصال':'No connection',
   'يحتاج التطبيق إلى الإنترنت في أول مرة لربط هذا الجهاز بالعائلة.':'The app needs the internet the first time, to link this device to the family.',
   'إعادة المحاولة':'Try again','جمعيتي':'Jamiyati',
@@ -1547,16 +1598,18 @@ const Prices = {
   receipts(){
     return Object.entries(obj(this.data().r)).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => ({
       id, s: String(v.s || ''), at: Number(v.at) || 0, t: Number(v.t) || 0,
-      it: (Array.isArray(v.it) ? v.it : Object.values(obj(v.it))).filter(x => x && typeof x.n === 'string').map(x => ({n: x.n, p: Number(x.p) || 0, q: Number(x.q) || 0}))
+      it: (Array.isArray(v.it) ? v.it : Object.values(obj(v.it))).filter(x => x && typeof x.n === 'string').map(x => ({n: x.n, p: Number(x.p) || 0, q: Number(x.q) || 0, c: typeof x.c === 'string' ? x.c : '', f: typeof x.f === 'string' ? x.f : ''})),
+      th: okImg(v.th) ? v.th : '', im: !!v.im, v: ['ok', 'warn', 'fail'].includes(v.v) ? v.v : '', n: Number(v.n) || 0
     })).sort((a, b) => b.at - a.at);
   },
   async load(){
     if (!S.isP || !cloudOn() || !navigator.onLine) return;
     try {
-      const r = obj(await Cloud.req('GET', 'prices'));
-      const d = this.data(), pend = lsJSON(LS.pq, []); r.r = obj(r.r);
+      /* الفواتير بس (prices/r)، والصور (prices/img) تنزل وقت الحاجة */
+      const r = {r: obj(await Cloud.req('GET', 'prices/r'))};
+      const d = this.data(), pend = lsJSON(LS.pq, []);
       for (const id of pend) { if (obj(d.r)[id]) r.r[id] = d.r[id]; else delete r.r[id]; }
-      lsPut(LS.prices, r); this.flush(); render();
+      lsPut(LS.prices, r); this.flush(); this.purge(); render();
     } catch (e) { if (e.status === 401) setIsP(false); }
   },
   save(id, rec){
@@ -1566,7 +1619,27 @@ const Prices = {
     if (cloudOn()) { const q = new Set(lsJSON(LS.pq, [])); q.add(id); lsPut(LS.pq, [...q]); this.flush(); }
     render();
   },
+  /* صورة الفاتورة: IndexedDB (rc_<id>) وFirebase (prices/img/<id>). الطابور فيه المعرّف، ولو ما في صورة محلية تنحذف من السحابة */
+  async putImg(id, v){ await IDB.set('rc_' + id, v).catch(() => {}); this.qImg(id); },
+  delImg(id){ IDB.del('rc_' + id).catch(() => {}).then(() => this.qImg(id)); },
+  qImg(id){ if (!cloudOn()) return; const q = new Set(lsJSON(LS.piq, [])); q.add(id); lsPut(LS.piq, [...q]); this.flushImg(); },
+  async flushImg(){
+    if (!cloudOn() || !navigator.onLine || this.ibusy) return; this.ibusy = true;
+    try { for (const id of lsJSON(LS.piq, [])) { const v = await IDB.get('rc_' + id); if (okImg(v)) await Cloud.req('PUT', 'prices/img/' + id, v); else await Cloud.req('DELETE', 'prices/img/' + id); lsPut(LS.piq, lsJSON(LS.piq, []).filter(x => x !== id)); } }
+    catch (e) {} finally { this.ibusy = false; }
+  },
+  async getImg(id){
+    let v = await IDB.get('rc_' + id).catch(() => null);
+    if (!okImg(v) && cloudOn() && navigator.onLine) { v = await Cloud.req('GET', 'prices/img/' + id).catch(() => null); if (okImg(v)) IDB.set('rc_' + id, v).catch(() => {}); }
+    return okImg(v) ? v : null;
+  },
+  /* صور الفواتير تنمسح بعد سنة من تاريخ الفاتورة، وأرقامها تبقى */
+  purge(){
+    const lim = now() - 365 * DAY, d = this.data();
+    for (const [id, v] of Object.entries(obj(d.r))) if (v && (v.im || v.th) && (Number(v.at) || 0) < lim) { const nv = Object.assign({}, v); delete nv.im; delete nv.th; this.delImg(id); this.save(id, nv); }
+  },
   async flush(){
+    this.flushImg();
     if (!cloudOn() || !navigator.onLine || this.busy) return; this.busy = true;
     try { for (const id of lsJSON(LS.pq, [])) { const rec = obj(this.data().r)[id] || null; await Cloud.req('PUT', 'prices/r/' + id, rec); lsPut(LS.pq, lsJSON(LS.pq, []).filter(x => x !== id)); } }
     catch (e) {} finally { this.busy = false; }
@@ -1589,8 +1662,8 @@ class GErr extends Error { constructor(m, diag){ super(m); this.diag = diag || '
 const Gemini = {
   key(){ return lsGet(LS.gk).trim(); },
   order(){ const ok = obj(lsJSON(LS.gm, {})); return Array.from(new Set([ok.last, ...MODELS].filter(Boolean))); },
-  async call(parts, {schema, signal, onTry} = {}){
-    const key = this.key(); if (!key) throw new GErr('لا يوجد مفتاح Gemini. أضفه من صفحة الأسعار.');
+  async call(parts, {schema, signal, onTry, timeout} = {}){
+    const key = this.key(); if (!key) throw new GErr('لا يوجد مفتاح Gemini. أضفه من صفحة السجل.');
     const ok = obj(lsJSON(LS.gm, {})); ok.think = obj(ok.think);
     const size = JSON.stringify(parts).length; let lastDiag = '';
     for (const model of this.order()) {
@@ -1601,7 +1674,7 @@ const Gemini = {
         if (THINK[ti]) gen.thinkingConfig = THINK[ti];
         const ctl = new AbortController(), onAbort = () => ctl.abort();
         if (signal) signal.addEventListener('abort', onAbort);
-        const t0 = performance.now(), timer = setTimeout(() => ctl.abort(), 20000);
+        const t0 = performance.now(), timer = setTimeout(() => ctl.abort(), timeout || 20000);
         if (onTry) onTry(model);
         let status = 0, msg = '';
         const diag = () => `Gemini · ${model} · ${THINK[ti] ? JSON.stringify(THINK[ti]) : 'no-think'} · ${Math.round(size / 1024)}KB · ${((performance.now() - t0) / 1000).toFixed(1)}s · HTTP ${status || '-'}${msg ? ' · ' + msg.slice(0, 90) : ''}`;
@@ -1639,7 +1712,7 @@ function parseJsonLoose(t){
   if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
   return null;
 }
-const RECEIPT_SCHEMA = {type: 'OBJECT', properties: {store: {type: 'STRING'}, date: {type: 'STRING'}, total: {type: 'NUMBER'}, items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}}, required: ['name', 'price']}}}, required: ['items']};
+const RECEIPT_SCHEMA = {type: 'OBJECT', properties: {store: {type: 'STRING'}, date: {type: 'STRING'}, total: {type: 'NUMBER'}, items: {type: 'ARRAY', items: {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}, cat: {type: 'STRING'}}, required: ['name', 'price']}}, count: {type: 'INTEGER'}}, required: ['items']};
 const RECEIPT_PROMPT = `Read this supermarket receipt from Kuwait (a co-operative society or a market). Prices are in Kuwaiti dinars with 3 decimals.
 Return JSON: store (the store name as printed), date (YYYY-MM-DD, or empty), total (the final amount paid), items: [{name, price, qty}].
 - price is the line total for that product after any discount shown right under it. qty is the count or weight (1 if not shown).
@@ -2018,7 +2091,7 @@ function draw(){
 }
 function drawNav(r){
   const tabs = [['', 'list', 'القائمة']];
-  if (S.isP) tabs.push(['prices', 'tag', 'الأسعار']);
+  if (S.isP) tabs.push(['prices', 'book', 'السجل']);
   tabs.push(['set', 'gear', 'الإعدادات']);
   const cur = ['set', 'members', 'stores', 'guide', 'cats', 'dict', 'mem'].includes(r) ? 'set' : r === 'prices' ? 'prices' : '';
   $('#nav').innerHTML = tabs.map(([h, i, t]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${icon(i)}<span>${t}</span></a>`).join('');
@@ -2929,6 +3002,7 @@ function drawGuide(v){
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
+    ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل)، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -3029,28 +3103,90 @@ function priceDeviceDialog(){
     };
   });
 }
+/* ===== السجل (1.6.0): لوحة المصروف والفواتير، جهاز الأسعار بس ===== */
+const monthKey = t => { const x = new Date(t); return x.getFullYear() * 12 + x.getMonth(); };
+const r3 = n => Math.round((Number(n) || 0) * 1000) / 1000;
+function timesAr(n){ return n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتان' : n <= 10 ? n + ' مرات' : n + ' مرة'; }
+function storesAr(n){ return n === 1 ? 'محل واحد' : n === 2 ? 'محلان' : n <= 10 ? n + ' محلات' : n + ' محلاً'; }
+function linesAr(n){ return n === 1 ? 'سطر واحد' : n === 2 ? 'سطران' : n <= 10 ? n + ' أسطر' : n + ' سطراً'; }
+function monthName(m){ const y = Math.floor(m / 12); return MONTHS[m % 12] + (y !== new Date().getFullYear() ? ' ' + y : ''); }
+/* قسم سطر الفاتورة: المحفوظ معه لو موجود، وإلا نفس تصنيف الأغراض */
+function lineCat(x){ const all = cats(), c = CAT_ALIAS[x.c] || x.c; return c && all.includes(c) ? c : catOf(x.n); }
+function badgeHtml(r){
+  if (r.v === 'ok') return `<span class="vf ok">${icon('check')}تم التحقق</span>`;
+  if (r.v === 'fail') return `<span class="vf no">لم تكتمل المراجعة</span>`;
+  if (r.v === 'warn') { const n = r.it.filter(x => x.f).length; return `<span class="vf no">${n ? linesAr(n) + ' للمراجعة' : 'للمراجعة'}</span>`; }
+  return '';
+}
 function drawPrices(v){
-  const rs = Prices.receipts(), d = new Date();
-  const mk = t => { const x = new Date(t); return x.getFullYear() * 12 + x.getMonth(); };
-  const cur = d.getFullYear() * 12 + d.getMonth();
-  const months = []; for (let i = 5; i >= 0; i--) months.push(cur - i);
-  const sums = months.map(m => rs.filter(r => mk(r.at) === m).reduce((a, r) => a + r.t, 0));
-  const maxS = Math.max(...sums, 0.001);
-  const byStore = {}; rs.filter(r => mk(r.at) === cur).forEach(r => { byStore[r.s || 'غير محدد'] = (byStore[r.s || 'غير محدد'] || 0) + r.t; });
+  const rs = Prices.receipts(), cur = monthKey(now());
+  const first = rs.length ? Math.min(cur, monthKey(rs[rs.length - 1].at)) : cur;
+  const sel = S.pm == null ? cur : Math.max(first, Math.min(cur, S.pm)); S.pm = sel;
+  const inM = m => rs.filter(r => monthKey(r.at) === m);
+  const sumOf = m => inM(m).reduce((a, r) => a + r.t, 0);
+  const end = cur - sel < 6 ? cur : sel, months = []; for (let i = 5; i >= 0; i--) months.push(end - i);
+  const sums = months.map(sumOf), maxS = Math.max(...sums, 0.001);
+  const mr = inM(sel), total = sumOf(sel), prev = sumOf(sel - 1);
+  /* الفرق عن الشهر اللي قبله */
+  let delta = '';
+  if (prev > 0 && Math.abs(total - prev) >= 0.0005) {
+    const less = total < prev;
+    delta = `<div class="rdelta ${less ? '' : 'up'}">${icon(less ? 'down' : 'up')}<span>${sel === cur ? 'حتى الآن ' : ''}${less ? 'أقل' : 'أكثر'} من ${MONTHS[(sel - 1) % 12]} بـ ${fmtKD(Math.abs(total - prev))}</span></div>`;
+  }
+  /* حسب المحل */
+  const byStore = {}; mr.forEach(r => { const k = r.s || 'غير محدد'; byStore[k] = (byStore[k] || 0) + r.t; });
+  const stEnt = Object.entries(byStore).sort((a, b) => b[1] - a[1]), stMax = stEnt.length ? stEnt[0][1] : 1;
+  /* حسب القسم: مجموع الأسطر، والباقي من الإجمالي «بدون تفاصيل» */
+  const byCat = {}; let rest = 0;
+  for (const r of mr) {
+    let s = 0;
+    for (const x of r.it) { const c = lineCat(x); byCat[c] = (byCat[c] || 0) + x.p; s += x.p; }
+    if (r.t - s > 0.004) rest += r.t - s;
+  }
+  const catEnt = Object.entries(byCat).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([c, t]) => ({n: catName(c), col: catColor(c), t}));
+  if (rest > 0.004) catEnt.push({n: 'بدون تفاصيل', col: '#9AA3B5', t: rest, none: true});
+  const catSum = catEnt.reduce((a, x) => a + x.t, 0) || 1;
+  const pct = t => Math.round(t / catSum * 100);
+  const shown = catEnt.filter(x => !x.none).slice(0, 4), others = catEnt.filter(x => !shown.includes(x));
+  const legend = shown.map(x => ({n: x.n, col: x.col, t: x.t})).concat(others.length ? [{n: others.length === 1 ? others[0].n : 'باقي الأقسام', col: others.length === 1 ? others[0].col : '#9AA3B5', t: others.reduce((a, x) => a + x.t, 0)}] : []);
+  let off = 0;
+  const donut = legend.map(x => { const p = x.t / catSum * 100, s = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${x.col}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100 - p).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += p; return s; }).join('');
+  /* أكثر الأغراض صرفاً */
+  const byItem = {};
+  for (const r of mr) for (const x of r.it) { const k = nameKey(x.n); if (!k) continue; const o = byItem[k] = byItem[k] || {n: x.n, t: 0, c: 0, s: new Set()}; o.t += x.p; o.c++; o.s.add(r.s || 'غير محدد'); }
+  const topItems = Object.values(byItem).sort((a, b) => b.t - a.t).slice(0, 5);
   const hasKey = !!Gemini.key();
-  v.innerHTML = `<div class="topbar"><h1 class="h1">الأسعار</h1>${statusHtml()}</div>
-    <div class="card"><h3>فاتورة جديدة</h3>${hasKey ? '' : '<p>لقراءة الفاتورة من الصورة أضف مفتاح Gemini في الأسفل. ويمكن الإدخال يدوياً بدونه.</p>'}
-      <div class="btns"><button class="btn accent" id="pr-cam">${icon('camera')}تصوير الفاتورة</button><button class="btn" id="pr-gal">${icon('image')}من الصور</button><button class="btn" id="pr-man">${icon('edit')}يدوياً</button></div></div>
-    <div class="card"><h3>مصروف ${MONTHS[d.getMonth()]}</h3><div class="big">${fmtKD(sums[5])}</div>
-      <div class="bars">${months.map((m, i) => `<div class="b ${i === 5 ? 'cur' : ''}"><span>${sums[i] ? sums[i].toFixed(1) : ''}</span><i style="height:${Math.round(sums[i] / maxS * 100)}%"></i><span>${MONTHS[m % 12]}</span></div>`).join('')}</div>
-      ${Object.keys(byStore).length ? `<div style="margin-top:12px">${Object.entries(byStore).sort((a, b) => b[1] - a[1]).map(([s, t]) => `<div class="kv"><span>${esc(s)}</span><b>${fmtKD(t)}</b></div>`).join('')}</div>` : ''}</div>
+  const flip = `<span class="flip">${icon('back')}</span>`;
+  v.innerHTML = `<div class="topbar hero rhero">
+      <div class="hrow"><h1 class="h1">السجل</h1>
+        <div class="mnav"><button type="button" class="iconbtn" id="pm-prev" aria-label="الشهر السابق" ${sel <= first ? 'disabled' : ''}>${icon('back')}</button><span class="mname">${esc(monthName(sel))}</span><button type="button" class="iconbtn" id="pm-next" aria-label="الشهر التالي" ${sel >= cur ? 'disabled' : ''}>${flip}</button></div></div>
+      ${statusHtml() ? `<div class="rstat">${statusHtml()}</div>` : ''}
+      <div class="rtot"><bdi dir="ltr">${total.toFixed(3)}</bdi> <small>د.ك</small></div>
+      ${delta}
+      <div class="hacts"><button class="btn go" id="pr-cam">${icon('camera')}تصوير فاتورة</button><button class="hsel" id="pr-gal" aria-label="فاتورة من الصور">${icon('image')}</button><button class="hsel" id="pr-man" aria-label="إدخال فاتورة يدوياً">${icon('edit')}</button></div>
+    </div>
+    ${hasKey ? '' : '<div class="card"><p>لقراءة الفاتورة من الصورة أضف مفتاح Gemini في أسفل الصفحة. ويمكن الإدخال يدوياً بدونه.</p></div>'}
+    <div class="card"><h3>آخر 6 شهور</h3>
+      <div class="bars rbars">${months.map((m, i) => `<button type="button" class="b ${m === sel ? 'cur' : ''}" data-pm="${m}" aria-label="${esc(monthName(m))}: ${sums[i].toFixed(3)} د.ك"><span>${sums[i] ? Math.round(sums[i]) : ''}</span><i style="height:${Math.round(sums[i] / maxS * 100)}%"></i><span>${MONTHS[m % 12]}</span></button>`).join('')}</div></div>
+    ${stEnt.length ? `<div class="card"><h3>حسب المحل</h3>${stEnt.map(([s, t]) => `<div class="hb"><div class="l"><span>${esc(s)}</span><b>${t.toFixed(3)}</b></div><div class="t"><i style="width:${Math.max(2, Math.round(t / stMax * 100))}%"></i></div></div>`).join('')}</div>` : ''}
+    ${catEnt.length ? `<div class="card"><h3>حسب القسم</h3>
+      <div class="donut"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--soft)" stroke-width="6"/>${donut}</svg>
+      <div class="dlg">${legend.map(x => `<div><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${pct(x.t)}%</b></div>`).join('')}</div></div>
+      ${catEnt.length > legend.length || others.length > 1 ? `<button type="button" class="btn sm wide" id="pc-all" style="margin-top:10px">${S.pcAll ? 'إخفاء التفاصيل' : 'كل الأقسام (' + catEnt.length + ')'}${icon(S.pcAll ? 'up' : 'down')}</button>` : ''}
+      ${S.pcAll ? `<div style="margin-top:6px">${catEnt.map(x => `<div class="kv"><span><i class="cdot2" style="background:${x.col}"></i>${esc(x.n)}</span><b>${x.t.toFixed(3)}</b></div>`).join('')}</div>` : ''}</div>` : ''}
+    ${topItems.length ? `<div class="card"><h3>أكثر الأغراض صرفاً</h3>${topItems.map(x => `<div class="kv"><span>${esc(x.n)}<span class="sub">${timesAr(x.c)}${x.s.size > 1 ? ' · ' + storesAr(x.s.size) : ''}</span></span><b>${x.t.toFixed(3)}</b></div>`).join('')}</div>` : ''}
+    <div class="card"><h3>فواتير ${esc(monthName(sel))}</h3>${mr.length ? `<ul class="list rlist">${mr.map(r => `<li><button class="rtx rrow" data-rc="${esc(r.id)}">${r.th ? `<img class="rth" src="${r.th}" alt="">` : `<span class="rth">${icon('receipt')}</span>`}<span class="rm"><span class="rn">${esc(r.s || 'غير محدد')}</span><span class="sub">${esc(fmtDate(r.at))} · ${r.it.length ? countAr(r.it.length) : 'الإجمالي فقط'}${badgeHtml(r)}</span></span></button><b>${r.t.toFixed(3)}</b></li>`).join('')}</ul>` : `<p>لا توجد فواتير في ${esc(monthName(sel))}.</p>`}</div>
     <div class="card"><h3>مقارنة سعر غرض</h3>
       <div class="field" style="box-shadow:none"><input id="pr-q" placeholder="ابحث باسم الغرض" maxlength="40" data-live="1" enterkeyhint="search"><button type="button" class="clr hidden" id="pr-qx" aria-label="مسح النص">${icon('x')}</button></div>
       <div id="pr-res"></div></div>
-    <div class="card"><h3>الفواتير</h3>${rs.length ? `<ul class="list">${rs.slice(0, 40).map(r => `<li><button class="rtx" data-rc="${esc(r.id)}"><span style="font-size:17px">${esc(r.s || 'غير محدد')}</span><span class="sub">${esc(fmtDate(r.at))} · ${countAr(r.it.length)}</span></button><b>${fmtKD(r.t)}</b></li>`).join('')}</ul>` : '<p>لا توجد فواتير بعد.</p>'}</div>
     <div class="card"><h3>مفتاح Gemini</h3><p>يبقى في هذا الجهاز فقط، ولا يُرسل للعائلة.</p>
       <div class="field" style="box-shadow:none"><input id="pr-k" type="password" value="${esc(Gemini.key())}" placeholder="الصق المفتاح هنا" autocomplete="off" data-live="1"><button type="button" class="clr" id="pr-eye" aria-label="إظهار المفتاح">${icon('eye')}</button></div>
       <div class="btns"><button class="btn sm primary" id="pr-ks">حفظ المفتاح</button><button class="btn sm" id="pr-kh">كيف أحصل على المفتاح؟</button></div></div>`;
+  const go = m => { S.pm = m; render(); };
+  $('#pm-prev').onclick = () => go(sel - 1);
+  $('#pm-next').onclick = () => go(sel + 1);
+  $$('[data-pm]', v).forEach(b => b.onclick = () => go(Number(b.dataset.pm)));
+  const all = $('#pc-all'); if (all) all.onclick = () => { S.pcAll = !S.pcAll; render(); };
   $('#pr-cam').onclick = () => receiptFlow(true);
   $('#pr-gal').onclick = () => receiptFlow(false);
   $('#pr-man').onclick = () => receiptDialog(null, {s: (curStore() || {}).n || '', at: now(), t: 0, it: []});
@@ -3070,58 +3206,215 @@ function drawPrices(v){
   $('#pr-ks').onclick = () => { lsSet(LS.gk, k.value.trim()); k.blur(); toast(k.value.trim() ? 'حُفظ المفتاح.' : 'أُزيل المفتاح.'); render(); };
   $('#pr-kh').onclick = () => modal(`<h2>مفتاح Gemini</h2><ol class="steps"><li>افتح aistudio.google.com/apikey وسجّل دخولك بحساب Google.</li><li>اضغط «Create API key».</li><li>انسخ المفتاح وألصقه هنا ثم «حفظ المفتاح».</li></ol><p>المفتاح مجاني، ويبقى في هذا الجهاز فقط.</p><div class="acts"><a class="btn primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">فتح الموقع</a><button class="btn" data-close>إغلاق</button></div>`);
 }
+
+/* ===== التحقق الذاتي من قراءة الفاتورة ===== */
+const LINE_SCHEMA = {type: 'OBJECT', properties: {name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}}, required: ['name', 'price']};
+const REVIEW_SCHEMA = {type: 'OBJECT', properties: {
+  fixes: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, name: {type: 'STRING'}, price: {type: 'NUMBER'}, qty: {type: 'NUMBER'}}, required: ['i']}},
+  remove: {type: 'ARRAY', items: {type: 'INTEGER'}},
+  missing: {type: 'ARRAY', items: LINE_SCHEMA},
+  unsure: {type: 'ARRAY', items: {type: 'OBJECT', properties: {i: {type: 'INTEGER'}, why: {type: 'STRING'}}, required: ['i']}},
+  count: {type: 'INTEGER'}, total: {type: 'NUMBER'}}, required: ['fixes', 'remove', 'missing', 'unsure', 'count']};
+const MISSING_SCHEMA = {type: 'OBJECT', properties: {missing: {type: 'ARRAY', items: LINE_SCHEMA}}, required: ['missing']};
+const linesTxt = it => it.map((x, i) => `${i}: ${x.n} | ${(Number(x.p) || 0).toFixed(3)} | ${x.q || 1}`).join('\n');
+function reviewPrompt(rec){
+  return `You are checking a reading of a supermarket receipt from Kuwait (prices in Kuwaiti dinars, 3 decimals). Compare each numbered line below with the receipt image.
+Lines read (index: name | price | qty):
+${linesTxt(rec.it)}
+Total read: ${(Number(rec.t) || 0).toFixed(3)}
+Return JSON with only what needs changing:
+- fixes: lines whose name, price or qty is wrong: {i, name, price, qty} with the correct values from the image.
+- remove: indexes of lines that are not products (subtotal, VAT, payment, change, card, points) or that were read twice.
+- missing: product lines printed on the receipt that are not in the list: {name, price, qty}. price is the line total after any discount shown under it. Keep Arabic names if printed in Arabic.
+- unsure: lines you cannot confirm from the image (blurry, cut, unclear): {i, why}. "why" is a short reason in simple Arabic.
+- count: the number of product lines printed on the receipt.
+- total: the final amount paid, as printed.
+Use empty arrays when everything is correct.`;
+}
+function missingPrompt(rec){
+  return `This supermarket receipt from Kuwait has ${rec.n} product lines, but only these ${rec.it.length} were read (index: name | price | qty):
+${linesTxt(rec.it)}
+Find the product lines printed on the receipt that are not in this list. Return JSON: missing: [{name, price, qty}] (price is the line total after any discount, in Kuwaiti dinars). Use an empty array if nothing is missing.`;
+}
+const mkLine = x => ({n: clean(x.name, 80), p: r3(Math.max(0, Number(x.price) || 0)), q: Math.max(0, Number(x.qty) || 1)});
+/* الفحص الآلي: أسطر غريبة، ومجموع الأسطر مقابل الإجمالي، وعدد الأسطر */
+function autoCheck(it, t, n){
+  const rows = [], glob = [];
+  it.forEach((x, i) => {
+    const why = !x.n ? 'الاسم فارغ' : !(x.p > 0) ? 'السعر صفر' : x.p > 40 ? 'السعر كبير جداً على غرض واحد' : x.q > 60 ? 'الكمية غير طبيعية' : '';
+    if (why) rows.push([i, why]);
+  });
+  const s = r3(it.reduce((a, x) => a + (Number(x.p) || 0), 0));
+  if (it.length && t > 0 && Math.abs(s - t) > 0.004) glob.push(`مجموع الأسطر ${s.toFixed(3)} لا يساوي الإجمالي ${Number(t).toFixed(3)}، والفرق ${Math.abs(s - t).toFixed(3)} د.ك.`);
+  if (n > it.length) glob.push(`في الفاتورة ${linesAr(n)}، والمقروء ${it.length} فقط.`);
+  return {rows, glob};
+}
+/* المراجعة: Gemini يراجع القراءة مع الصورة، ثم محاولة أخيرة للناقص، ثم الفحص الآلي. كل مراجعة تبدأ من جديد */
+async function verifyReceipt(rec, data, signal, onMsg){
+  rec.it.forEach(x => { delete x.f; });
+  const out = {s: 'ok', fixed: 0, removed: 0, added: 0};
+  const img = {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}};
+  const arr = a => Array.isArray(a) ? a : [];
+  try {
+    if (onMsg) onMsg('جارٍ التحقق من القراءة…');
+    const j = await Gemini.call([{text: reviewPrompt(rec)}, img], {schema: REVIEW_SCHEMA, signal, timeout: 30000});
+    const L = rec.it.length, okI = i => Number.isInteger(i) && i >= 0 && i < L;
+    for (const f of arr(j.fixes)) {
+      const i = Number(f && f.i); if (!okI(i)) continue;
+      const x = rec.it[i]; let ch = false;
+      const nm = clean(f.name || '', 80); if (nm && nm !== x.n) { x.n = nm; ch = true; }
+      if (f.price != null && isFinite(Number(f.price)) && Number(f.price) >= 0 && Math.abs(Number(f.price) - x.p) > 0.0005) { x.p = r3(f.price); ch = true; }
+      if (Number(f.qty) > 0 && Number(f.qty) !== x.q) { x.q = Number(f.qty); ch = true; }
+      if (ch) out.fixed++;
+    }
+    for (const u of arr(j.unsure)) { const i = Number(u && u.i); if (okI(i)) rec.it[i].f = clean(u.why || '', 60) || 'لم يتأكد من قراءة السطر'; }
+    const rm = [...new Set(arr(j.remove).map(Number).filter(okI))];
+    /* الحذف الكثير غير منطقي: ما ينطبق لو أكثر من ثلث الأسطر */
+    if (rm.length && rm.length <= Math.ceil(L / 3)) { rec.it = rec.it.filter((_, i) => !rm.includes(i)); out.removed = rm.length; }
+    const add = arr(j.missing).filter(x => x && x.name).map(mkLine).filter(x => x.n).slice(0, 15);
+    rec.it.push(...add); out.added += add.length;
+    if (Number(j.count) > 0) rec.n = Math.round(Number(j.count));
+    if (Number(j.total) > 0) { const s = rec.it.reduce((a, x) => a + x.p, 0); if (Math.abs(s - j.total) + 0.0005 < Math.abs(s - rec.t)) rec.t = r3(j.total); }
+    if (rec.n > rec.it.length) {
+      if (onMsg) onMsg('جارٍ البحث عن الأسطر الناقصة…');
+      const m = await Gemini.call([{text: missingPrompt(rec)}, img], {schema: MISSING_SCHEMA, signal, timeout: 30000});
+      const more = arr(m.missing).filter(x => x && x.name).map(mkLine).filter(x => x.n).slice(0, Math.max(0, rec.n - rec.it.length) + 2);
+      rec.it.push(...more); out.added += more.length;
+    }
+  } catch (e) { out.s = 'fail'; out.diag = e.diag || ''; out.err = e.message || ''; }
+  const a = autoCheck(rec.it, rec.t, rec.n);
+  for (const [i, why] of a.rows) if (!rec.it[i].f) rec.it[i].f = why;
+  if (out.s !== 'fail' && (a.glob.length || rec.it.some(x => x.f))) out.s = 'warn';
+  return out;
+}
+/* نافذة انتظار بعدّاد وزر إيقاف */
+function waitBox(title, msg){
+  const ctl = new AbortController(); let sec = 0;
+  const el = modal(`<h2>${esc(title)}</h2><div class="timer" id="rf-t">0</div><p style="text-align:center" id="rf-m">${esc(msg)}</p><div class="acts"><button class="btn" id="rf-stop">إيقاف</button></div>`, (s) => { $('#rf-stop', s).onclick = () => ctl.abort(); }, {lock: true});
+  const tm = setInterval(() => { sec++; const t = $('#rf-t', el); if (t) t.textContent = sec; }, 1000);
+  return {signal: ctl.signal, set: m => { const x = $('#rf-m', el); if (x) x.textContent = m; }, done: () => { clearInterval(tm); el.remove(); }};
+}
+/* الأقسام لـ Gemini: تنبني وقت الطلب */
+function receiptPrompt(){ return RECEIPT_PROMPT + `\n- cat: the shop section of the product, exactly one of: ${cats().map(c => catNames(c).ar).join('، ')}.\n- count: the number of product lines printed on the receipt.`; }
+function catFromName(s){ s = clean(s || '', 60); if (!s) return ''; for (const c of cats()) if (c === s || catNames(c).ar === s) return c; return ''; }
 async function receiptFlow(cam){
   if (!S.isP) return;
   const f = await pickFile(cam); if (!f) return;
-  let data; try { data = await fileToData(f, 1280, 0.8); } catch (e) { toast('تعذّر فتح الصورة.'); return; }
-  if (!Gemini.key()) { toast('لا يوجد مفتاح Gemini، أدخل الفاتورة يدوياً.'); receiptDialog(null, {s: (curStore() || {}).n || '', at: now(), t: 0, it: []}); return; }
-  const ctl = new AbortController(); let sec = 0;
-  const el = modal(`<h2>قراءة الفاتورة</h2><div class="timer" id="rf-t">0</div><p style="text-align:center" id="rf-m">جارٍ القراءة…</p><div class="acts"><button class="btn" id="rf-stop">إيقاف</button></div>`, (s) => { $('#rf-stop', s).onclick = () => ctl.abort(); }, {lock: true});
-  const tm = setInterval(() => { sec++; const t = $('#rf-t', el); if (t) t.textContent = sec; }, 1000);
+  let data, img = '', th = '';
+  try { data = await fileToData(f, 1280, 0.8); } catch (e) { toast('تعذّر فتح الصورة.'); return; }
+  /* الصورة اللي تنحفظ مع الفاتورة (مصغّرة) وصورة صغيرة للقائمة */
+  try { img = await shrink(data, 1000, 0.7); th = await shrink(data, 160, 0.6); } catch (e) {}
+  const base = {s: (curStore() || {}).n || '', at: now(), t: 0, it: [], img, th};
+  if (!Gemini.key()) { toast('لا يوجد مفتاح Gemini، أدخل الفاتورة يدوياً.'); receiptDialog(null, base); return; }
+  const w = waitBox('قراءة الفاتورة', 'جارٍ القراءة…');
+  let j;
   try {
-    const j = await Gemini.call([{text: RECEIPT_PROMPT}, {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}}], {schema: RECEIPT_SCHEMA, signal: ctl.signal, onTry: m => { const x = $('#rf-m', el); if (x) x.textContent = 'جارٍ القراءة… (' + m + ')'; }});
-    clearInterval(tm); el.remove();
-    const st = stores(), raw = clean(j.store || '', 60), nk = nameKey(raw);
-    const match = st.find(s => nk && (nk.includes(nameKey(s.n).replace(/^جمعيه /, '')) || nameKey(s.n).includes(nk)));
-    let at = now(); if (/^\d{4}-\d{2}-\d{2}$/.test(String(j.date || ''))) { const t = new Date(j.date + 'T12:00:00').getTime(); if (isFinite(t) && Math.abs(t - now()) < 400 * DAY) at = t; }
-    const it = (Array.isArray(j.items) ? j.items : []).filter(x => x && x.name).map(x => ({n: clean(x.name, 80), p: Math.max(0, Number(x.price) || 0), q: Math.max(0, Number(x.qty) || 1)}));
-    receiptDialog(null, {s: match ? match.n : (raw || (curStore() || {}).n || ''), at, t: Number(j.total) || it.reduce((a, x) => a + x.p, 0), it});
+    j = await Gemini.call([{text: receiptPrompt()}, {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}}], {schema: RECEIPT_SCHEMA, signal: w.signal, onTry: m => w.set('جارٍ القراءة… (' + m + ')')});
   } catch (e) {
-    clearInterval(tm); el.remove();
+    w.done();
     if (e.message === 'تم الإيقاف') return;
-    modal(`<h2>تعذّرت القراءة</h2><p>${esc(e.message || 'خطأ غير معروف')}</p>${e.diag ? `<div class="diag">${esc(e.diag)}</div>` : ''}<div class="acts"><button class="btn primary" id="rf-man">إدخال يدوي</button><button class="btn" data-close>إغلاق</button></div>`, (s, close) => { $('#rf-man', s).onclick = () => { close(); receiptDialog(null, {s: (curStore() || {}).n || '', at: now(), t: 0, it: []}); }; });
+    modal(`<h2>تعذّرت القراءة</h2><p>${esc(e.message || 'خطأ غير معروف')}</p>${e.diag ? `<div class="diag">${esc(e.diag)}</div>` : ''}<div class="acts"><button class="btn primary" id="rf-man">إدخال يدوي</button><button class="btn" data-close>إغلاق</button></div>`, (s, close) => { $('#rf-man', s).onclick = () => { close(); receiptDialog(null, base); }; });
+    return;
   }
+  const st = stores(), raw = clean(j.store || '', 60), nk = nameKey(raw);
+  const match = st.find(s => nk && (nk.includes(nameKey(s.n).replace(/^جمعيه /, '')) || nameKey(s.n).includes(nk)));
+  let at = now(); if (/^\d{4}-\d{2}-\d{2}$/.test(String(j.date || ''))) { const t = new Date(j.date + 'T12:00:00').getTime(); if (isFinite(t) && Math.abs(t - now()) < 400 * DAY) at = t; }
+  const it = (Array.isArray(j.items) ? j.items : []).filter(x => x && x.name).map(x => Object.assign(mkLine(x), {c: catFromName(x.cat)})).filter(x => x.n);
+  const rec = Object.assign(base, {s: match ? match.n : (raw || base.s), at, t: r3(Number(j.total) || it.reduce((a, x) => a + x.p, 0)), it, n: Math.max(0, Math.round(Number(j.count) || 0))});
+  rec.vr = await verifyReceipt(rec, data, w.signal, w.set);
+  w.done();
+  receiptDialog(null, rec);
 }
 function receiptDialog(id, r){
   const st = stores().map(s => s.n); if (r.s && !st.includes(r.s)) st.push(r.s);
   const rows = r.it.map(x => Object.assign({}, x));
   const date = new Date(r.at); const ds = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  /* حالة التحقق: من المراجعة الحين، أو المحفوظة مع الفاتورة. الإدخال اليدوي بدون حالة */
+  let vs = r.vr ? r.vr.s : (r.v || ''), vr = r.vr || null, dirty = !!r.vr, conf = false, n = Number(r.n) || 0;
+  let imgData = r.img || '';
+  const hasImg = !!(r.img || r.im);
   modal(`<h2>${id ? 'الفاتورة' : 'فاتورة جديدة'}</h2>
-    <div class="row2"><div><label class="fl" for="r-s">المحل</label><select class="inp" id="r-s"><option value="">غير محدد</option>${st.map(s => `<option ${s === r.s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+    ${hasImg || r.th ? `<img class="rimg zoomable" id="r-img" src="${r.img || r.th || ''}" alt="صورة الفاتورة">` : ''}
+    <div id="r-vf"></div>
+    <div class="row2"><div><label class="fl" for="r-s">المحل</label><select class="inp" id="r-s"><option value="">غير محدد</option>${st.map(s => `<option value="${esc(s)}" ${s === r.s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
     <div><label class="fl" for="r-d">التاريخ</label><input class="inp" type="date" id="r-d" value="${ds}"></div></div>
     <label class="fl" for="r-t">الإجمالي (د.ك)</label><input class="inp" id="r-t" inputmode="decimal" value="${r.t ? Number(r.t).toFixed(3) : ''}" style="direction:ltr;text-align:right">
     <label class="fl">الأغراض</label><div id="r-rows"></div>
     <button type="button" class="btn sm" id="r-add" style="margin-top:8px">${icon('plus')}سطر</button>
     <p id="r-sum" style="font-size:14px"></p>
     <div class="acts"><button class="btn primary" id="r-save">حفظ</button>${id ? `<button class="btn danger" id="r-del">${icon('trash')}حذف</button>` : ''}<button class="btn" data-close>إلغاء</button></div>`, (s, close) => {
-    const box = $('#r-rows', s);
+    const box = $('#r-rows', s), vf = $('#r-vf', s), tin = $('#r-t', s);
+    /* صورة الفاتورة المحفوظة: الصغيرة أول، والكبيرة تنزل لما تنفتح */
+    if (!imgData && r.im && id) Prices.getImg(id).then(v => { if (v) { imgData = v; const im = $('#r-img', s); if (im) im.src = v; paintVf(); } });
     const sync = () => { $$('.rcpt', box).forEach((el, i) => { rows[i].n = clean($('.n', el).value, 80); rows[i].p = num($('.p', el).value); }); };
-    const sum = () => { sync(); $('#r-sum', s).textContent = 'مجموع الأسطر: ' + fmtKD(rows.reduce((a, x) => a + x.p, 0)); };
-    const paint = () => { box.innerHTML = rows.map((x, i) => `<div class="rcpt"><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" maxlength="80"><input class="inp p" inputmode="decimal" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"><button type="button" class="iconbtn" data-rx="${i}" aria-label="حذف السطر">${icon('x')}</button></div>`).join(''); sum(); };
+    const issues = () => {
+      if (!vs || conf || (vs === 'ok' && !dirty)) return {glob: [], bad: []};
+      return {glob: autoCheck(rows, num(tin.value), n).glob, bad: rows.map((x, i) => x.f ? i : -1).filter(i => i >= 0)};
+    };
+    const canRe = () => !!Gemini.key() && (!!imgData || !!r.im);
+    const paintVf = () => {
+      if (!vs) { vf.innerHTML = ''; return; }
+      const iss = issues(), re = canRe() ? `<button type="button" class="btn sm" id="r-re">${icon('spark')}إعادة التحقق</button>` : '';
+      const list = iss.glob.map(g => `<li>${esc(g)}</li>`).join('') + iss.bad.map(i => `<li><button type="button" class="vgo" data-go="${i}">${esc(rows[i].n || 'سطر بدون اسم')} · ${Number(rows[i].p || 0).toFixed(3)}: ${esc(rows[i].f)}</button></li>`).join('');
+      if (vs === 'fail' && !conf) vf.innerHTML = `<div class="vbox bad"><b>لم تكتمل المراجعة.</b> النتائج من القراءة الأولى فقط، فراجعها مع الصورة.${list ? `<ul>${list}</ul>` : ''}${vr && vr.diag ? `<div class="diag">${esc(vr.diag)}</div>` : ''}<div class="btns">${re}${id ? `<button type="button" class="btn sm" id="r-conf">${icon('check')}تأكيد</button>` : ''}</div></div>`;
+      else if (list) vf.innerHTML = `<div class="vbox bad"><b>تحتاج مراجعة:</b><ul>${list}</ul><span>صحّح السطر، أو اضغط «النتيجة صحيحة» تحته.</span><div class="btns">${re}${id ? `<button type="button" class="btn sm" id="r-conf">${icon('check')}تأكيد</button>` : ''}</div></div>`;
+      else {
+        const bits = []; if (vr) { if (vr.fixed) bits.push('صُحّح ' + linesAr(vr.fixed)); if (vr.added) bits.push('أُضيف ' + linesAr(vr.added)); if (vr.removed) bits.push('حُذف ' + linesAr(vr.removed)); }
+        vf.innerHTML = `<div class="vbox ok">${icon('check')}<span>${conf ? 'أكّدت هذه الفاتورة.' : vr ? `تم التحقق: مجموع الأسطر يساوي الإجمالي، وراجع Gemini الأسطر مع الصورة${bits.length ? '، و' + bits.join('، و') : ''}.` : 'تم التحقق من هذه الفاتورة.'}</span></div>`;
+      }
+      const reb = $('#r-re', vf); if (reb) reb.onclick = reverify;
+      const cb = $('#r-conf', vf); if (cb) cb.onclick = () => { sync(); rows.forEach(x => delete x.f); conf = true; paint(); };
+      $$('[data-go]', vf).forEach(b => b.onclick = () => { const el = $$('.rrw', box)[Number(b.dataset.go)]; if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); const inp = $('.p', el); if (inp) setTimeout(() => inp.focus({preventScroll: true}), 350); } });
+    };
+    const sum = () => { sync(); $('#r-sum', s).textContent = 'مجموع الأسطر: ' + fmtKD(rows.reduce((a, x) => a + x.p, 0)); paintVf(); };
+    const paint = () => { box.innerHTML = rows.map((x, i) => `<div class="rrw${x.f ? ' bad' : ''}"><div class="rcpt"><input class="inp n" value="${esc(x.n)}" placeholder="الغرض" maxlength="80"><input class="inp p" inputmode="decimal" value="${x.p ? Number(x.p).toFixed(3) : ''}" placeholder="0.000"><button type="button" class="iconbtn" data-rx="${i}" aria-label="حذف السطر">${icon('x')}</button></div>${x.f ? `<div class="rwhy"><span>${esc(x.f)}</span><button type="button" class="btn sm" data-okr="${i}">${icon('check')}النتيجة صحيحة</button></div>` : ''}</div>`).join(''); sum(); };
+    const unflag = i => { if (!rows[i] || !rows[i].f) return; delete rows[i].f; const el = $$('.rrw', box)[i]; if (el) { el.classList.remove('bad'); const w = $('.rwhy', el); if (w) w.remove(); } };
     paint();
-    box.addEventListener('input', sum);
-    box.addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; sync(); rows.splice(Number(b.dataset.rx), 1); paint(); });
-    $('#r-add', s).onclick = () => { sync(); rows.push({n: '', p: 0, q: 1}); paint(); const ins = $$('.rcpt .n', box); ins[ins.length - 1].focus(); };
-    if (id) $('#r-del', s).onclick = async () => { if (!await ask('حذف الفاتورة', '', 'حذف', true)) return; Prices.save(id, null); close(); };
-    $('#r-save', s).onclick = () => {
+    box.addEventListener('input', e => { dirty = true; const el = e.target.closest('.rrw'); if (el) unflag($$('.rrw', box).indexOf(el)); sum(); });
+    tin.addEventListener('input', () => { dirty = true; paintVf(); });
+    box.addEventListener('click', e => {
+      const ok = e.target.closest('[data-okr]'); if (ok) { sync(); unflag(Number(ok.dataset.okr)); paintVf(); toast('تم تأكيد السطر.'); return; }
+      const b = e.target.closest('[data-rx]'); if (!b) return; sync(); dirty = true; rows.splice(Number(b.dataset.rx), 1); paint();
+    });
+    $('#r-add', s).onclick = () => { sync(); dirty = true; rows.push({n: '', p: 0, q: 1}); paint(); const ins = $$('.rcpt .n', box); ins[ins.length - 1].focus(); };
+    /* إعادة التحقق: تبدأ من جديد على الأسطر الحالية */
+    async function reverify(){
       sync();
-      const it = rows.filter(x => x.n).map(x => ({n: x.n, p: Math.round(x.p * 1000) / 1000, q: x.q || 1}));
-      let t = num($('#r-t', s).value); if (!t) t = it.reduce((a, x) => a + x.p, 0);
+      const w = waitBox('إعادة التحقق', 'جارٍ تحميل الصورة…');
+      if (!imgData && id) imgData = await Prices.getImg(id) || '';
+      if (!imgData) { w.done(); toast('صورة الفاتورة غير متاحة الآن.'); return; }
+      const rec = {t: num(tin.value), n, it: rows.filter(x => x.n || x.p).map(x => Object.assign({}, x))};
+      const res = await verifyReceipt(rec, imgData, w.signal, w.set);
+      w.done();
+      rows.length = 0; rec.it.forEach(x => rows.push(x)); n = rec.n || 0; vr = res; vs = res.s; dirty = true; conf = false;
+      if (rec.t) tin.value = Number(rec.t).toFixed(3);
+      paint();
+      toast(res.s === 'ok' ? 'تم التحقق.' : res.s === 'fail' ? 'لم تكتمل المراجعة.' : 'انتهت المراجعة، وبقيت أسطر للمراجعة.');
+    }
+    if (id) $('#r-del', s).onclick = async () => { if (!await ask('حذف الفاتورة', 'تُحذف الفاتورة وصورتها.', 'حذف', true)) return; Prices.save(id, null); if (r.im) Prices.delImg(id); close(); };
+    const doSave = () => {
+      sync();
+      const all = cats(), it = rows.filter(x => x.n).map(x => { const o = {n: x.n, p: r3(x.p), q: x.q || 1}, c = CAT_ALIAS[x.c] || x.c; o.c = c && all.includes(c) ? c : catOf(x.n); if (x.f && vs && !conf) o.f = x.f; return o; });
+      let t = num(tin.value); if (!t) t = it.reduce((a, x) => a + x.p, 0);
       if (!t && !it.length) { toast('أدخل الإجمالي أو الأغراض.'); return; }
       const dv = $('#r-d', s).value; let at = r.at || now(); if (/^\d{4}-\d{2}-\d{2}$/.test(dv)) at = new Date(dv + 'T12:00:00').getTime();
-      const rec = {s: $('#r-s', s).value, at, t: Math.round(t * 1000) / 1000};
+      const rec = {s: $('#r-s', s).value, at, t: r3(t)};
       if (it.length) rec.it = it;
-      Prices.save(id || 'r' + now().toString(36) + uid(6), rec); close(); toast('حُفظت الفاتورة.');
+      if (n > 0) rec.n = n;
+      if (vs) { const iss = issues(); rec.v = conf ? 'ok' : vs === 'fail' ? 'fail' : iss.glob.length || iss.bad.length ? 'warn' : 'ok'; }
+      const rid = id || 'r' + now().toString(36) + uid(6);
+      if (r.img && !id) { Prices.putImg(rid, r.img); rec.im = 1; } else if (r.im) rec.im = 1;
+      if (r.th) rec.th = r.th;
+      Prices.save(rid, rec); close(); toast('حُفظت الفاتورة.');
+    };
+    $('#r-save', s).onclick = () => {
+      sync();
+      const iss = issues();
+      if (vs && !conf && (vs === 'fail' || iss.glob.length || iss.bad.length)) {
+        modal(`<h2>الفاتورة تحتاج مراجعة</h2><p>${vs === 'fail' ? 'لم تكتمل المراجعة، والنتائج من القراءة الأولى فقط.' : 'بقيت أسطر أو أرقام غير مؤكدة.'} إذا حفظتها تبقى عليها علامة «للمراجعة».</p><div class="acts"><button class="btn primary" data-close>الرجوع للتصحيح</button><button class="btn" id="r-anyway">حفظ مع التنبيه</button></div>`, (s2, close2) => { $('#r-anyway', s2).onclick = () => { close2(); doSave(); }; });
+        return;
+      }
+      doSave();
     };
   });
 }
