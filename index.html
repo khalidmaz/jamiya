@@ -252,6 +252,27 @@ html[dir=ltr] .sw.on::after{left:23px}
 @media (orientation:landscape) and (max-height:500px){.inst{max-width:720px}.ibody{flex-direction:row;gap:30px}.ipic{flex-direction:row;gap:16px}.inum{margin:0}.idr{width:190px;height:200px}.isay{flex:1}.iact{flex-direction:row;flex-wrap:wrap;justify-content:center}.iact .btn.wide{flex:1;width:auto}}
 .reqacts{display:flex;gap:8px;flex-wrap:wrap;width:100%}
 .reqacts .btn{flex:1;min-width:120px}
+.sgrp{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:8px;padding:0 16px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:calc(54px * var(--k));padding:6px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;text-decoration:none;text-align:start;font-size:calc(17px * var(--k));font-weight:500}
+.sgrp>.srow:first-child{border-top:0}
+.srow>.ic{width:21px;height:21px;color:var(--muted)}
+.srow .st{flex:1;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.srow .st small{display:block;font-size:calc(14px * var(--k));font-weight:400;color:var(--muted)}
+.srow .sv{color:var(--muted);font-size:calc(15px * var(--k));font-weight:400;flex-shrink:0}
+.srow .sb{background:var(--accent);color:var(--on-accent);border-radius:13px;min-width:26px;height:26px;padding:0 7px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.srow .cv{width:9px;height:9px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);opacity:.75;flex-shrink:0;margin-inline-end:3px}
+html[dir=ltr] .srow .cv{transform:rotate(225deg)}
+button.srow:active,a.srow:active{background:var(--soft)!important;transform:none!important;filter:none!important}
+.srow .stap{display:flex;align-items:center;align-self:stretch;flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:0;text-align:start;font:inherit;color:inherit}
+.srow .sw:not(.on){background:#8C95A8}
+.srow .sw:disabled{opacity:.5}
+.srow.sgw{flex-wrap:wrap}
+.srow.sgw .st{flex:1 1 auto}
+.srow .fsseg{background:var(--bg);margin-inline-start:auto}
+.srow .fsseg button{color:var(--text)}
+.srow .fsseg button.on{background:var(--primary);color:var(--on-primary)}
+.srow .lgseg button{padding:0 12px;font-size:calc(15px * var(--k));font-weight:500}
+.sbody .list{margin:8px 0}
 .langs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 /* تنسيق عام: أحجام الأيقونات ثابتة حسب مكانها، والأزرار ما ينقسم نصها، والمسافات بين عناصر البطاقة موحدة */
 .btn .ic{width:20px;height:20px}
@@ -575,6 +596,9 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
   <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 5 14M5.8 14h6.4M15 19l3-8 3 8M15.9 16.6h4.2"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 5v6h-6"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8H8.5a4.5 4.5 0 0 0 0 9H17"/><path d="M12 5l3 3-3 3"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-6.5 18-4.5-7-7-4.5z"/></symbol>
@@ -604,7 +628,7 @@ html.fs-xl .rtwo{grid-template-columns:1fr;gap:0}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2956,34 +2980,50 @@ function pasteDialog(){
 }
 
 /* ===== الإعدادات ===== */
+/* صفحة الإعدادات (1.9.1): كل بند سطر. الشرح والأزرار في نافذة (setSheet) تنفتح من السطر */
+function setRow(ic, t, o = {}){
+  const tag = o.href ? `a href="${o.href}"${o.attr ? ' ' + o.attr : ''}` : `button type="button" id="${o.id}"`;
+  return `<${tag} class="srow">${icon(ic)}<span class="st"${o.nt ? ' translate="no"' : ''}>${t}${o.sub ? `<small>${o.sub}</small>` : ''}</span>${o.val ? `<span class="sv">${o.val}</span>` : ''}${o.n ? `<span class="sb" aria-label="${tt('طلبات بانتظار الموافقة: ', 'Requests waiting: ')}${o.n}">${o.n}</span>` : ''}<span class="cv" aria-hidden="true"></span></${o.href ? 'a' : 'button'}>`;
+}
+function setSheet(title, body, wire){
+  modal(`<h2>${title}</h2><div data-sb></div><div class="acts"><button class="btn" data-close>${tt('إغلاق', 'Close')}</button></div>`, (s, close) => {
+    const re = () => { $('[data-sb]', s).innerHTML = body(); wire(re, close); };
+    re();
+  });
+}
 function drawSettings(v){
   const cloud = S.mode === 'cloud', admin = isAdmin();
-  const mkL = Mk.linked(), drvT = Drv.token();
-  const pend = Object.keys(D('pending')).length;
+  const pend = Object.keys(D('pending')).length, mkN = admin ? Mk.linked().length : 0;
+  const grp = (h, rows) => { const r = rows.filter(Boolean).join(''); return r ? `${h ? `<h2 class="grp-h">${h}</h2>` : ''}<div class="sgrp">${r}</div>` : ''; };
   v.innerHTML = `<div class="topbar"><h1 class="h1">الإعدادات</h1>${statusHtml()}</div>
-    <h2 class="grp-h">${tt('هذا الجهاز', 'This device')}</h2>
-    <div class="card"><h3>اسمي</h3><p translate="no">${esc(S.me.n || '')}${cloud ? ` · ${S.me.r === 'a' ? tt('مشرف', 'Admin') : tt('فرد', 'Member')} · ${esc(dvLabel(deviceName()))}` : ''}</p><button class="btn sm" id="s-name">${icon('edit')}تغيير الاسم</button></div>
-    <div class="card"><h3>${tt('حجم الخط', 'Text size')}</h3><p>${tt('لهذا الجهاز فقط. وضع التسوق أكبر دائماً، ويتغير منه أيضاً.', 'This device only. Shopping mode is always bigger, and you can change it there too.')}</p><div class="langs">${[['', tt('عادي', 'Normal')], ['l', tt('كبير', 'Large')], ['xl', tt('كبير جداً', 'Extra large')]].map(([k, t], i) => `<button class="chip fsch ${fsGet() === k ? 'on' : ''}" data-fs="${k}"><b style="font-size:${[14, 18, 22][i]}px">${tt('أ', 'A')}</b>${t}</button>`).join('')}</div></div>
-    ${cloud && admin ? pushCard() : ''}
-    <h2 class="grp-h">${tt('العائلة', 'Family')}</h2>
-    ${cloud && admin ? `<div class="card"><h3>العائلة والأجهزة</h3><p>الموافقة على الأجهزة الجديدة وتحديد الصلاحيات.${pend ? ` <b style="color:var(--accent-text)">${tt('طلبات بانتظار الموافقة: ', 'Requests waiting: ')}${pend}</b>` : ''}</p><a class="btn sm" href="#/members">${icon('users')}فتح</a></div>` : ''}
+    ${grp('', [
+      setRow('edit', esc(S.me.n || ''), {id: 's-name', nt: true, sub: cloud ? `${S.me.r === 'a' ? tt('مشرف', 'Admin') : tt('فرد', 'Member')} · ${esc(dvLabel(deviceName()))}` : ''}),
+      `<div class="srow sgw">${icon('text')}<span class="st">${tt('حجم الخط', 'Text size')}</span>${fsSeg()}</div>`,
+      `<div class="srow sgw" translate="no">${icon('globe')}<span class="st">${tt('اللغة', 'Language')}</span><div class="fsseg lgseg" role="group" aria-label="${tt('اللغة', 'Language')}"><button type="button" data-lang="ar" class="${LANG === 'ar' ? 'on' : ''}">العربية</button><button type="button" data-lang="en" class="${LANG === 'en' ? 'on' : ''}">English</button></div></div>`,
+      cloud && admin ? pushRow() : ''
+    ])}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
-    ${admin ? `<div class="card"><h3>${tt('الأقسام والمحلات', 'Sections and stores')}</h3><p>${tt('أضف الأقسام وعدّل أسماءها وألوانها، ورتّب أقسام كل محل حسب ممراته.', "Add sections and change their names and colors, and order each store's sections by its aisles.")}</p><div class="btns"><a class="btn sm" href="#/cats">${icon('list')}${tt('الأقسام', 'Sections')}</a><a class="btn sm" href="#/stores">${icon('store')}${tt('المحلات', 'Stores')}</a></div></div>
-    <div class="card"><h3>${tt('القاموس وذاكرة الأغراض', 'Dictionary and item memory')}</h3><p>${tt('أسماء الأغراض بالإنجليزي للسائق، والأغراض السابقة التي تظهر منها الاقتراحات أثناء الكتابة.', 'English item names for the driver, and the earlier items that suggestions come from while typing.')}</p><div class="btns"><a class="btn sm" href="#/dict">${icon('book')}${tt('القاموس', 'Dictionary')}</a><a class="btn sm" href="#/mem">${icon('bag')}${tt('ذاكرة الأغراض', 'Item memory')}</a></div></div>
-    <h2 class="grp-h">${tt('الربط', 'Links')}</h2>
-    <div class="card"><h3>ربط مطبخي</h3>${mkL.length ? `<p>${tt(`قائمة مشتريات الأسبوع من مطبخي تظهر في «${esc((lists()[0] || {}).n || '')}»، وعلامة «تم الشراء» تصل إلى مطبخي.`, `The Matbakhi weekly shopping list shows in "${esc((lists()[0] || {}).n || '')}", and "Bought" marks reach Matbakhi.`)}</p><ul class="list">${mkL.map(l => `<li><span class="t" translate="no">${esc(Mk.name(l))}<small>${tt('مربوط', 'Linked')}</small></span><button class="iconbtn" data-mkren="${l.s}" aria-label="${tt('تغيير اسم المطبخ', 'Rename kitchen')}">${icon('edit')}</button><button class="btn sm danger" data-mkoff="${l.s}">${tt('إلغاء الربط', 'Unlink')}</button></li>`).join('')}</ul>${Mk.free() ? `<button class="btn sm" id="s-mkadd">${icon('plus')}${tt('ربط مطبخ آخر', 'Link another kitchen')}</button>` : ''}` : `<p>في مطبخي: المشتريات ثم «رابط صفحة المشتريات» وانسخ الرابط، ثم ألصقه هنا.</p><input class="inp" id="s-mk" placeholder="الصق الرابط هنا" data-live="1"><button class="btn sm primary" id="s-mkon" style="margin-top:8px">${icon('link')}ربط</button>`}</div>
-    <div class="card"><h3>رابط السائق</h3>${!cloud ? `<p>يعمل بعد تفعيل المزامنة.</p>` : drvT ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => i.dr).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => i.dr).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>` : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`}</div>` : ''}
-    <h2 class="grp-h">${tt('التطبيق', 'App')}</h2>
-    <div class="card" translate="no"><h3>اللغة · Language</h3><p>${tt('لغة التطبيق في هذا الجهاز فقط.', 'App language on this device only.')}</p><div class="langs"><button class="chip ${LANG === 'ar' ? 'on' : ''}" data-lang="ar">العربية</button><button class="chip ${LANG === 'en' ? 'on' : ''}" data-lang="en">English</button></div></div>
-    ${cloud ? `<div class="card"><h3>${tt('نقل الجهاز', 'Move this device')}</h3><p>${tt('قبل حذف التطبيق من الشاشة الرئيسية (لتغيير الأيقونة مثلاً): انسخ رمز النقل واحفظه. بعد إضافة التطبيق من جديد اضغط «لدي رمز نقل» في شاشة البداية والصقه، فيرجع هذا الجهاز بنفس اسمه وصلاحياته.', 'Before deleting the app from the Home Screen (to change the icon, for example): copy the transfer code and keep it. After adding the app again, tap "I have a transfer code" on the start screen and paste it. This device comes back with the same name and permissions.')}</p><button class="btn sm" id="s-mv">${icon('key')}${tt('نسخ رمز النقل', 'Copy transfer code')}</button></div>` : ''}
-    <div class="card"><h3>${tt('تثبيت التطبيق', 'Install the app')}</h3><p>${tt('خطوات إضافة التطبيق إلى الشاشة الرئيسية في هذا الجهاز.', 'Steps to add the app to the Home Screen of this device.')}</p><a class="btn sm" href="#/install" data-inst>${icon('down')}${tt('طريقة تثبيت التطبيق', 'How to install the app')}</a></div>
-    <div class="card"><h3>دليل الاستخدام</h3><a class="btn sm" href="#/guide">${icon('book')}فتح الدليل</a></div>
-    <div class="card"><h3>إصلاح التطبيق</h3><p>إذا ظهر شيء غير طبيعي: يحمّل التطبيق من جديد بدون حذف بياناتك.</p><button class="btn sm" id="s-fix">إصلاح التطبيق</button></div>
+    ${admin ? grp(tt('العائلة والقائمة', 'Family and list'), [
+      cloud ? setRow('users', tt('العائلة والأجهزة', 'Family and devices'), {href: '#/members', n: pend}) : '',
+      setRow('list', tt('الأقسام', 'Sections'), {href: '#/cats'}),
+      setRow('store', tt('المحلات', 'Stores'), {href: '#/stores'}),
+      setRow('book', tt('القاموس', 'Dictionary'), {href: '#/dict'}),
+      setRow('bag', tt('ذاكرة الأغراض', 'Item memory'), {href: '#/mem'})
+    ]) + grp(tt('الربط', 'Links'), [
+      setRow('link', tt('ربط مطبخي', 'Matbakhi link'), {id: 's-mkr', val: mkN > 1 ? tt('مطبخان', '2 kitchens') : mkN ? tt('مربوط', 'Linked') : tt('غير مربوط', 'Not linked')}),
+      setRow('car', tt('رابط السائق', 'Driver link'), {id: 's-drvr', val: cloud && Drv.token() ? tt('يعمل', 'On') : tt('متوقف', 'Off')})
+    ]) : ''}
+    ${grp(tt('التطبيق', 'App'), [
+      setRow('book', tt('دليل الاستخدام', 'User guide'), {href: '#/guide'}),
+      setRow('dl', tt('طريقة تثبيت التطبيق', 'How to install the app'), {href: '#/install', attr: 'data-inst'}),
+      cloud ? setRow('key', tt('نقل الجهاز', 'Move this device'), {id: 's-mv'}) : '',
+      setRow('redo', tt('إصلاح التطبيق', 'Repair app'), {id: 's-fix'})
+    ])}
     <button class="ver" id="s-ver" translate="no">${tt('جمعيتي · الإصدار ', 'Jamiyati · version ')}${APP_VERSION}</button>`;
   $('#s-name').onclick = async () => { const n = await promptBox('اسمك', S.me.n || ''); if (!n) return; S.me.n = n; lsPut(LS.me, S.me); if (cloud) { const m = obj(D('members')[Cloud.uid()]); put('members/' + Cloud.uid(), Object.assign({}, m, {n})); } render(); toast(tt('تم تغيير الاسم.', 'Name changed.')); };
   const mv = $('#s-mv'); if (mv) mv.onclick = moveOutDialog;
-  const fix = $('#s-fix'); fix.onclick = async () => {
-    if (!await ask('إصلاح التطبيق', 'سيُعاد تحميل التطبيق. بياناتك تبقى كما هي.', 'إصلاح')) return;
+  $('#s-fix').onclick = async () => {
+    if (!await ask(tt('إصلاح التطبيق', 'Repair app'), tt('إذا ظهر شيء غير طبيعي: يحمّل التطبيق من جديد بدون حذف بياناتك.', 'If something looks wrong: this reloads the app without deleting your data.'), 'إصلاح')) return;
     try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
     location.reload();
   };
@@ -2991,17 +3031,32 @@ function drawSettings(v){
   $('#s-ver').onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => { taps = 0; }, 1500); if (taps >= 5) { taps = 0; priceDeviceDialog(); } };
   if (!admin) return;
   pushWire();
-  const mkOn = $('#s-mkon'); if (mkOn) mkOn.onclick = async () => {
-    const inp = $('#s-mk'), id = await mkLinkCheck(inp.value, mkOn); if (!id) return;
-    inp.blur(); put('set/' + Mk.free().s, id); Mk.start(); toast('تم الربط مع مطبخي.');
-  };
-  const mkAdd = $('#s-mkadd'); if (mkAdd) mkAdd.onclick = mkAddDialog;
-  $$('[data-mkren]').forEach(b => b.onclick = async () => { const l = Mk.L.find(x => x.s === b.dataset.mkren), n = await promptBox(tt('اسم المطبخ', 'Kitchen name'), Mk.name(l), tt('مثلاً: خالد', 'e.g. Khalid'), 20); if (n) { put('set/' + l.nm, n); toast(tt('حُفظ الاسم.', 'Name saved.')); } });
-  $$('[data-mkoff]').forEach(b => b.onclick = async () => { const l = Mk.L.find(x => x.s === b.dataset.mkoff); if (!await ask(tt('إلغاء الربط', 'Unlink'), tt(`لن تظهر أغراض «${Mk.name(l)}» هنا بعد الآن.`, `Items from "${Mk.name(l)}" will no longer show here.`), tt('إلغاء الربط', 'Unlink'), true)) return; Mk.unlink(l); toast(tt('أُلغي الربط مع مطبخي.', 'Matbakhi unlinked.')); });
-  const dOn = $('#s-don'); if (dOn) dOn.onclick = () => { put('set/drv', uid(20)); Drv.listen(); toast('تم إنشاء الرابط. فعّل «يظهر في رابط السائق» للأغراض المطلوبة.', 4000); };
-  const dShare = $('#s-dshare'); if (dShare) dShare.onclick = () => shareText('قائمة المشتريات', Drv.url());
-  const dNew = $('#s-dnew'); if (dNew) dNew.onclick = async () => { if (!await ask('رابط جديد', 'الرابط القديم سيتوقف عن العمل.', 'إنشاء رابط جديد')) return; const old = Drv.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel(LS.drvm); put('set/drv', uid(20)); Drv.listen(); toast(tt('أُنشئ رابط جديد. شارك الرابط الجديد مع السائق.', 'New link created. Share it with the driver.'), 4000); };
-  const dOff = $('#s-doff'); if (dOff) dOff.onclick = async () => { if (!await ask('إيقاف رابط السائق', 'الرابط سيتوقف عن العمل.', 'إيقاف', true)) return; const old = Drv.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel(LS.drvm); put('set/drv', null); Drv.stop(); toast(tt('أُوقف رابط السائق.', 'Driver link stopped.')); };
+  $('#s-mkr').onclick = mkSheet;
+  $('#s-drvr').onclick = drvSheet;
+}
+function mkSheet(){
+  setSheet(tt('ربط مطبخي', 'Matbakhi link'), () => {
+    const mkL = Mk.linked();
+    return mkL.length ? `<p>${tt(`قائمة مشتريات الأسبوع من مطبخي تظهر في «${esc((lists()[0] || {}).n || '')}»، وعلامة «تم الشراء» تصل إلى مطبخي.`, `The Matbakhi weekly shopping list shows in "${esc((lists()[0] || {}).n || '')}", and "Bought" marks reach Matbakhi.`)}</p><ul class="list">${mkL.map(l => `<li><span class="t" translate="no">${esc(Mk.name(l))}<small>${tt('مربوط', 'Linked')}</small></span><button class="iconbtn" data-mkren="${l.s}" aria-label="${tt('تغيير اسم المطبخ', 'Rename kitchen')}">${icon('edit')}</button><button class="btn sm danger" data-mkoff="${l.s}">${tt('إلغاء الربط', 'Unlink')}</button></li>`).join('')}</ul>${Mk.free() ? `<button class="btn sm" id="s-mkadd">${icon('plus')}${tt('ربط مطبخ آخر', 'Link another kitchen')}</button>` : ''}`
+      : `<p>في مطبخي: المشتريات ثم «رابط صفحة المشتريات» وانسخ الرابط، ثم ألصقه هنا.</p><input class="inp" id="s-mk" placeholder="الصق الرابط هنا" autocomplete="off"><button class="btn sm primary" id="s-mkon" style="margin-top:8px">${icon('link')}ربط</button>`;
+  }, (re, close) => {
+    const mkOn = $('#s-mkon'); if (mkOn) mkOn.onclick = async () => {
+      const id = await mkLinkCheck($('#s-mk').value, mkOn); if (!id) return;
+      put('set/' + Mk.free().s, id); Mk.start(); close(); toast('تم الربط مع مطبخي.');
+    };
+    const mkAdd = $('#s-mkadd'); if (mkAdd) mkAdd.onclick = () => { close(); mkAddDialog(); };
+    $$('[data-mkren]').forEach(b => b.onclick = async () => { const l = Mk.L.find(x => x.s === b.dataset.mkren), n = await promptBox(tt('اسم المطبخ', 'Kitchen name'), Mk.name(l), tt('مثلاً: خالد', 'e.g. Khalid'), 20); if (n) { put('set/' + l.nm, n); re(); toast(tt('حُفظ الاسم.', 'Name saved.')); } });
+    $$('[data-mkoff]').forEach(b => b.onclick = async () => { const l = Mk.L.find(x => x.s === b.dataset.mkoff); if (!await ask(tt('إلغاء الربط', 'Unlink'), tt(`لن تظهر أغراض «${Mk.name(l)}» هنا بعد الآن.`, `Items from "${Mk.name(l)}" will no longer show here.`), tt('إلغاء الربط', 'Unlink'), true)) return; Mk.unlink(l); re(); toast(tt('أُلغي الربط مع مطبخي.', 'Matbakhi unlinked.')); });
+  });
+}
+function drvSheet(){
+  setSheet(tt('رابط السائق', 'Driver link'), () => S.mode !== 'cloud' ? `<p>يعمل بعد تفعيل المزامنة.</p>` : Drv.token() ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => i.dr).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => i.dr).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>`
+    : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`, (re) => {
+    const dOn = $('#s-don'); if (dOn) dOn.onclick = () => { put('set/drv', uid(20)); Drv.listen(); re(); toast('تم إنشاء الرابط. فعّل «يظهر في رابط السائق» للأغراض المطلوبة.', 4000); };
+    const dShare = $('#s-dshare'); if (dShare) dShare.onclick = () => shareText('قائمة المشتريات', Drv.url());
+    const dNew = $('#s-dnew'); if (dNew) dNew.onclick = async () => { if (!await ask('رابط جديد', 'الرابط القديم سيتوقف عن العمل.', 'إنشاء رابط جديد')) return; const old = Drv.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel(LS.drvm); put('set/drv', uid(20)); Drv.listen(); re(); toast(tt('أُنشئ رابط جديد. شارك الرابط الجديد مع السائق.', 'New link created. Share it with the driver.'), 4000); };
+    const dOff = $('#s-doff'); if (dOff) dOff.onclick = async () => { if (!await ask('إيقاف رابط السائق', 'الرابط سيتوقف عن العمل.', 'إيقاف', true)) return; const old = Drv.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel(LS.drvm); put('set/drv', null); Drv.stop(); re(); toast(tt('أُوقف رابط السائق.', 'Driver link stopped.')); };
+  });
 }
 async function shareText(title, url){
   try { if (navigator.share) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -3263,7 +3318,7 @@ const GUIDE_EN = `
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The box next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
     <h3>Later</h3><ul><li>An item you did not find in the store can be swiped to "Later". It moves to the folded "Later" section under the list (in shopping mode it is called "Not found: later").</li><li>When you tap "Finish shopping", postponed items go back on the list for next time. You can bring them back earlier by swiping, then "Back", or with "Bring all back".</li></ul>
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
-    <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, tap "Turn on" and allow it. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
+    <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, turn on the switch and allow it. Tap its name to send a test alert. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
     <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
     <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows brand names in all their spellings, like Fairy, Ariel and Kleenex.</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
     <h3>Item memory</h3><ul><li>In Settings, then Item memory (admins): search, edit the name, section, English name and photo of a saved item, delete it, or "Clear all memory". Each delete has an "Undo" button.</li></ul>
@@ -3286,7 +3341,7 @@ function drawGuide(v){
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>المربع بجانب الغرض يعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
-    <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» اضغط «تفعيل التنبيه» ووافق. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
+    <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» شغّل المفتاح ووافق، واضغط على اسمه لإرسال تنبيه تجريبي. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
@@ -3341,7 +3396,7 @@ const Move = {
 };
 function moveOutDialog(){
   const code = Move.code(); if (!code) { toast(tt('تعذّر إنشاء الرمز. تأكد من الاتصال وحاول مرة أخرى.', 'Could not make the code. Check the connection and try again.')); return; }
-  modal(`<h2>${tt('رمز النقل', 'Transfer code')}</h2>
+  modal(`<h2>${tt('نقل الجهاز', 'Move this device')}</h2><p>${tt('قبل حذف التطبيق من الشاشة الرئيسية (لتغيير الأيقونة مثلاً)، حتى يرجع هذا الجهاز بنفس اسمه وصلاحياته.', 'Before deleting the app from the Home Screen (to change the icon, for example), so this device comes back with the same name and permissions.')}</p>
     <ol class="steps"><li>${tt('انسخ الرمز واحفظه في الملاحظات.', 'Copy the code and keep it in Notes.')}</li><li>${tt('احذف التطبيق من الشاشة الرئيسية، ثم أضفه من جديد.', 'Delete the app from the Home Screen, then add it again.')}</li><li>${tt('في شاشة البداية اضغط «لدي رمز نقل» والصق الرمز.', 'On the start screen tap "I have a transfer code" and paste the code.')}</li></ol>
     <p class="ghint">${tt('لا ترسل هذا الرمز لأحد: من يلصقه يصبح هذا الجهاز. مفتاح Gemini لا ينتقل، ويُكتب من جديد.', 'Do not send this code to anyone: whoever pastes it becomes this device. The Gemini key does not move, enter it again.')}</p>
     <textarea class="inp" id="mo-t" readonly style="min-height:96px;direction:ltr;text-align:left;font-size:14px;margin-top:10px" translate="no">${esc(code)}</textarea>
@@ -4245,31 +4300,42 @@ const Push = {
     } catch (e) {}
   }
 };
-function pushCard(){
-  const h = `<div class="card" id="s-push"><h3>${tt('تنبيه «القائمة جاهزة»', '"List is ready" alert')}</h3><p>${tt('يصل إلى هذا الجهاز عندما يضغط أحد أفراد العائلة «القائمة جاهزة»، حتى لو كان التطبيق مغلقاً.', 'Reaches this device when someone in the family taps "List is ready", even when the app is closed.')}</p>`;
-  if (!Push.ok()) {
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    return h + `<p>${ios ? tt('على الآيفون والآيباد يعمل التنبيه فقط عند فتح التطبيق من الشاشة الرئيسية.', 'On iPhone and iPad the alert works only when the app is opened from the Home Screen.') : tt('هذا المتصفح لا يدعم التنبيهات.', 'This browser does not support alerts.')}</p></div>`;
-  }
-  const perm = Notification.permission, on = Push.st().on && perm === 'granted';
-  if (on) return h + `<p><b>${tt('مفعّل على هذا الجهاز.', 'On for this device.')}</b></p><div class="btns"><button class="btn sm" id="s-ptest">${icon('bell')}${tt('إرسال تنبيه تجريبي', 'Send a test alert')}</button><button class="btn sm danger" id="s-poff">${tt('إيقاف', 'Turn off')}</button></div></div>`;
-  if (perm === 'denied') return h + `<p>${tt('التنبيهات مرفوضة لهذا التطبيق. فعّلها من إعدادات الجهاز ثم ارجع إلى هنا.', 'Alerts are blocked for this app. Allow them in the device settings, then come back here.')}</p></div>`;
-  return h + `<button class="btn sm primary" id="s-pon">${icon('bell')}${tt('تفعيل التنبيه', 'Turn on')}</button></div>`;
+function pushSt(){
+  if (!Push.ok()) return 'no';
+  return Notification.permission === 'denied' ? 'deny' : Push.st().on && Notification.permission === 'granted' ? 'on' : 'off';
+}
+function pushRow(){
+  const st = pushSt(), t = tt('تنبيه «القائمة جاهزة»', '"List is ready" alert');
+  if (st === 'no' || st === 'deny') return setRow('bell', t, {id: 's-push', val: st === 'no' ? tt('غير متاح', 'Not available') : tt('مرفوض', 'Blocked')});
+  return `<div class="srow">${icon('bell')}<button type="button" class="stap" id="s-push"><span class="st">${t}<small>${st === 'on' ? tt('مفعّل. اضغط هنا لتجربته', 'On. Tap here to test it') : tt('متوقف على هذا الجهاز', 'Off for this device')}</small></span></button><button type="button" role="switch" class="sw ${st === 'on' ? 'on' : ''}" id="${st === 'on' ? 's-poff' : 's-pon'}" aria-checked="${st === 'on'}" aria-label="${esc(t)}"></button></div>`;
+}
+function pushSheet(){
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  setSheet(tt('تنبيه «القائمة جاهزة»', '"List is ready" alert'), () => {
+    const st = pushSt();
+    return `<p>${tt('يصل إلى هذا الجهاز عندما يضغط أحد أفراد العائلة «القائمة جاهزة»، حتى لو كان التطبيق مغلقاً.', 'Reaches this device when someone in the family taps "List is ready", even when the app is closed.')}</p>` + (
+      st === 'no' ? `<p>${ios ? tt('على الآيفون والآيباد يعمل التنبيه فقط عند فتح التطبيق من الشاشة الرئيسية.', 'On iPhone and iPad the alert works only when the app is opened from the Home Screen.') : tt('هذا المتصفح لا يدعم التنبيهات.', 'This browser does not support alerts.')}</p>`
+      : st === 'deny' ? `<p>${tt('التنبيهات مرفوضة لهذا التطبيق. فعّلها من إعدادات الجهاز ثم ارجع إلى هنا.', 'Alerts are blocked for this app. Allow them in the device settings, then come back here.')}</p>`
+      : st === 'on' ? `<button class="btn sm wide" id="s-ptest">${icon('bell')}${tt('إرسال تنبيه تجريبي', 'Send a test alert')}</button>`
+      : `<p>${tt('شغّله من المفتاح بجانب اسمه.', 'Turn it on with the switch next to its name.')}</p>`);
+  }, () => {
+    const pT = $('#s-ptest'); if (pT) pT.onclick = async () => {
+      pT.disabled = true;
+      try {
+        try { await Push.test(); } catch (e) { if (e.status !== 404) throw e; await Push.enable(); await Push.test(); }
+        toast(tt('أُرسل تنبيه تجريبي، ويصل خلال ثوانٍ.', 'A test alert was sent. It arrives in a few seconds.'));
+      } catch (e) { toast(e && e.status === 429 ? tt('انتظر قليلاً ثم جرّب مرة أخرى.', 'Wait a little and try again.') : tt('تعذّر إرسال التنبيه التجريبي. تأكد من الاتصال وحاول مرة أخرى.', 'Could not send the test alert. Check the connection and try again.'), 4000); }
+      pT.disabled = false;
+    };
+  });
 }
 function pushWire(){
+  const pS = $('#s-push'); if (pS) pS.onclick = pushSheet;
   const pOn = $('#s-pon'); if (pOn) pOn.onclick = async () => {
-    pOn.disabled = true; pOn.textContent = tt('جارٍ التفعيل…', 'Turning on…');
+    pOn.disabled = true; const sm = $('#s-push small'); if (sm) sm.textContent = tt('جارٍ التفعيل…', 'Turning on…');
     try { await Push.enable(); toast(tt('تم تفعيل التنبيه على هذا الجهاز.', 'Alerts are on for this device.')); }
     catch (e) { toast(e && e.denied ? tt('لم يُسمح بالتنبيهات. يمكن السماح بها من إعدادات الجهاز.', 'Alerts were not allowed. You can allow them in the device settings.') : tt('تعذّر التفعيل. تأكد من الاتصال وحاول مرة أخرى.', 'Could not turn on. Check the connection and try again.'), 4000); }
     render();
-  };
-  const pT = $('#s-ptest'); if (pT) pT.onclick = async () => {
-    pT.disabled = true;
-    try {
-      try { await Push.test(); } catch (e) { if (e.status !== 404) throw e; await Push.enable(); await Push.test(); }
-      toast(tt('أُرسل تنبيه تجريبي، ويصل خلال ثوانٍ.', 'A test alert was sent. It arrives in a few seconds.'));
-    } catch (e) { toast(e && e.status === 429 ? tt('انتظر قليلاً ثم جرّب مرة أخرى.', 'Wait a little and try again.') : tt('تعذّر إرسال التنبيه التجريبي. تأكد من الاتصال وحاول مرة أخرى.', 'Could not send the test alert. Check the connection and try again.'), 4000); }
-    pT.disabled = false;
   };
   const pOff = $('#s-poff'); if (pOff) pOff.onclick = async () => {
     if (!await ask(tt('إيقاف التنبيه', 'Turn off alerts'), tt('لن يصل تنبيه «القائمة جاهزة» إلى هذا الجهاز.', 'The "List is ready" alert will not reach this device.'), tt('إيقاف', 'Turn off'), true)) return;
