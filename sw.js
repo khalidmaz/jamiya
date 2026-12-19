@@ -1,6 +1,6 @@
-const CACHE = 'jamiya-v21';
-// الخط Tajawal ملفات داخل التطبيق (من 1.4.0)، فما نحتاج كاش خطوط Google
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/Tajawal-Regular.ttf', 'fonts/Tajawal-Medium.ttf', 'fonts/Tajawal-Bold.ttf'];
+const CACHE = 'jamiya-v22';
+// الخط Rubik ملف داخل التطبيق (من 2.0.0)، فما نحتاج كاش خطوط Google
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fonts/Rubik-VariableFont_wght.ttf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -39,7 +39,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) {}
   const url = /^\.\//.test(String(d.url || '')) ? d.url : './';
-  e.waitUntil(self.registration.showNotification(String(d.title || 'جمعيتي'), {
+  e.waitUntil(self.registration.showNotification(String(d.title || 'لستة'), {
     body: String(d.body || ''), tag: String(d.tag || 'jamiya'), icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl', data: {url}
   }));
 });
