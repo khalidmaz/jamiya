@@ -708,8 +708,12 @@ body.driver .sec-h .ctag{font-size:14px}
 .idots i.on{background:var(--primary)}
 .idr .d-hl{stroke:var(--lime)}
 /* ===== 2.0.1 «إصلاحات وترتيب»: التصميم المعتمد 2026-12-19 ===== */
-:root{--wk:#163F2A;--wk-bg:#DCEBDD;--hl:#C6EB3A;--cnt-bg:#EAF1E3;--sib-bg:#EAF1E3;--navh:64px}
-@media (prefers-color-scheme: dark){:root{--wk:#CDEBD0;--wk-bg:#26402D;--hl:rgba(198,235,58,.38);--cnt-bg:#24302A;--sib-bg:#24302A}}
+:root{--wk:#163F2A;--wk-bg:#C6EB3A;--hl:#C6EB3A;--cnt-bg:#EAF1E3;--sib-bg:#EAF1E3;--navh:64px}
+@keyframes jmflash{0%,60%{background:rgba(198,235,58,.45)}100%{background:transparent}}
+.row.flash{animation:jmflash 1.6s ease-out}
+@keyframes jmflashd{0%,60%{background:rgba(198,235,58,.2)}100%{background:transparent}}
+@media (prefers-color-scheme: dark){.row.flash{animation-name:jmflashd}}
+@media (prefers-color-scheme: dark){:root{--wk:#DDF59A;--wk-bg:rgba(198,235,58,.26);--hl:rgba(198,235,58,.38);--cnt-bg:#24302A;--sib-bg:#24302A}}
 /* عنوان القسم: اسم عريض وتحته تظليل ليموني، والعدد في كبسولة على الطرف (بدون شريحة ولا خط) */
 .sec-h{min-height:40px;margin:0 0 6px;padding:0 2px}
 .sec-h .ctag{background:none;color:var(--text);padding:0;min-height:0;border-radius:0;font-size:calc(20px * var(--k));font-weight:800;position:relative;z-index:0;line-height:1.3}
@@ -823,7 +827,7 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.0.2';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2931,11 +2935,17 @@ document.addEventListener('click', e => {
   const act = a.dataset.act, row = a.closest('[data-id]'), id = row && row.dataset.id;
   if (act === 'tick' && id) {
     if (!isAdmin()) return;
+    /* (2.0.2) علامة الصح تظهر نحو 350 مل ثانية قبل ما ينتقل الغرض (وبالعكس عند الإلغاء) */
+    if (row.dataset.pend) return;
+    row.dataset.pend = '1'; row.classList.toggle('done');
+    setTimeout(() => {
     let nowDone = false;
     if (id.startsWith('mk:')) { const m = Mk.items().find(x => x.id === id); if (m) { for (const g of m.gids) Mk.set(g, !m.dn); nowDone = !m.dn; } }
     else { const it = D('items')[id]; if (it) { nowDone = it.dn !== true; setDone(id, nowDone); } }
     /* أول شطب في القائمة العادية يبدأ وضع التسوق بنفسه */
     if (nowDone && route() !== 'go' && route() !== 'tm') { location.hash = '#/go'; toast(tt('بدأ وضع التسوق. اضغط «إنهاء التسوق» عند الانتهاء.', 'Shopping mode started. Tap "Finish shopping" when done.'), 3500); }
+    delete row.dataset.pend;
+    }, 350);
     return;
   }
   if (act === 'open' && id) { if (id.startsWith('mk:')) { mkDialog(id); return; } itemDialog(id); return; }
@@ -2954,6 +2964,23 @@ document.addEventListener('click', e => {
   if (act === 'swhx') { lsSet(LS.swh, '1'); render(); return; }
   if (act === 'newlist') { newList(); return; }
 });
+/* (2.0.2) بعد الإضافة: تمرير للغرض إذا كان خارج الشاشة أو تحت الكيبورد، وتظليل ليموني خفيف دائماً، والكيبورد يبقى مفتوح */
+function revealAdded(id){
+  let n = 0;
+  const go = () => {
+    const el = document.querySelector('#view [data-id="' + id + '"]');
+    if (!el) { if (++n < 8) setTimeout(go, 80); return; }
+    const vv = window.visualViewport, bar = $('#addbar');
+    const bottom = Math.min(bar ? bar.getBoundingClientRect().top : 1e5, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > bottom) {
+      const want = Math.max(70, (bottom + 70) / 2 - r.height / 2);
+      window.scrollBy({top: r.top - want, behavior: 'smooth'});
+    }
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+  };
+  setTimeout(go, 80);
+}
 /* آخر تسوق: من آخر «تم الشراء» في الأغراض */
 function lastShop(){ let t = 0; for (const i of items()) if (i.dn && i.dt > t && i.l !== TM) t = i.dt; return t; }
 function agoDays(t){ const n = Math.round((dayStart(now()) - dayStart(t)) / DAY); return n <= 0 ? tt('اليوم', 'today') : n === 1 ? tt('أمس', 'yesterday') : tt('قبل ' + daysAr(n), daysAr(n) + ' ago'); }
@@ -3261,13 +3288,16 @@ function memMatches(text, max = 6){
   ac.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     const m = obj(mem()[b.dataset.k]);
-    if (addItem(m.n || b.dataset.k, Object.assign({c: cats().includes(CAT_ALIAS[m.c] || m.c) ? catKey(m.c) : undefined, en: typeof m.en === 'string' ? m.en : ''}, addExtra()))) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); }
+    const nid = addItem(m.n || b.dataset.k, Object.assign({c: cats().includes(CAT_ALIAS[m.c] || m.c) ? catKey(m.c) : undefined, en: typeof m.en === 'string' ? m.en : ''}, addExtra()));
+    if (nid) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); revealAdded(nid); }
   });
   clr.addEventListener('click', () => { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); });
   const doAdd = () => {
     const t = inp.value.trim(); if (!t) { inp.focus(); return; }
-    if (addItem(t, addExtra())) { inp.value = ''; clr.classList.add('hidden'); hideAc(); }
+    const nid = addItem(t, addExtra());
+    if (nid) { inp.value = ''; clr.classList.add('hidden'); hideAc(); }
     inp.focus();
+    if (nid) revealAdded(nid);
   };
   $('#addform').addEventListener('submit', e => { e.preventDefault(); doAdd(); });
   /* زر الإدخال في الكيبورد يضيف الغرض والكيبورد يبقى مفتوحاً للغرض اللي بعده */
@@ -3440,14 +3470,14 @@ function gkSheet(){
 async function shareApp(){
   const u = new URL(location.href); u.hash = ''; u.search = ''; const url = u.toString();
   /* (2.0.1) الرابط مع الخطوة الأولى، ولا يُرسل منفصلاً حتى لا يجي في آخر الرسالة */
-  const text = tt(`لستة: قائمة مشتريات البيت لكل العائلة.
+  const text = tt(`لستة: قائمة مشتريات البيت.
 
 للانضمام:
 1. افتح هذا الرابط في Safari (أو Chrome في الأندرويد):
 ${url}
 2. أضف التطبيق إلى الشاشة الرئيسية، والتطبيق يشرح الطريقة.
 3. افتحه من الأيقونة، واكتب اسمك، واضغط «متابعة».
-4. انتظر موافقة المشرف.`, `Lista: the home shopping list for the whole family.
+4. انتظر موافقة المشرف.`, `Lista: the home shopping list.
 
 To join:
 1. Open this link in Safari (or Chrome on Android):
@@ -3738,13 +3768,13 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in a chip with its own color. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The circle next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
     <h3>Later</h3><ul><li>An item you did not find in the store can be swiped to "Later". It moves to the folded "Later" section under the list (in shopping mode it is called "Not found: later").</li><li>When you tap "Finish shopping", postponed items go back on the list for next time. You can bring them back earlier by swiping, then "Back", or with "Bring all back".</li></ul>
-    <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
+    <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items show a check mark for a moment, then move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
     <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, turn on the switch and allow it. Tap its name to send a test alert. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
     <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
     <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows brand names in all their spellings, like Fairy, Ariel and Kleenex.</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
@@ -3766,7 +3796,7 @@ function drawGuide(v){
   <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
   <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم في شريحة بلونه الخاص. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>العمالة والتموين</h3><ul><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «تم استلام التموين».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
@@ -3775,7 +3805,7 @@ function drawGuide(v){
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
-    <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
+    <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى تظهر عليه علامة الصح لحظة ثم ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» شغّل المفتاح ووافق، واضغط على اسمه لإرسال تنبيه تجريبي. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
     <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
