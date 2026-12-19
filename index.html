@@ -707,6 +707,51 @@ body.driver .sec-h .ctag{font-size:14px}
 .inum{background:var(--primary);color:var(--on-primary)}
 .idots i.on{background:var(--primary)}
 .idr .d-hl{stroke:var(--lime)}
+/* ===== 2.0.1 «إصلاحات وترتيب»: التصميم المعتمد 2026-12-19 ===== */
+:root{--wk:#163F2A;--wk-bg:#DCEBDD;--hl:#C6EB3A;--cnt-bg:#EAF1E3;--sib-bg:#EAF1E3;--navh:64px}
+@media (prefers-color-scheme: dark){:root{--wk:#CDEBD0;--wk-bg:#26402D;--hl:rgba(198,235,58,.38);--cnt-bg:#24302A;--sib-bg:#24302A}}
+/* عنوان القسم: اسم عريض وتحته تظليل ليموني، والعدد في كبسولة على الطرف (بدون شريحة ولا خط) */
+.sec-h{min-height:40px;margin:0 0 6px;padding:0 2px}
+.sec-h .ctag{background:none;color:var(--text);padding:0;min-height:0;border-radius:0;font-size:calc(20px * var(--k));font-weight:800;position:relative;z-index:0;line-height:1.3}
+.sec-h .ctag::after{content:"";position:absolute;inset:auto 0 1px 0;height:9px;background:var(--hl);z-index:-1;border-radius:3px}
+@media (prefers-color-scheme: dark){.sec-h .ctag{background:none;color:var(--text)}}
+.sec-h .ctag+.n{margin-inline-start:auto;font-size:calc(14px * var(--k));font-weight:700;color:var(--primary);background:var(--cnt-bg);border-radius:999px;padding:2px 12px;min-width:32px;text-align:center;opacity:1}
+body.driver .sec-h .ctag{font-size:18px}
+/* عناوين مجموعات الإعدادات */
+.grp-h{font-size:calc(18px * var(--k));font-weight:800;color:var(--primary);margin:22px 4px 6px}
+/* مربعات أيقونات الإعدادات بلون الهوية */
+.srow>.sib{background:var(--sib-bg);color:var(--primary)}
+@media (prefers-color-scheme: dark){.srow>.sib{background:var(--sib-bg);color:var(--primary)}}
+/* أزرار السحب */
+.sacts .pp{background:var(--lime);color:var(--on-lime)}
+.sacts .del{background:#D23B30;color:#fff}
+/* العمالة: العلامة ودائرة الشطب بنفس اللون */
+.row.w:not(.done) .bx{background:var(--wk-bg);border-color:var(--wk)}
+/* «أضف إلى»: الثلاثة بنفس الشكل */
+.addto button.on.w{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+/* أربع طبقات صارت اثنتين: «أضف إلى» تظهر وقت الكتابة في الجوال، وشريط «القائمة جاهزة» يختفي وقتها */
+@media (pointer: coarse){body:not(.kb) .addto{display:none}}
+/* «القائمة جاهزة» سطر واحد */
+.rdy .tx{line-height:1.3}
+.rdy .btn{flex:none;white-space:nowrap}
+/* المسافة تحت القائمة بقدر شريط الإضافة الفعلي */
+body:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--navh) + 24px + var(--safe-b))}
+@media (max-height:500px){:root{--navh:50px}}
+/* الرأس: زر «بدء التسوق» بسطر واحد، وزر المحل أصغر، ومسافات 16 */
+.topbar.hero{margin-bottom:0;padding-bottom:0}
+.hacts{margin-top:12px}
+.hacts .go{font-weight:600;white-space:nowrap;min-width:0;padding:0 14px}
+.hacts .hsel{max-width:46%}
+.remind{margin:16px 0 0}
+.rdban{margin:16px 0 0}
+.sec{margin-top:16px}
+.swhint{margin:16px 2px 0}
+/* سهم سطر التموين في الإنجليزي (أيقونة الرجوع تنقلب وحدها في الإنجليزي) */
+html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
+/* البحث في دليل الاستخدام */
+.gsrch{margin:6px 0 4px;box-shadow:none;padding-inline-start:12px}
+.gsrch>.ic{width:20px;height:20px;color:var(--muted)}
+.gsrch input{font-size:calc(17px * var(--k))}
 </style>
 </head>
 <body>
@@ -778,7 +823,7 @@ body.driver .sec-h .ctag{font-size:14px}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2368,6 +2413,8 @@ const KB = {
     else document.documentElement.style.removeProperty('--kbtop');
   }
 };
+/* (2.0.1) مسافة تحت القائمة بقدر شريط الإضافة الفعلي، حتى لا ينقطع آخر غرض تحته */
+if (window.ResizeObserver) new ResizeObserver(() => { const ab = $('#addbar'); if (ab && ab.offsetHeight) document.documentElement.style.setProperty('--abh', ab.offsetHeight + 'px'); }).observe($('#addbar'));
 function sortable(box, onDrop){
   if (!box) return;
   box.addEventListener('contextmenu', e => { if (e.target.closest('.hdl')) e.preventDefault(); });
@@ -2557,7 +2604,8 @@ function draw(){
   const shopping = r === 'go' && !gate;
   const showAdd = !gate && (r === '' || r === 'list' || r === 'tm');
   AddTo.sync(r);
-  document.body.className = [gate ? 'nonav' : '', showAdd ? '' : 'noadd', shopping ? 'shopping nonav noadd' : ''].join(' ');
+  /* (2.0.1) kb وkbt تبقى بعد إعادة الرسم، وإلا يطلع شريط التبويبات فوق الكيبورد بعد كل إضافة */
+  document.body.className = [gate ? 'nonav' : '', showAdd ? '' : 'noadd', shopping ? 'shopping nonav noadd' : ''].concat(['kb', 'kbt'].filter(c => document.body.classList.contains(c))).join(' ');
   $('#addbar').classList.toggle('hidden', !showAdd);
   Ready.upd(showAdd);
   $('#nav').classList.toggle('hidden', gate || shopping);
@@ -2681,7 +2729,7 @@ function rowHtml(it){
   if (it.dn && it.db && S.mode === 'cloud') sub.push(`<span translate="no">${tt('اشتراه ', 'Bought by ')}${esc(it.db === 'السائق' ? tt('السائق', 'the driver') : it.db)}</span>`);
   if (S.isP && !it.dn) { const h = PR.hint(it.n); if (h) sub.push(h); else { const p = Prices.last(it.n); if (p) sub.push(`<span class="tag price">${fmtKD(p.p)}${p.s && p.s !== 'غير محدد' ? ' · ' + esc(p.s) : ''}</span>`); } }
   const tick = isAdmin() ? `<button class="bxb" data-act="tick" aria-label="${it.dn ? 'إلغاء علامة الشراء' : 'تم الشراء'}"><span class="bx">${icon('check')}</span></button>` : '<span class="bxsp"></span>';
-  return `<li class="row ${it.dn ? 'done' : ''}" data-id="${esc(it.id)}">${tick}${it.im ? `<img class="th" data-im="${esc(it.im)}" alt="">` : ''}<button class="rtx" data-act="open">${nameHtml(it)}${sub.length ? `<span class="sub">${sub.join('')}</span>` : ''}</button></li>`;
+  return `<li class="row ${it.dn ? 'done' : ''}${it.w ? ' w' : ''}" data-id="${esc(it.id)}">${tick}${it.im ? `<img class="th" data-im="${esc(it.im)}" alt="">` : ''}<button class="rtx" data-act="open">${nameHtml(it)}${sub.length ? `<span class="sub">${sub.join('')}</span>` : ''}</button></li>`;
 }
 function groupHtml(arr, st){
   const by = {}; for (const it of arr) { const c = effCat(it, st); (by[c] = by[c] || []).push(it); }
@@ -2838,7 +2886,7 @@ function drawList(v){
     </div>
     ${readyBanner()}
     ${tmLeft() ? `<button class="remind" data-act="tm">${icon('receipt')}<span class="t"><b>${tt('التموين:', 'Rations:')}</b> ${esc(tt(countAr(tmLeft()) + ' بانتظار الطلب', countAr(tmLeft()) + ' waiting'))}</span><span class="cvv">${icon('back')}</span></button>` : ''}
-    ${S.mode === 'cloud' && Drv.token() && active.length ? `<button class="btn wide" data-act="drvpick" style="margin-top:10px">${icon('car')}${tt('اختيار للسائق', 'Choose for the driver')}${(() => { const n = active.filter(i => i.dr).length; return n ? ` <span class="n" style="color:var(--muted);font-weight:500">(${n})</span>` : ''; })()}</button>` : ''}
+    ${S.mode === 'cloud' && Drv.token() && active.length ? `<button class="btn wide" data-act="drvpick" style="margin-top:16px">${icon('car')}${tt('اختيار للسائق', 'Choose for the driver')}${(() => { const n = active.filter(i => i.dr).length; return n ? ` <span class="n" style="color:var(--muted);font-weight:500">(${n})</span>` : ''; })()}</button>` : ''}
     ${sg.length ? `<div class="sec"><div class="sec-h">${icon('spark')} قد تحتاج</div><div class="sugg">${sg.map(s => `<span class="sg"><button class="linkbtn" style="color:inherit;padding:0;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:16px" data-sg="${esc(s.key)}" translate="no">${s.im ? `<img data-im="${esc(s.im)}" alt="">` : ''}${esc(memLabel(obj(mem()[s.key]), s.n))}</button><button class="x" data-sgx="${esc(s.key)}" aria-label="إخفاء الاقتراح">${icon('x')}</button></span>`).join('')}</div></div>` : ''}
     ${urgent.length ? `<div class="sec"><div class="sec-h urg">${icon('clock')} عاجل <span class="n">${urgent.length}</span></div><ul class="rows">${urgent.map(rowHtml).join('')}</ul></div>` : ''}
     ${active.length && !lsGet(LS.swh) && active.some(i => Swipe.actsFor(i.id).length) ? `<div class="swhint">${icon('back')}<span>${tt('اسحب الغرض إلى أي جانب للتأجيل أو الحذف.', 'Swipe an item to either side to postpone or delete it.')}</span><button class="clr x" data-act="swhx" aria-label="${tt('إخفاء التلميح', 'Hide tip')}">${icon('x')}</button></div>` : ''}
@@ -3225,7 +3273,7 @@ function memMatches(text, max = 6){
   /* زر الإدخال في الكيبورد يضيف الغرض والكيبورد يبقى مفتوحاً للغرض اللي بعده */
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); doAdd(); } });
   $('#addto').addEventListener('pointerdown', e => { if (document.activeElement === inp) e.preventDefault(); });
-  $('#addto').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; AddTo.set(b.dataset.to); if (b.dataset.to === 't' && route() !== 'tm' && !inp.value.trim()) toast(tt('الأغراض تُضاف إلى قائمة التموين.', 'Items go to the rations list.')); });
+  $('#addto').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; const was = AddTo.v; AddTo.set(b.dataset.to); if (was !== b.dataset.to && !inp.value.trim()) toast(b.dataset.to === 't' ? tt('الأغراض تُضاف إلى قائمة التموين.', 'Items go to the rations list.') : b.dataset.to === 'w' ? tt('الأغراض تُضاف للعمالة.', 'Items are added for the helper.') : tt('الأغراض تُضاف إلى قائمة البيت.', 'Items go to the home list.')); });
   $('#morebtn').addEventListener('click', () => {
     modal(`<h2>إضافة</h2><div class="acts col" style="flex-direction:column"><button class="btn wide" id="m-one">${icon('edit')}غرض بالتفصيل (صورة، ملاحظة، عاجل)</button><button class="btn wide" id="m-paste">${icon('paste')}لصق قائمة (من واتساب مثلاً)</button>${isAdmin() ? `<button class="btn wide" id="m-photo">${icon('camera')}${tt('تصوير قائمة مكتوبة', 'Photo of a written list')}</button>` : ''}<button class="btn" data-close>إلغاء</button></div>`, (s, close) => {
       $('#m-one', s).onclick = () => { close(); itemDialog(null, Object.assign({n: clean(inp.value)}, addExtra())); inp.value = ''; clr.classList.add('hidden'); };
@@ -3391,27 +3439,24 @@ function gkSheet(){
 /* دعوة فرد من العائلة (2.0.0): رسالة فيها الاسم والمميزات والرابط وطريقة الانضمام */
 async function shareApp(){
   const u = new URL(location.href); u.hash = ''; u.search = ''; const url = u.toString();
+  /* (2.0.1) الرابط مع الخطوة الأولى، ولا يُرسل منفصلاً حتى لا يجي في آخر الرسالة */
   const text = tt(`لستة: قائمة مشتريات البيت لكل العائلة.
-- ما يضيفه أي فرد يظهر في كل الأجهزة.
-- وضع تسوق بخط كبير، وترتيب الأقسام حسب المحل.
-- عاجل ومؤجل، ورابط للسائق.
 
 للانضمام:
-1. افتح الرابط في Safari (أو Chrome في الأندرويد).
+1. افتح هذا الرابط في Safari (أو Chrome في الأندرويد):
+${url}
 2. أضف التطبيق إلى الشاشة الرئيسية، والتطبيق يشرح الطريقة.
 3. افتحه من الأيقونة، واكتب اسمك، واضغط «متابعة».
 4. انتظر موافقة المشرف.`, `Lista: the home shopping list for the whole family.
-- What anyone adds shows on every device.
-- A shopping mode with big text, and sections in store order.
-- Urgent and later items, and a link for the driver.
 
 To join:
-1. Open the link in Safari (or Chrome on Android).
+1. Open this link in Safari (or Chrome on Android):
+${url}
 2. Add the app to the home screen. The app shows how.
 3. Open it from its icon, type your name and tap "Continue".
 4. Wait for an admin to approve.`);
-  try { if (navigator.share) { await navigator.share({title: tt('لستة', 'Lista'), text, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + '\n' + url); toast(tt('نُسخت الرسالة مع الرابط. الصقها في رسالة.', 'The message and link were copied. Paste them in a message.'), 3500); } catch (e) { promptBox(tt('الرابط', 'Link'), url, '', 300); }
+  try { if (navigator.share) { await navigator.share({title: tt('لستة', 'Lista'), text}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast(tt('نُسخت الرسالة مع الرابط. الصقها في رسالة.', 'The message and link were copied. Paste them in a message.'), 3500); } catch (e) { promptBox(tt('الرابط', 'Link'), url, '', 300); }
 }
 function mkSheet(){
   setSheet(tt('ربط مطبخي', 'Matbakhi link'), () => {
@@ -3693,7 +3738,7 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. A number at the start becomes the quantity, like "2 milk".</li><li>Above the bar, "Add to": Home, Helper, or Rations. The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in a chip with its own color. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
@@ -3718,8 +3763,10 @@ const GUIDE_EN = `
     <h3>Updates</h3><ul><li>When a new version is out, a bar shows at the top with an "Update" button. There is no need to delete the app from the home screen.</li></ul>`;
 function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
+  <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
+  <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين. الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم في شريحة بلونه الخاص. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>العمالة والتموين</h3><ul><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «تم استلام التموين».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
@@ -3741,12 +3788,39 @@ function drawGuide(v){
     <h3>مطبخي</h3><ul><li>بعد الربط تظهر مشتريات الأسبوع من مطبخي في القائمة الأولى مع علامة «مطبخي»، وعلامة «تم الشراء» تصل إلى مطبخي.</li><li>يمكن ربط مطبخين: من «الإعدادات» ثم «ربط مطبخي» اضغط «ربط مطبخ آخر»، والصق رابطه واكتب اسم كل مطبخ. يظهر الاسم بجانب كل غرض، ويمكن تغييره بزر القلم، أو إلغاء ربط كل مطبخ وحده.</li><li>الغرض الموجود في المطبخين يظهر في سطر واحد: الإجمالي بجانب الاسم، مثل «لبن × 3»، وتحته كمية كل مطبخ. «تم الشراء» و«مؤجل» و«حذف» تشمل المطبخين. إذا اختلفت الوحدة (مثل كيلو وعلبة) تظهر كمية كل مطبخ بدون إجمالي.</li><li>أغراض مطبخي يمكن اختيارها للسائق أيضاً، وعندما يشطبها السائق تصل علامة «تم الشراء» إلى مطبخي.</li></ul>
     <h3>رابط السائق</h3><ul><li>رابط يفتح بدون تطبيق، ويعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق» في نافذة الغرض.</li><li>صفحة السائق بالإنجليزية: اسم كل غرض بالإنجليزية، وتحته الاسم العربي بخط صغير.</li><li>زر «اختيار للسائق» في صفحة القائمة: علّم الأغراض المطلوبة من السائق (ومنها أغراض مطبخي)، أو «تحديد الكل»، ثم «حفظ». يستطيع ذلك كل أفراد العائلة.</li><li>«حفظ وإرسال للسائق» يحفظ ثم يفتح المشاركة (واتساب وغيره) مع الرابط. وفي الكمبيوتر يُنسخ الرابط.</li><li>في نافذة «اختيار للسائق» يظهر مصدر كل غرض: «مطبخي» أو اسم من أضافه.</li><li>الأسماء الإنجليزية تُجهّز في جهازك قبل الإرسال، وإذا تأخرت الترجمة تعيد صفحة السائق المحاولة وحدها.</li></ul>
     <h3>اللغة</h3><ul><li>من «الإعدادات» ثم «اللغة» يختار كل جهاز العربية أو الإنجليزية. الاختيار لهذا الجهاز فقط.</li></ul>
-    <h3>العائلة</h3><ul><li>كل جهاز جديد يرسل طلب انضمام، ولا يدخل إلا بموافقة مشرف من «الإعدادات» ثم «العائلة والأجهزة».</li><li>«دعوة فرد من العائلة» في الإعدادات ترسل رسالة فيها وصف التطبيق ورابطه وخطوات الانضمام.</li><li>إذا حُذف التطبيق من الشاشة الرئيسية، يحتاج الجهاز موافقة جديدة، إلا إذا نُقل برمز النقل.</li><li>«متزامن» يعني أن الجهاز متصل ويستقبل التحديثات. «جارٍ الاتصال…» يعني أن التطبيق يعيد الاتصال تلقائياً.</li><li>قائمة الأجهزة تبيّن آخر اتصال لكل جهاز، ليسهل معرفة الجهاز القديم وإزالته.</li><li>إيقاف جهاز مؤقتاً (للمشرف)، وقت السفر مثلاً: اضغط المفتاح بجانب الاسم ليصبح «موقوف». تُمسح القائمة من ذلك الجهاز عند اتصاله بالإنترنت، ولا يستطيع الإضافة. اضغط المفتاح مرة أخرى ليعود بنفس الاسم والصلاحية، بدون طلب جديد.</li><li>«إزالة الجهاز» للإلغاء النهائي، مثل انتهاء عقد العامل. العودة بعدها تحتاج طلب انضمام وموافقة. الأغراض التي أضافها تبقى. وإذا كان لديه رابط السائق فأنشئ «رابط جديد».</li></ul>
+    <h3>العائلة</h3><ul><li>كل جهاز جديد يرسل طلب انضمام، ولا يدخل إلا بموافقة مشرف من «الإعدادات» ثم «العائلة والأجهزة».</li><li>«دعوة فرد من العائلة» في الإعدادات ترسل رسالة فيها خطوات الانضمام، والرابط مع الخطوة الأولى.</li><li>إذا حُذف التطبيق من الشاشة الرئيسية، يحتاج الجهاز موافقة جديدة، إلا إذا نُقل برمز النقل.</li><li>«متزامن» يعني أن الجهاز متصل ويستقبل التحديثات. «جارٍ الاتصال…» يعني أن التطبيق يعيد الاتصال تلقائياً.</li><li>قائمة الأجهزة تبيّن آخر اتصال لكل جهاز، ليسهل معرفة الجهاز القديم وإزالته.</li><li>إيقاف جهاز مؤقتاً (للمشرف)، وقت السفر مثلاً: اضغط المفتاح بجانب الاسم ليصبح «موقوف». تُمسح القائمة من ذلك الجهاز عند اتصاله بالإنترنت، ولا يستطيع الإضافة. اضغط المفتاح مرة أخرى ليعود بنفس الاسم والصلاحية، بدون طلب جديد.</li><li>«إزالة الجهاز» للإلغاء النهائي، مثل انتهاء عقد العامل. العودة بعدها تحتاج طلب انضمام وموافقة. الأغراض التي أضافها تبقى. وإذا كان لديه رابط السائق فأنشئ «رابط جديد».</li></ul>
     <h3>تثبيت التطبيق</h3><ul><li>من «الإعدادات» ثم «طريقة تثبيت التطبيق»: خطوات مصورة لإضافة التطبيق إلى الشاشة الرئيسية حسب نوع الجهاز. تظهر أيضاً مرة واحدة عند أول فتح من متصفح الجوال، و«لاحقاً» يغلقها.</li></ul>
     <h3>نقل الجهاز</h3><ul><li>قبل حذف التطبيق من الشاشة الرئيسية (لتغيير الأيقونة مثلاً): من «الإعدادات» ثم «نقل الجهاز» انسخ الرمز واحفظه في الملاحظات.</li><li>بعد إضافة التطبيق من جديد اضغط «لدي رمز نقل» في شاشة البداية والصق الرمز، فيرجع الجهاز بنفس اسمه وصلاحياته. لا ترسل الرمز لأحد. مفتاح Gemini يُكتب من جديد.</li></ul>
     <h3>التحديث</h3><ul><li>عند صدور إصدار جديد يظهر شريط في الأعلى فيه زر «تحديث». لا حاجة لحذف التطبيق من الشاشة الرئيسية.</li></ul>
   </div>`}`;
+  Guide.bind(v);
 }
+/* البحث في دليل الاستخدام: يعرض القسم اللي عنوانه فيه الكلمة كاملاً، وإلا السطور اللي فيها الكلمة بس. النص يبقى بعد إعادة الرسم */
+const Guide = {
+  q: '',
+  norm(s){ return String(s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim(); },
+  apply(v){
+    const g = $('.guide', v); if (!g) return;
+    const words = this.norm(this.q).split(' ').filter(Boolean), hit = t => words.every(w => this.norm(t).includes(w));
+    let any = false;
+    $$('h3', g).forEach(h => {
+      const box = h.nextElementSibling && h.nextElementSibling.tagName !== 'H3' ? h.nextElementSibling : null;
+      const lis = box ? $$('li', box) : [];
+      if (!words.length || hit(h.textContent)) { h.hidden = false; if (box) box.hidden = false; lis.forEach(li => { li.hidden = false; }); any = true; return; }
+      let n = 0; lis.forEach(li => { li.hidden = !hit(li.textContent); if (!li.hidden) n++; });
+      if (!lis.length && box) { const ok = hit(box.textContent); box.hidden = !ok; if (ok) n++; } else if (box) box.hidden = !n;
+      h.hidden = !n; if (n) any = true;
+    });
+    $('#g-none', v).classList.toggle('hidden', any);
+    $('#g-qx', v).classList.toggle('hidden', !this.q);
+  },
+  bind(v){
+    const inp = $('#g-q', v); if (!inp) return;
+    inp.value = this.q; this.apply(v);
+    inp.addEventListener('input', () => { this.q = inp.value; this.apply(v); });
+    $('#g-qx', v).addEventListener('click', () => { this.q = ''; inp.value = ''; this.apply(v); inp.focus(); });
+  }
+};
 
 /* ===== نقل الجهاز: رمز فيه هوية الدخول، ينسخ قبل حذف التطبيق ويلصق بعد إضافته من جديد ===== */
 const Move = {
@@ -4615,7 +4689,7 @@ const Ready = {
     document.body.classList.toggle('rdyon', !!n);
     if (!n) { el.classList.add('hidden'); el.innerHTML = ''; return; }
     el.classList.remove('hidden');
-    el.innerHTML = `<div class="tx"><b>${tt('أضفت ' + countAr(n), 'You added ' + countAr(n))}</b>${tt('هل انتهيت؟', 'Done adding?')}</div><button type="button" class="btn" id="rdy-go"${this.busy ? ' disabled' : ''}>${icon('send')}${this.busy ? tt('جارٍ الإرسال…', 'Sending…') : tt('القائمة جاهزة', 'List is ready')}</button>`;
+    el.innerHTML = `<div class="tx"><b>${tt('أضفت ' + countAr(n), 'You added ' + countAr(n))}</b></div><button type="button" class="btn" id="rdy-go"${this.busy ? ' disabled' : ''}>${icon('send')}${this.busy ? tt('جارٍ الإرسال…', 'Sending…') : tt('القائمة جاهزة', 'List is ready')}</button>`;
     $('#rdy-go').onclick = () => this.send();
   },
   async send(){
