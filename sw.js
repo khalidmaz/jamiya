@@ -1,4 +1,4 @@
-const CACHE = 'jamiya-v24';
+const CACHE = 'jamiya-v25';
 // الخط Rubik ملف داخل التطبيق (من 2.0.0)، فما نحتاج كاش خطوط Google
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fonts/Rubik-VariableFont_wght.ttf'];
 
