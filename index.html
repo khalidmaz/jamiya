@@ -830,13 +830,13 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
 const MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
-const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mk2:'jm_mk2', inst:'jm_inst', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh', rdx:'jm_rdx', push:'jm_push', pushdev:'jm_pushdev'};
+const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mk2:'jm_mk2', inst:'jm_inst', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh', rdx:'jm_rdx', push:'jm_push', pushdev:'jm_pushdev', sp:'jm_sp'};
 const DAY = 86400000;
 /* الأقسام الافتراضية. المفتاح هو الاسم الأصلي ويبقى ثابتاً في البيانات، والاسم المعروض واللون يتعدّلان من «الأقسام» (set/cats، من 1.5.0) */
 const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
@@ -1214,6 +1214,8 @@ const DICT0 = `حليب|حليب طازج;Milk
 فاصوليا حمراء;Red kidney beans;أرز وحبوب وبقوليات
 فاصوليا بيضاء;White beans;أرز وحبوب وبقوليات
 نخي;Chickpeas;أرز وحبوب وبقوليات
+نخي مجروش|حمص مجروش;Crushed chickpeas;أرز وحبوب وبقوليات
+كوتاج|جبن كوتاج;Cottage cheese;ألبان وأجبان وبيض
 باجلا;Broad beans;أرز وحبوب وبقوليات
 لوبيا;Black-eyed peas;أرز وحبوب وبقوليات
 ماش;Mung beans;أرز وحبوب وبقوليات
@@ -1310,7 +1312,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 مارجرين|مرجرين|زبدة نباتية;Margarine;زيوت ودهون
 بخاخ زيت|زيت بخاخ;Cooking spray;زيوت ودهون
 بقسماط|تقسماط|خبز مطحون;Breadcrumbs;دقيق وسكر وأغراض الخبز
-بيكن بودر|بيكنج باودر|باكنج بودر|بيكنج بودر;Baking powder;دقيق وسكر وأغراض الخبز
+بيكن بودر|بيكنج باودر|باكنج بودر|بيكنج بودر|بيكنق بودر|بيكنق باودر;Baking powder;دقيق وسكر وأغراض الخبز
 بيكربونات|كربونة|صودا خبز;Baking soda;دقيق وسكر وأغراض الخبز
 نشا|نشاء;Cornstarch;دقيق وسكر وأغراض الخبز
 فانيلا|فانيليا;Vanilla;دقيق وسكر وأغراض الخبز
@@ -1968,13 +1970,32 @@ function dict0(){
   for (const line of DICT0.split('\n')) { const [vs, en, cat] = line.split(';').map(x => (x || '').trim()); if (!vs || !en) continue; for (const w of vs.split('|')) { const k = nameKey(w); if (k && !_d0[k]) _d0[k] = {en, c: cat || ''}; } }
   return _d0;
 }
+/* كلمة معروفة + وصف (مجروش، مطحون...): الكلمة من القاموس والوصف بالإنجليزي، ويأخذ قسم الكلمة */
+const DESC = {'مجروش': 'Crushed', 'مطحون': 'Ground', 'مجفف': 'Dried', 'ناعم': 'Fine', 'خشن': 'Coarse'};
+function d0get(k){
+  const d = dict0(); if (d[k]) return d[k];
+  const w = k.split(' '); if (w.length < 2) return null;
+  const x = DESC[w[w.length - 1]]; if (!x) return null;
+  const b = d[w.slice(0, -1).join(' ')]; return b ? {en: x + ' ' + b.en.charAt(0).toLowerCase() + b.en.slice(1), c: b.c} : null;
+}
+/* كتابات غلط معروفة وتصحيحها (قبل «=» الغلط، وبعده الصحيح). الكتابات المقبولة (بيكنج، بيكنق) ليست هنا */
+const SPELL0 = `تقسماط|بقسمات=بقسماط
+بكين بودر|بكن بودر|بيكين بودر=بيكن بودر`;
+let _sp = null;
+function spellMap(){
+  if (_sp) return _sp; _sp = {};
+  for (const line of SPELL0.split('\n')) { const [bad, ok] = line.split('=').map(x => x.trim()); for (const w of bad.split('|')) { const k = nameKey(w); if (k) _sp[k] = ok; } }
+  return _sp;
+}
+function spellOn(){ return lsGet(LS.sp) === '1'; }
+function spellFix(n){ const to = spellMap()[nameKey(n)]; return to && nameKey(to) !== nameKey(n) ? to : ''; }
 const DICT0_N = DICT0.split('\n').filter(l => l.includes(';')).length;
 /* الاسم بالإنجليزي بدون نت: كلمات العائلة، ثم تصحيح محفوظ في الذاكرة، ثم القاموس الجاهز */
 function enFor(n){
   const k = nameKey(n); if (!k) return '';
   const u = obj(dictUser()[k]); if (typeof u.en === 'string' && u.en) return u.en;
   const m = obj(mem()[k]); if (typeof m.en === 'string' && m.en && !hasAr(m.en)) return m.en;
-  const b = dict0()[k]; return b ? b.en : '';
+  const b = d0get(k); return b ? b.en : '';
 }
 function saveDict(n, en, c){
   if (!isAdmin() || !en || hasAr(en) || !hasAr(n)) return;
@@ -2010,7 +2031,7 @@ function catGuess(n){ const s = ' ' + nameKey(n) + ' '; let best = '', bl = 0; f
 function catOf(n){
   const k = nameKey(n), all = cats(), ok = c => { c = CAT_ALIAS[c] || c; return typeof c === 'string' && c !== 'أخرى' && all.includes(c) ? c : ''; };
   const m = obj(mem()[k]); if (m.c === 'أخرى') return 'أخرى';
-  return ok(m.c) || ok(obj(dictUser()[k]).c) || ok(obj(dict0()[k]).c) || ok(catGuess(n)) || 'أخرى';
+  return ok(m.c) || ok(obj(dictUser()[k]).c) || ok(obj(d0get(k)).c) || ok(catGuess(n)) || 'أخرى';
 }
 function remember(n, c, im, en){
   const key = nameKey(n); if (!key) return null;
@@ -2026,6 +2047,8 @@ function addItem(name, extra = {}){
   let q = extra.q || '';
   const m = name.match(/^([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?)\s*[x×]?\s+(.+)$/);
   if (m && !q) { q = digits(m[1]); name = clean(m[2]); }
+  let sfix = null;
+  if (spellOn()) { const to = spellFix(name); if (to) { sfix = {from: name, to}; name = to; } }
   let en = clean(extra.en || '', 80), needAr = false;
   if (!en && isLatin(name)) { en = name; const hit = memByEn(name); if (hit) { name = hit.n; en = hit.en; } else needAr = true; }
   const lid = extra.l || curList();
@@ -2052,8 +2075,13 @@ function addItem(name, extra = {}){
   const r = remember(name, c, im, en); if (r) map[r[0]] = r[1];
   putMany(map);
   if (needAr) Arab.add(id, en);
+  if (sfix) {
+    SPN.push(sfix.to);
+    if (!extra.batch) toast(tt(`صُحح إلى «${sfix.to}»`, `Corrected to "${sfix.to}"`), 5000, {label: tt('تراجع', 'Undo'), fn: () => { const cur = D('items')[id]; if (cur) put('items/' + id, Object.assign({}, cur, {n: sfix.from})); }});
+  }
   return id;
 }
+let SPN = [];
 function delItems(ids){
   const map = {}; const all = D('items');
   for (const id of ids) map['items/' + id] = null;
@@ -3380,6 +3408,7 @@ function drawShop(v){
 document.addEventListener('click', e => {
   const v = $('#view'); if (!v.contains(e.target)) return;
   const zi = e.target.closest('img.th'); if (zi && zi.src) { zoomImg(zi.src); return; }
+  const spb = e.target.closest('[data-sp]'); if (spb) { lsSet(LS.sp, spb.dataset.sp === '1' ? '1' : ''); render(); toast(spb.dataset.sp === '1' ? tt('تم تشغيل تصحيح الإملاء.', 'Spelling fix is on.') : tt('تم إيقاف تصحيح الإملاء.', 'Spelling fix is off.')); return; }
   const fs = e.target.closest('[data-fs]'); if (fs) { lsSet(LS.fs, fs.dataset.fs); applyFs(); render(); toast(tt('تم تغيير حجم الخط.', 'Text size changed.')); return; }
   const st = e.target.closest('[data-store]'); if (st) { S.ui.store = st.dataset.store; saveUI(); render(); return; }
   const li = e.target.closest('[data-list]'); if (li) { S.ui.list = li.dataset.list; saveUI(); render(); return; }
@@ -3899,8 +3928,20 @@ function hwSumQ(a, b){
   const na = a === '' ? 1 : Number(a), nb = b === '' ? 1 : Number(b);
   return isFinite(na) && isFinite(nb) && na > 0 && nb > 0 ? String(na + nb) : [a || '1', b || '1'].join(' + ');
 }
+/* غرض في القائمة قريب من الاسم (كلمات مشتركة، أو اسم داخل اسم)، بدون دمج تلقائي */
+function hwNear(n, lid, extra){
+  const a = nameKey(n).split(' ').filter(Boolean); if (!a.length) return '';
+  for (const i of items()) {
+    if (i.l !== lid || i.dn || !i.w !== !extra.w) continue;
+    const b = nameKey(i.n).split(' ').filter(Boolean); if (!b.length || a.join(' ') === b.join(' ')) continue;
+    const c = a.filter(w => b.includes(w)).length, m = Math.min(a.length, b.length);
+    if (c === m || (m >= 3 && c >= m - 1 && c >= 2)) return i.n;
+  }
+  return '';
+}
 function hwPost(lines, extra){
-  const cands = hwCands(), fixed = [], dupes = [], here = [], out = [], at = {};
+  const cands = hwCands(), fixed = [], dupes = [], here = [], near = [], out = [], at = {};
+  if (spellOn()) for (const x of lines) { const sp = spellFix(x.n); if (sp) { fixed.push({from: x.n, to: sp}); x.n = sp; } }
   for (const x of lines) { const to = hwFix(x.n, cands); if (to) { fixed.push({from: x.n, to}); x.n = to; } }
   for (const x of lines) {
     const k = nameKey(x.n);
@@ -3909,7 +3950,8 @@ function hwPost(lines, extra){
   }
   const lid = extra.l || curList();
   for (const x of out) { const k = nameKey(x.n); if (items().some(i => i.l === lid && !i.dn && !i.w === !extra.w && nameKey(i.n) === k)) here.push(x.n); }
-  return {lines: out, fixed, dupes, here};
+  for (const x of out) { if (here.includes(x.n)) continue; const t = hwNear(x.n, lid, extra); if (t) near.push({n: x.n, to: t}); }
+  return {lines: out, fixed, dupes, here, near};
 }
 function hwLines(arr){ return (Array.isArray(arr) ? arr : []).map(x => ({n: clean(obj(x).name, 80), q: clean(digits(obj(x).qty || ''), 30)})).filter(x => x.n && x.n.length > 1); }
 async function photoListFlow(){
@@ -3957,11 +3999,12 @@ async function photoListFlow(){
   if (!lines.length) { toast(tt('لم يُقرأ أي غرض. صوّر الورقة من قرب وبإضاءة جيدة.', 'No items were read. Take the photo closer, in good light.'), 4000); return; }
   /* «غير مؤكد» يشمل اللي صحّحه التطبيق: يظهر المكتوب والتصحيح */
   const fx = post.fixed.filter(z => !unsure.some(u => u.n === z.to));
-  const info = `${post.here.length ? `<div class="vbox inf"><div>${tt('موجود في القائمة، ولن يُضاف مرة ثانية:', 'Already on the list, it will not be added again:')}</div><ul>${post.here.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}${post.dupes.length ? `<div class="vbox inf"><div>${tt('مكتوب أكثر من مرة، وصار سطراً واحداً بالكمية:', 'Written more than once, merged into one line with the quantity:')}</div><ul>${post.dupes.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
+  const nearBox = post.near.length ? `<div class="vbox inf"><div>${tt('قريب من غرض موجود في القائمة (راجعه قبل الإضافة):', 'Close to an item already on the list (check before adding):')}</div><ul>${post.near.map(z => `<li translate="no">${esc(z.n)} <small>← ${esc(z.to)}</small></li>`).join('')}</ul></div>` : '';
+  const info = nearBox + `${post.here.length ? `<div class="vbox inf"><div>${tt('موجود في القائمة، ولن يُضاف مرة ثانية:', 'Already on the list, it will not be added again:')}</div><ul>${post.here.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}${post.dupes.length ? `<div class="vbox inf"><div>${tt('مكتوب أكثر من مرة، وصار سطراً واحداً بالكمية:', 'Written more than once, merged into one line with the quantity:')}</div><ul>${post.dupes.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
   const box = (st === 'ok' && !unsure.length && !note && !fx.length
     ? `<div class="vbox ok">${icon('check')}<span>${tt(`تم التحقق من القائمة مع الصورة (${countAr(lines.length)}).`, `The list was checked against the photo (${countAr(lines.length)}).`)}</span></div>`
     : `<div class="vbox bad">${st !== 'ok' ? `<div>${tt('لم تكتمل المراجعة، والقائمة من القراءة الأولى فقط. راجعها قبل الإضافة.', 'The check did not finish; this is the first reading only. Review it before adding.')}</div>` : ''}${note ? `<div>${esc(note)}</div>` : ''}${unsure.length || fx.length ? `<div>${tt('غير مؤكد، تأكد منه:', 'Not sure, please check:')}</div><ul>${fx.map(z => `<li translate="no">${esc(z.to)} · ${tt('صُحّح من «', 'corrected from "')}${esc(z.from)}${tt('»', '"')}</li>`).join('')}${unsure.map(u => `<li translate="no">${esc(u.n)}${u.why ? ' · ' + esc(u.why) : ''}</li>`).join('')}</ul>` : ''}</div>`) + info;
-  pasteDialog(lines.map(x => (x.q ? x.q + ' ' : '') + x.n).join('\n'), box, tt('القائمة المكتوبة', 'Written list'));
+  pasteDialog(lines.filter(x => !post.here.includes(x.n)).map(x => (x.q ? x.q + ' ' : '') + x.n).join('\n'), box, tt('القائمة المكتوبة', 'Written list'));
 }
 function pasteDialog(pre = '', box = '', title = ''){
   const L = lists();
@@ -3973,8 +4016,9 @@ function pasteDialog(pre = '', box = '', title = ''){
     $('#p-ok', s).onclick = () => {
       const arr = parseLines(t.value); if (!arr.length) { t.focus(); return; }
       const lid = $('#p-l', s) ? $('#p-l', s).value : curList();
-      let n = 0; for (const x of arr) if (addItem(x, Object.assign({l: lid}, addExtra()))) n++;
-      close(); toast(n ? tt('أُضيف ' + countAr(n) + '.', countAr(n) + ' added.') : tt('كل الأغراض موجودة في القائمة.', 'All items are already on the list.'));
+      let n = 0; SPN = []; for (const x of arr) if (addItem(x, Object.assign({l: lid, batch: true}, addExtra()))) n++;
+      const sp = SPN.length ? tt(` وصُحح إملاء ${countAr(SPN.length)}.`, ` ${countAr(SPN.length)} spelling corrected.`) : '';
+      close(); toast(n ? tt('أُضيف ' + countAr(n) + '.', countAr(n) + ' added.') + sp : tt('كل الأغراض موجودة في القائمة.', 'All items are already on the list.'));
     };
   });
 }
@@ -4003,6 +4047,7 @@ function drawSettings(v){
       setRow('edit', esc(S.me.n || ''), {id: 's-name', nt: true, sub: cloud ? `${S.me.r === 'a' ? tt('مشرف', 'Admin') : tt('فرد', 'Member')} · ${esc(dvLabel(deviceName()))}` : ''}),
       `<div class="srow sgw">${sib('text')}<span class="st">${tt('حجم الخط', 'Text size')}</span>${fsSeg()}</div>`,
       `<div class="srow sgw" translate="no">${sib('globe')}<span class="st">${tt('اللغة', 'Language')}</span><div class="fsseg lgseg" role="group" aria-label="${tt('اللغة', 'Language')}"><button type="button" data-lang="ar" class="${LANG === 'ar' ? 'on' : ''}">العربية</button><button type="button" data-lang="en" class="${LANG === 'en' ? 'on' : ''}">English</button></div></div>`,
+      `<div class="srow sgw">${sib('edit')}<span class="st">${tt('تصحيح الإملاء', 'Spelling fix')}<small>${tt('للكتابات الخاطئة المعروفة فقط', 'Known misspellings only')}</small></span><div class="fsseg lgseg" role="group" aria-label="${tt('تصحيح الإملاء', 'Spelling fix')}"><button type="button" data-sp="0" class="${spellOn() ? '' : 'on'}">${tt('إيقاف', 'Off')}</button><button type="button" data-sp="1" class="${spellOn() ? 'on' : ''}">${tt('تشغيل', 'On')}</button></div></div>`,
       cloud && admin ? pushRow() : ''
     ])}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
@@ -4365,7 +4410,8 @@ const GUIDE_EN = `
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items show a check mark for a moment, then move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
     <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, turn on the switch and allow it. Tap its name to send a test alert. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
     <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
-    <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows more than 600 grocery items and brand names in all their spellings, like Fairy, Ariel, Kleenex and breadcrumbs (بقسماط).</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
+    <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows more than 600 grocery items and brand names in all their spellings, like Fairy, Ariel, Kleenex and breadcrumbs (بقسماط).</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li><li>A known word followed by a description (like crushed, ground, dried, fine, coarse) is understood from its first word, for example crushed chickpeas (نخي مجروش).</li></ul>
+    <h3>Spelling fix</h3><ul><li>In Settings, under "This device", "Spelling fix" is off by default and applies to this device only. When it is on, a known misspelling (like تقسماط or بكين بودر) is replaced by the right word when you add an item, paste a list or read a photo. A message says "Corrected to…" with an "Undo" button. Accepted spellings (like بيكنج and بيكنق) are never changed.</li></ul>
     <h3>Item memory</h3><ul><li>In Settings, then Item memory (admins): search, edit the name, section, English name and photo of a saved item, delete it, or "Clear all memory". Each delete has an "Undo" button.</li></ul>
     <h3>Text size</h3><ul><li>In Settings, then Text size, or at the top of shopping mode: Normal, Large or Extra large. It applies to this device only, and shopping mode is always bigger.</li></ul>
     <h3>Ordering</h3><ul><li>Lists, stores and each store's sections are ordered by dragging: hold ≡ for a moment, then drag. After a move, an "Undo" button shows for a few seconds.</li></ul>
@@ -4377,7 +4423,7 @@ const GUIDE_EN = `
     <h3>Moving this device</h3><ul><li>Before deleting the app from the Home Screen (to change the icon, for example): in Settings, then Move this device, copy the code and keep it in Notes.</li><li>After adding the app again, tap "I have a transfer code" on the start screen and paste it. The device comes back with the same name and permissions. Do not send the code to anyone. The Gemini key is entered again.</li></ul>
     <h3>Helper and rations</h3><ul><li>For the helper: choose "Helper" in "Add to", then type the items. They stay in their sections with a "Helper" mark. The helper uses it the same way for her items. To change an item, open it and use the "For the helper" switch.</li><li>Rations: choose "Rations" in "Add to". These items are in their own list without sections. When it has items, a "Rations" line shows above the list; tap it to open. After pickup an admin taps "Rations received".</li><li>Rations for the driver: on the rations page an admin taps "Send to the driver". It makes a separate rations link (not the shopping driver link) and sends all the ration items at once. Items added later join the same link by themselves.</li><li>After sending, the button becomes "Items for the driver": untick an item to take it out of the link, then Save. On the driver page the Arabic name is on top and larger, with the English under it. When the driver ticks an item, it moves to "Received".</li><li>To share the rations link again or stop it: Settings, then Driver link.</li></ul>
     <h3>Member card</h3><ul><li>The card button at the top of the list and in shopping mode opens the chosen store's card full screen, with the other stores under it. It works offline after it opens once.</li><li>Admins add cards in Settings, then "Stores and member cards": a photo of the card's code, or a number to tell the cashier. "Who sees member cards": admins always, and any member an admin turns on.</li></ul>
-    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini finds the paper in the photo and zooms in on it, reads it, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li><li>A word that is close to an item you added before, or to one in the dictionary, is corrected by itself, and shows under "Not sure" with what was written. An item written twice becomes one line with the quantity, and an item already on the list is not added again.</li></ul>
+    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini finds the paper in the photo and zooms in on it, reads it, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li><li>A word that is close to an item you added before, or to one in the dictionary, is corrected by itself, and shows under "Not sure" with what was written. An item written twice becomes one line with the quantity, and an item already on the list is not added again; it stays in the green box and is not in the edit box. An item close to one already on the list shows under "Close to an item already on the list", without merging.</li></ul>
     <h3>Updates</h3><ul><li>When a new version is out, a bar shows at the top with an "Update" button. There is no need to delete the app from the home screen.</li></ul>`;
 function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
@@ -4388,7 +4434,7 @@ function drawGuide(v){
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم في شريحة بلونه الخاص. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>العمالة والتموين</h3><ul><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «تم استلام التموين».</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
-    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
+    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية، ويبقى في المربع الأخضر ولا يظهر في خانة التعديل. والغرض القريب من غرض موجود يظهر تحت «قريب من غرض موجود» بدون دمج.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
@@ -4396,7 +4442,8 @@ function drawGuide(v){
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى تظهر عليه علامة الصح لحظة ثم ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» شغّل المفتاح ووافق، واضغط على اسمه لإرسال تنبيه تجريبي. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
-    <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف أكثر من 600 غرض من أغراض البقالة والأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس والبقسماط.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
+    <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف أكثر من 600 غرض من أغراض البقالة والأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس والبقسماط.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li><li>الكلمة المعروفة متبوعة بوصف (مثل مجروش، مطحون، مجفف، ناعم، خشن) تُفهم من كلمتها الأولى، مثل «نخي مجروش».</li></ul>
+    <h3>تصحيح الإملاء</h3><ul><li>من «الإعدادات» ثم «هذا الجهاز» ثم «تصحيح الإملاء». يبدأ متوقفاً ويخص هذا الجهاز فقط. إذا شغّلته، فالكتابة الخاطئة المعروفة (مثل تقسماط وبكين بودر) تُبدّل بالصحيحة عند إضافة غرض أو لصق قائمة أو قراءة صورة، وتظهر رسالة «صُحح إلى…» مع زر «تراجع». والكتابات المقبولة (مثل بيكنج وبيكنق) لا تتغير.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>لإلغاء جهاز الأسعار: اضغط رقم الإصدار في أسفل الإعدادات خمس مرات (ببطء، ضغطة كل نصف ثانية)، ثم «إلغاء جهاز الأسعار». الفواتير تبقى محفوظة.</li><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج جدول صغير: «الحجم»، و«دفعت»، وسعر الوحدة، والسطر الأخضر هو الأرخص، ومعه اسم المحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
