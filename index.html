@@ -839,7 +839,7 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.1.4';
+const APP_VERSION = '2.1.5';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2003,7 +2003,7 @@ function fullKey(n){ return nameKey(String(n || '').replace(/[()（）]/g, ' '))
 function baseName(n){ return String(n || '').replace(/\s*[(（].*$/, '').trim(); }
 function parenPart(n){ const m = String(n || '').match(/\s*[(（].*$/); return m ? m[0] : ''; }
 /* 2.1.4: اقتراح الاسم الصحيح أثناء الكتابة مثل تصحيح الجوال: الكتابة الخاطئة المعروفة، ثم أقرب اسم معروف، ثم كل كلمة غير معروفة بأقرب كلمة معروفة. اقتراح فقط، والاسم لا يتبدل بنفسه */
-function spellGuess(t){
+function spellGuess(t, cc){
   t = String(t || '').trim(); if (!t) return [];
   const ex = spellFix(t); if (ex) return [ex];
   const qm = t.match(/^([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s*[x×]?\s+)(.+)$/), pre = qm ? qm[1] : '';
@@ -2011,7 +2011,7 @@ function spellGuess(t){
   const base = baseName(t), tail = parenPart(t), k = nameKey(base);
   if (!k || !hasAr(base) || k.replace(/\s/g, '').length < 4) return [];
   /* المعروف من القاموس ما يُقترح له شي. والمعروف من الذاكرة بس (ممكن كتابة غلط انحفظت) يُقترح له اسم من القاموس فقط */
-  const cands = hwCands(), isDictK = kk => !!(dict0()[kk] || dictUser()[kk]);
+  const cands = cc || hwCands(), isDictK = kk => !!(dict0()[kk] || dictUser()[kk]);
   if (cands.has(k) && isDictK(k)) return [];
   const memOnly = cands.has(k);
   const lim = L => L <= 7 ? 1 : 2, uses = n => Number(obj(mem()[nameKey(n)]).u) || 0;
@@ -2046,6 +2046,11 @@ function spellGuess(t){
     return p;
   });
   return changed ? [pre + parts.join(' ') + tail] : [];
+}
+/* 2.1.5: اسم محفوظ في الذاكرة بس، وقريب من اسم في القاموس: غالباً كتابة غلط انحفظت (مثل «حلييب»). يرجع الاسم الصحيح */
+function memTypo(n, cc){
+  const k = nameKey(baseName(n)); if (!k || !mem()[k] || dict0()[k] || dictUser()[k]) return '';
+  return spellGuess(baseName(n), cc)[0] || '';
 }
 const DICT0_N = DICT0.split('\n').filter(l => l.includes(';')).length;
 /* الاسم بالإنجليزي بدون نت: كلمات العائلة، ثم تصحيح محفوظ في الذاكرة، ثم القاموس الجاهز */
@@ -3979,7 +3984,9 @@ The list (JSON): `;
 function hwContext(){
   const fam = [...new Set(Object.values(D('members')).map(m => clean(obj(m).n || '', 30)).concat(S.me && S.me.n ? [clean(S.me.n, 30)] : []).filter(Boolean))].slice(0, 20);
   /* 2.1.4: الاسم اللي فيه كلمة غير مألوفة بين قوسين ما يدخل (ممكن يكون قراءة غلط قديمة) */
-  const known = Object.values(mem()).filter(m => m && typeof m.n === 'string' && m.n && !parenWhy(m.n)).sort((a, b) => (Number(b.u) || 0) - (Number(a.u) || 0)).slice(0, 150).map(m => clean(m.n, 40));
+  /* 2.1.5: والاسم اللي هو غالباً كتابة غلط انحفظت (قريب من اسم في القاموس وهو مو منه) ما يدخل */
+  const cc = hwCands();
+  const known = Object.values(mem()).filter(m => m && typeof m.n === 'string' && m.n && !parenWhy(m.n)).sort((a, b) => (Number(b.u) || 0) - (Number(a.u) || 0)).slice(0, 150).filter(m => !memTypo(m.n, cc)).map(m => clean(m.n, 40));
   return `
 Context: this is a grocery list for a family home in Kuwait, written in Gulf (Kuwaiti) Arabic. The items may be written in columns, not only in lines: read each column from top to bottom. A word after an item can be the name of the family member it is for${fam.length ? ' (family names: ' + fam.join('، ') + ')' : ''}: keep that name as part of the item, like "عسل خالد".${known.length ? ' Items this family often buys (prefer these spellings when the writing is close): ' + known.join('، ') + '. Use them only to fix a misread word: never add or remove words, and never change a word in parentheses, that are not like that on the paper.' : ''}`;
 }
@@ -4102,6 +4109,8 @@ async function photoListFlow(){
     /* التصحيح بأقرب اسم معروف، ودمج المكرر، والموجود في القائمة */
     post = hwPost(lines, extra); lines = post.lines;
     for (const x of lines) { const w = parenWhy(x.n); if (w && !unsure.some(u => u.n === x.n)) unsure.push({n: x.n, why: tt('الكلمة بين القوسين «' + w + '» غير مألوفة', 'The word in parentheses "' + w + '" is unusual')}); }
+    /* 2.1.5: سطر قرأه Gemini باسم محفوظ في الذاكرة وهو غالباً كتابة غلط: «غير مؤكد» مع الاسم الصحيح، بدون تبديل */
+    { const cc = hwCands(); for (const x of lines) { const to = memTypo(x.n, cc); if (to && !unsure.some(u => u.n === x.n)) unsure.push({n: x.n, why: tt('قد يكون «' + to + '»', 'Maybe "' + to + '"')}); } }
     /* 2.1.4: السطر غير المؤكد يبقى في خانة التعديل، وما يطلع تحت «موجود في القائمة» */
     post.here = post.here.filter(n => !unsure.some(u => u.n === n));
   } catch (e) {
@@ -4539,7 +4548,7 @@ const GUIDE_EN = `
     <h3>Previous items</h3><ul><li>From the three-dots button (⋯) next to the add box choose "Previous items", or use the link in the "The list is empty" message. It shows everything added before, by section, with the most requested first under each section.</li><li>Tap the items you need to choose them, then tap "Add (number)" at the bottom to add them all at once to the home list. The list updates by itself with every new item, and syncs between devices.</li><li>An item that is on the list now shows "On the list" and cannot be chosen. Type in the field at the top to search. To edit or delete an item use Settings, then "Item memory".</li></ul>
     <h3>Helper and rations</h3><ul><li>A repeated item (home and helper) shows right under the first item with the same name in its section.</li><li>For the helper: choose "Helper" in "Add to", then type the items. They stay in their sections with a "Helper" mark. The helper uses it the same way for her items. To change an item, open it and use the "For the helper" switch.</li><li>Rations: choose "Rations" in "Add to". These items are in their own list without sections. When it has items, a "Rations" line shows above the list; tap it to open. After pickup an admin taps "Clear ration items", and can tap "Undo" in the message.</li><li>Rations for the driver: on the rations page an admin taps "Send to the driver". It makes a separate rations link (not the shopping driver link) and sends all the ration items at once. Items added later join the same link by themselves.</li><li>After sending, the button becomes "Items for the driver": untick an item to take it out of the link, then Save. On the driver page the Arabic name is on top and larger, with the English under it. When the driver ticks an item, it moves to "Received".</li><li>To share the rations link again or stop it: Settings, then Driver link.</li></ul>
     <h3>Member card</h3><ul><li>The card button at the top of the list and in shopping mode opens the chosen store's card full screen, with the other stores under it. It works offline after it opens once.</li><li>Admins add cards in Settings, then "Stores and member cards": a photo of the card's code, or a number to tell the cashier. "Who sees member cards": admins always, and any member an admin turns on.</li></ul>
-    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini finds the paper in the photo and zooms in on it, reads it, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li><li>A word that is close to an item you added before, or to one in the dictionary, is corrected by itself, and shows under "Not sure" with what was written. The correction only changes the name: it never adds words that are not written, and the word in parentheses stays as it was read. An unusual word in parentheses shows under "Not sure" and stays in the edit box. An item written twice becomes one line with the quantity, and an item already on the list is not added again; it stays in the green box and is not in the edit box. An item close to one already on the list shows under "Close to an item already on the list", without merging.</li></ul>
+    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini finds the paper in the photo and zooms in on it, reads it, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li><li>A word that is close to an item you added before, or to one in the dictionary, is corrected by itself, and shows under "Not sure" with what was written. The correction only changes the name: it never adds words that are not written, and the word in parentheses stays as it was read. An unusual word in parentheses shows under "Not sure" and stays in the edit box. If the item memory has a misspelled name close to a dictionary name (like حلييب), it is not used for reading, and a line read with it shows under "Not sure" with "Maybe حليب". You can delete it from Item memory. An item written twice becomes one line with the quantity, and an item already on the list is not added again; it stays in the green box and is not in the edit box. An item close to one already on the list shows under "Close to an item already on the list", without merging.</li></ul>
     <h3>Updates</h3><ul><li>When a new version is out, a bar shows at the top with an "Update" button. There is no need to delete the app from the home screen.</li></ul>`;
 function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
@@ -4551,7 +4560,7 @@ function drawGuide(v){
     <h3>الأغراض السابقة</h3><ul><li>من زر النقاط الثلاث (⋯) بجانب خانة الإضافة اختر «الأغراض السابقة»، أو من الرابط في رسالة «القائمة فارغة». تظهر كل الأغراض التي أُضيفت من قبل، مرتبة بالأقسام، وتحت كل قسم الأكثر طلباً أولاً.</li><li>اضغط على الأغراض التي تحتاجها لاختيارها، ثم زر «إضافة (العدد)» في الأسفل لإضافتها كلها دفعة واحدة إلى قائمة البيت. تتحدث القائمة تلقائياً مع كل غرض جديد، وتتزامن بين الأجهزة.</li><li>الغرض الموجود في القائمة الآن يظهر بعلامة «في القائمة» ولا يُختار. للبحث اكتب في الحقل أعلى الصفحة. لتعديل غرض أو حذفه استخدم «الإعدادات» ثم «ذاكرة الأغراض».</li></ul>
     <h3>العمالة والتموين</h3><ul><li>الغرض المكرر (بيت وعمالة) يظهر تحت أول غرض بنفس الاسم داخل القسم.</li><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «مسح أغراض التموين»، ويمكنه «تراجع» من الرسالة.</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
-    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والتصحيح يبدّل الاسم فقط: لا يزيد كلمات غير مكتوبة، والكلمة بين القوسين تبقى كما قُرئت. والكلمة غير المألوفة بين القوسين تظهر في «غير مؤكد» وتبقى في خانة التعديل. والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية، ويبقى في المربع الأخضر ولا يظهر في خانة التعديل. والغرض القريب من غرض موجود يظهر تحت «قريب من غرض موجود» بدون دمج.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
+    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والتصحيح يبدّل الاسم فقط: لا يزيد كلمات غير مكتوبة، والكلمة بين القوسين تبقى كما قُرئت. والكلمة غير المألوفة بين القوسين تظهر في «غير مؤكد» وتبقى في خانة التعديل. وإذا كان في «ذاكرة الأغراض» اسم مكتوب خطأ قريب من اسم في القاموس (مثل «حلييب»)، لا يُعتمد عليه في القراءة، وإذا قُرئ السطر به يظهر في «غير مؤكد» مع «قد يكون «حليب»». ويمكن حذفه من «ذاكرة الأغراض». والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية، ويبقى في المربع الأخضر ولا يظهر في خانة التعديل. والغرض القريب من غرض موجود يظهر تحت «قريب من غرض موجود» بدون دمج.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
