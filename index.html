@@ -839,7 +839,7 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.1.5';
+const APP_VERSION = '2.1.6';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2952,8 +2952,19 @@ const KB = {
   bound: false,
   watch(){
     const vv = window.visualViewport; if (!vv) return;
-    if (!this.bound) { this.bound = true; const f = () => this.upd(); vv.addEventListener('resize', f); vv.addEventListener('scroll', f); }
-    this.upd(); setTimeout(() => this.upd(), 300);
+    if (!this.bound) {
+      this.bound = true; const f = () => this.upd();
+      vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+      /* (2.1.6) الآيفون أحياناً يحرّك الصفحة نفسها أو يكمل ظهور الكيبورد بدون ما يبلّغ، خصوصاً أول فتح */
+      const g = () => { if (document.activeElement === $('#addinp')) this.upd(); };
+      window.addEventListener('scroll', g, {passive: true});
+      $('#addinp').addEventListener('input', g);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(g, 300); });
+    }
+    this.upd();
+    clearTimeout(this.tm); let i = 0; const steps = [60, 150, 300, 500, 800, 1200, 1600];
+    const next = () => { if (i >= steps.length) return; this.tm = setTimeout(() => { this.upd(); next(); }, steps[i] - (i ? steps[i - 1] : 0)); i++; };
+    next();
   },
   upd(){
     const vv = window.visualViewport, ab = $('#addbar'); if (!vv || !ab) return;
