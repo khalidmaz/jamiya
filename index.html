@@ -211,6 +211,8 @@ body.shopping .bx{width:calc(36px * var(--k));height:calc(36px * var(--k))}
 body.shopping .bxb{width:calc(52px * var(--k));height:calc(52px * var(--k))}
 body.shopping .th,body.driver .th{width:calc(64px * var(--k));height:calc(64px * var(--k));border-radius:12px}
 body.driver .nm{font-size:calc(22px * var(--k))}
+body.driver .dtm .nm{font-size:calc(24px * var(--k));font-weight:600;text-align:left}
+body.driver .dtm .alt{font-size:calc(16px * var(--k));text-align:left}
 .gohead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(8px + var(--safe-t));margin-top:calc(-14px - var(--safe-t))}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;background:var(--primary)}
@@ -469,6 +471,7 @@ button:not(:disabled):active,a.btn:active,a.iconbtn:active,.nav a:active{transfo
 .vbox.ok{background:#E3F3E9;color:#2E7D4F;display:flex;gap:8px;align-items:flex-start}
 .vbox.ok .ic{width:20px;height:20px;margin-top:2px}
 .vbox.bad{background:var(--urg-bg);color:var(--urg-text)}
+.vbox.inf{background:var(--remind);color:var(--remind-text)}
 .vbox ul{margin:4px 0;padding-inline-start:18px}
 .vbox .vgo{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:4px 0;text-align:start;min-height:36px;cursor:pointer}
 .vbox .btns{margin-top:8px}
@@ -827,7 +830,7 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.1.0';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1054,7 +1057,451 @@ const DICT0 = `حليب|حليب طازج;Milk
 بنادول|باندول;Panadol;صيدلية
 فيتامين|فيتامينات;Vitamins;صيدلية
 بلاستر|لزقة جروح;Plasters;صيدلية
-معقم;Hand sanitizer;صيدلية`;
+معقم;Hand sanitizer;صيدلية
+كباب|لحم كباب;Kebab meat;لحوم ودواجن
+ريش|ريش غنم|ريش لحم;Lamb chops;لحوم ودواجن
+ستيك|ستيك لحم;Steak;لحوم ودواجن
+لحم مكعبات|لحم قطع;Diced meat;لحوم ودواجن
+لحم عجل|عجل;Veal;لحوم ودواجن
+كفتة;Kofta;لحوم ودواجن
+شاورما|لحم شاورما;Shawarma meat;لحوم ودواجن
+شاورما دجاج;Chicken shawarma;لحوم ودواجن
+دجاج كامل|دجاجة كاملة;Whole chicken;لحوم ودواجن
+دجاج مشوي;Rotisserie chicken;لحوم ودواجن
+فيليه دجاج|فيله دجاج|فيليه;Chicken fillet;لحوم ودواجن
+دجاج مفروم;Minced chicken;لحوم ودواجن
+ناجتس|ناغتس|ناقتس|ناجتس دجاج;Chicken nuggets;لحوم ودواجن
+ستربس|ستربس دجاج|ستريبس;Chicken strips;لحوم ودواجن
+تشكن بوب|بوب كورن دجاج;Popcorn chicken;لحوم ودواجن
+مقادم|كوارع;Trotters;لحوم ودواجن
+لسان|لسان غنم;Tongue;لحوم ودواجن
+قلوب دجاج;Chicken hearts;لحوم ودواجن
+قوانص|قانصة;Chicken gizzards;لحوم ودواجن
+ديك رومي|حبش;Turkey;لحوم ودواجن
+بط;Duck;لحوم ودواجن
+سمان;Quail;لحوم ودواجن
+هوت دوج|هوت دوق;Hot dogs;لحوم ودواجن
+ببروني|بيبروني;Pepperoni;لحوم ودواجن
+سبيطي;Sobaity (sea bream);أسماك وبحريات
+نقرور;Grunt fish (nagroor);أسماك وبحريات
+شعم;Yellowfin seabream (sheim);أسماك وبحريات
+ميد;Mullet (meid);أسماك وبحريات
+بياح;Mullet (beyah);أسماك وبحريات
+صبور|سبور;Shad (sbour);أسماك وبحريات
+حمرا|سمك حمرا;Red snapper;أسماك وبحريات
+شعري;Emperor fish (shaari);أسماك وبحريات
+كنعد|كنعت;Kingfish;أسماك وبحريات
+فيليه سمك|سمك فيليه;Fish fillet;أسماك وبحريات
+اصابع سمك;Fish fingers;أسماك وبحريات
+كابوريا|سلطعون|قبقب;Crab;أسماك وبحريات
+حبار|كاليماري|سبيدج;Squid;أسماك وبحريات
+اخطبوط;Octopus;أسماك وبحريات
+محار;Mussels;أسماك وبحريات
+سلمون مدخن;Smoked salmon;أسماك وبحريات
+روبيان مقشر|ربيان مقشر;Peeled shrimp;أسماك وبحريات
+بصل احمر;Red onion;خضروات وفواكه
+بطاطا حلوة|بطاط حلو|بطاطس حلوة;Sweet potato;خضروات وفواكه
+شمندر|بنجر;Beetroot;خضروات وفواكه
+لفت;Turnip;خضروات وفواكه
+فجل;Radish;خضروات وفواكه
+كرفس;Celery;خضروات وفواكه
+ملوخية;Molokhia (jute leaves);خضروات وفواكه
+ريحان;Basil;خضروات وفواكه
+زعتر اخضر|زعتر طازج;Fresh thyme;خضروات وفواكه
+روزماري|اكليل الجبل;Rosemary;خضروات وفواكه
+كراث;Leeks;خضروات وفواكه
+خس روماني|خس رومين;Romaine lettuce;خضروات وفواكه
+خس ايسبرغ|ايسبرق|خس ايسبرق;Iceberg lettuce;خضروات وفواكه
+ملفوف احمر;Red cabbage;خضروات وفواكه
+فلفل احمر|فلفل رومي احمر;Red bell pepper;خضروات وفواكه
+فلفل اصفر|فلفل رومي اصفر;Yellow bell pepper;خضروات وفواكه
+فلفل اخضر|فلفل رومي اخضر;Green pepper;خضروات وفواكه
+هالبينو|هلابينو;Jalapeno;خضروات وفواكه
+طماطم شيري|طماطم كرزية|شيري;Cherry tomatoes;خضروات وفواكه
+بازلاء|بازيلا|بسلة|بزاليا;Peas;خضروات وفواكه
+فاصوليا خضراء|فاصوليا خضرا;Green beans;خضروات وفواكه
+قرع|يقطين;Pumpkin;خضروات وفواكه
+سلق;Chard;خضروات وفواكه
+بقل|رجلة;Purslane;خضروات وفواكه
+فقع;Desert truffles;خضروات وفواكه
+لايم|ليمون اخضر|ليمون بنزهير;Lime;خضروات وفواكه
+جريب فروت|قريب فروت;Grapefruit;خضروات وفواكه
+بلوبيري|توت ازرق;Blueberries;خضروات وفواكه
+توت;Berries;خضروات وفواكه
+راسبيري|توت احمر;Raspberries;خضروات وفواكه
+كرز;Cherries;خضروات وفواكه
+تين;Figs;خضروات وفواكه
+جوافة;Guava;خضروات وفواكه
+بابايا;Papaya;خضروات وفواكه
+باشن فروت|فاكهة الباشن;Passion fruit;خضروات وفواكه
+دراجون فروت|فاكهة التنين;Dragon fruit;خضروات وفواكه
+نكترين;Nectarines;خضروات وفواكه
+برقوق;Plums;خضروات وفواكه
+رطب|بلح;Fresh dates (rutab);خضروات وفواكه
+كاكا|كاكي;Persimmon;خضروات وفواكه
+ليتشي;Lychee;خضروات وفواكه
+جوز هند|نارجيل;Coconut;خضروات وفواكه
+ثوم مقشر;Peeled garlic;خضروات وفواكه
+سلطة جاهزة;Ready salad;خضروات وفواكه
+جزر صغير|بيبي كاروت;Baby carrots;خضروات وفواكه
+حليب خالي الدسم;Skimmed milk;ألبان وأجبان وبيض
+حليب لوز;Almond milk;ألبان وأجبان وبيض
+حليب شوفان;Oat milk;ألبان وأجبان وبيض
+حليب صويا;Soy milk;ألبان وأجبان وبيض
+حليب خالي من اللاكتوز|حليب بدون لاكتوز;Lactose-free milk;ألبان وأجبان وبيض
+حليب شوكولاتة;Chocolate milk;ألبان وأجبان وبيض
+حليب فراولة;Strawberry milk;ألبان وأجبان وبيض
+حليب طويل الاجل;Long-life milk;ألبان وأجبان وبيض
+حليب مبخر|حليب مبخر علب;Evaporated milk;ألبان وأجبان وبيض
+حليب بودرة|نيدو|حليب مجفف;Milk powder;ألبان وأجبان وبيض
+حليب مكثف|حليب محلى|حليب مكثف محلى;Condensed milk;ألبان وأجبان وبيض
+روب يوناني|زبادي يوناني|يوغرت يوناني;Greek yogurt;ألبان وأجبان وبيض
+روب فواكه|زبادي فواكه;Fruit yogurt;ألبان وأجبان وبيض
+روب قليل الدسم|زبادي قليل الدسم;Low-fat yogurt;ألبان وأجبان وبيض
+عيران;Ayran;ألبان وأجبان وبيض
+جبنة فيتا|فيتا|جبن فيتا;Feta cheese;ألبان وأجبان وبيض
+جبنة بارميزان|بارميزان|بارميجان;Parmesan;ألبان وأجبان وبيض
+جبنة رومي|رومي;Roumy cheese;ألبان وأجبان وبيض
+جبنة عكاوي|عكاوي;Akkawi cheese;ألبان وأجبان وبيض
+جبنة نابلسية|نابلسي;Nabulsi cheese;ألبان وأجبان وبيض
+جبنة شرائح|جبن شرائح|جبنة توست;Sliced cheese;ألبان وأجبان وبيض
+جبنة مبشورة|جبن مبشور;Grated cheese;ألبان وأجبان وبيض
+جبنة كيري|كيري;Kiri cheese;ألبان وأجبان وبيض
+جبنة كرافت|كرافت;Kraft cheese;ألبان وأجبان وبيض
+جبنة بوك|بوك;Puck cream cheese;ألبان وأجبان وبيض
+جبنة ريكوتا|ريكوتا;Ricotta;ألبان وأجبان وبيض
+ماسكربوني|جبنة ماسكربوني;Mascarpone;ألبان وأجبان وبيض
+جبنة قودا|قودا|جودا;Gouda;ألبان وأجبان وبيض
+جبنة ايدام|ايدام;Edam cheese;ألبان وأجبان وبيض
+جبنة سائلة|جبنة دهن;Cheese spread;ألبان وأجبان وبيض
+زبدة مملحة;Salted butter;ألبان وأجبان وبيض
+زبدة غير مملحة;Unsalted butter;ألبان وأجبان وبيض
+كريمة حامضة|ساور كريم;Sour cream;ألبان وأجبان وبيض
+بيض بلدي|بيض عرب;Free-range eggs;ألبان وأجبان وبيض
+بيض سمان;Quail eggs;ألبان وأجبان وبيض
+مرتديلا دجاج;Chicken mortadella;أجبان ومرتديلا بالوزن
+تركي مدخن|ديك رومي مدخن|تركي سموك;Smoked turkey;أجبان ومرتديلا بالوزن
+خبز اسمر|خبز بر|خبز قمح;Brown bread;مخبوزات
+خبز ايراني|خبز تنور|تنور;Iranian bread (tanoor);مخبوزات
+خبز رقاق|رقاق;Regag bread;مخبوزات
+خبز لبناني;Lebanese bread;مخبوزات
+خبز صاج|صاج;Saj bread;مخبوزات
+باقيت|باجيت|خبز فرنسي;Baguette;مخبوزات
+خبز برجر|خبز برغر|بن برجر;Burger buns;مخبوزات
+خبز هوت دوج;Hot dog buns;مخبوزات
+خبز شعير;Barley bread;مخبوزات
+خبز تميس|تميس;Tamees bread;مخبوزات
+خبز بيتا;Pita bread;مخبوزات
+كعك|كعك سمسم;Sesame bread rings (ka'ak);مخبوزات
+مناقيش|خبز زعتر;Za'atar manakish;مخبوزات
+فطائر;Pastries (fatayer);مخبوزات
+دونات;Donuts;مخبوزات
+مافن;Muffins;مخبوزات
+كب كيك;Cupcakes;مخبوزات
+رز ابو كاس|ابو كاس;Abu Kass rice;أرز وحبوب وبقوليات
+رز امريكي|رز امريكاني;American rice;أرز وحبوب وبقوليات
+رز ياسمين;Jasmine rice;أرز وحبوب وبقوليات
+رز بني;Brown rice;أرز وحبوب وبقوليات
+رز سيلا|سيلا;Sella rice;أرز وحبوب وبقوليات
+جريش;Crushed wheat (jareesh);أرز وحبوب وبقوليات
+هريس|حب هريس;Harees wheat;أرز وحبوب وبقوليات
+ساقو;Sago;أرز وحبوب وبقوليات
+كينوا|كينوى;Quinoa;أرز وحبوب وبقوليات
+فريكة;Freekeh;أرز وحبوب وبقوليات
+عدس احمر;Red lentils;أرز وحبوب وبقوليات
+دال|عدس اصفر;Yellow lentils (dal);أرز وحبوب وبقوليات
+عدس بني|عدس حب;Brown lentils;أرز وحبوب وبقوليات
+فاصوليا حمراء;Red kidney beans;أرز وحبوب وبقوليات
+فاصوليا بيضاء;White beans;أرز وحبوب وبقوليات
+نخي;Chickpeas;أرز وحبوب وبقوليات
+باجلا;Broad beans;أرز وحبوب وبقوليات
+لوبيا;Black-eyed peas;أرز وحبوب وبقوليات
+ماش;Mung beans;أرز وحبوب وبقوليات
+بيني|مكرونة بيني;Penne;باستا ونودلز
+فوسيلي|مكرونة لولبية;Fusilli;باستا ونودلز
+لازانيا;Lasagna sheets;باستا ونودلز
+صدف|مكرونة صدف;Shell pasta;باستا ونودلز
+فيتوتشيني|فيتوشيني;Fettuccine;باستا ونودلز
+ماكروني;Macaroni;باستا ونودلز
+لسان عصفور;Orzo;باستا ونودلز
+نودلز رز|شعيرية رز;Rice noodles;باستا ونودلز
+رامن;Ramen;باستا ونودلز
+كوب نودلز|نودلز كوب;Cup noodles;باستا ونودلز
+صويا صوص|صلصة صويا|صوص صويا;Soy sauce;صلصات ومعلبات
+صلصة حارة|تاباسكو|صوص حار;Hot sauce;صلصات ومعلبات
+صلصة باربكيو|باربكيو|صوص باربكيو;Barbecue sauce;صلصات ومعلبات
+صلصة بيتزا|صوص بيتزا;Pizza sauce;صلصات ومعلبات
+صلصة باستا|صوص باستا;Pasta sauce;صلصات ومعلبات
+الفريدو|صلصة الفريدو;Alfredo sauce;صلصات ومعلبات
+ثومية|صلصة ثوم;Garlic sauce;صلصات ومعلبات
+رانش|صلصة رانش;Ranch dressing;صلصات ومعلبات
+سيزر|صلصة سيزر;Caesar dressing;صلصات ومعلبات
+سريراتشا;Sriracha;صلصات ومعلبات
+ورشستر|صلصة ورشستر;Worcestershire sauce;صلصات ومعلبات
+سويت شيلي|صوص حلو حار;Sweet chili sauce;صلصات ومعلبات
+صوص محار|صلصة محار;Oyster sauce;صلصات ومعلبات
+هريسة;Harissa;صلصات ومعلبات
+دبس|دبس تمر;Date syrup;صلصات ومعلبات
+دبس رمان|رب رمان;Pomegranate molasses;صلصات ومعلبات
+زبدة الفول السوداني|بينات بتر;Peanut butter;صلصات ومعلبات
+ذرة معلبة;Canned corn;صلصات ومعلبات
+سردين;Sardines;صلصات ومعلبات
+فول معلب|فول مدمس;Canned fava beans (foul);صلصات ومعلبات
+حمص معلب;Canned chickpeas;صلصات ومعلبات
+بيكد بينز|فاصوليا بالصلصة;Baked beans;صلصات ومعلبات
+فطر معلب|مشروم معلب;Canned mushrooms;صلصات ومعلبات
+اناناس معلب;Canned pineapple;صلصات ومعلبات
+خوخ معلب;Canned peaches;صلصات ومعلبات
+كوكتيل فواكه;Fruit cocktail;صلصات ومعلبات
+حليب جوز الهند|كريمة جوز الهند;Coconut milk;صلصات ومعلبات
+طماطم معلبة|طماطم مقشرة;Canned tomatoes;صلصات ومعلبات
+مخلل خيار;Pickled cucumbers;صلصات ومعلبات
+زيتون اسود;Black olives;صلصات ومعلبات
+زيتون اخضر;Green olives;صلصات ومعلبات
+ورق عنب;Grape leaves;صلصات ومعلبات
+حمص بالطحينة|حمص جاهز;Hummus;صلصات ومعلبات
+متبل|بابا غنوج;Moutabal;صلصات ومعلبات
+شوربة|شوربة جاهزة;Soup mix;صلصات ومعلبات
+خل تفاح;Apple cider vinegar;صلصات ومعلبات
+بهارات كبسة;Kabsa spice mix;بهارات وتوابل
+بهارات مشكلة;Mixed spices;بهارات وتوابل
+بهارات دجاج;Chicken spice mix;بهارات وتوابل
+بهارات لحم;Meat spice mix;بهارات وتوابل
+بهارات سمك;Fish spice mix;بهارات وتوابل
+بهارات برياني|برياني مسالا;Biryani masala;بهارات وتوابل
+بهارات شاورما;Shawarma spice mix;بهارات وتوابل
+كاري|بودرة كاري;Curry powder;بهارات وتوابل
+قرام ماسالا|جارام ماسالا|جرم مسالا;Garam masala;بهارات وتوابل
+بابريكا;Paprika;بهارات وتوابل
+بابريكا مدخنة;Smoked paprika;بهارات وتوابل
+شطة|فلفل احمر مطحون|فلفل حار مطحون;Chili powder;بهارات وتوابل
+فلفل ابيض;White pepper;بهارات وتوابل
+فلفل اسود حب;Whole black pepper;بهارات وتوابل
+قرنفل|مسمار;Cloves;بهارات وتوابل
+ورق غار|ورق لورا|ورق لاورا;Bay leaves;بهارات وتوابل
+يانسون;Aniseed;بهارات وتوابل
+شمر|حبة حلوة;Fennel seeds;بهارات وتوابل
+حبة سوداء|حبة البركة|سياه دانه;Black seed;بهارات وتوابل
+سماق;Sumac;بهارات وتوابل
+زعتر|زعتر ناشف;Za'atar;بهارات وتوابل
+اوريجانو|اوريغانو;Oregano;بهارات وتوابل
+ثوم بودرة|ثوم مطحون;Garlic powder;بهارات وتوابل
+بصل بودرة|بصل مطحون;Onion powder;بهارات وتوابل
+زنجبيل مطحون;Ground ginger;بهارات وتوابل
+قرفة عيدان|عيدان قرفة;Cinnamon sticks;بهارات وتوابل
+جوزة الطيب;Nutmeg;بهارات وتوابل
+كزبرة ناشفة|كزبرة مطحونة|كزبرة حب;Ground coriander;بهارات وتوابل
+لومي مطحون|لومي ناعم;Ground dried lime;بهارات وتوابل
+حلبة;Fenugreek;بهارات وتوابل
+ماء ورد|ماي ورد;Rose water;بهارات وتوابل
+ماء زهر|ماي زهر;Orange blossom water;بهارات وتوابل
+سمسم;Sesame seeds;بهارات وتوابل
+ملح وردي|ملح هيمالايا;Himalayan salt;بهارات وتوابل
+مرقة دجاج|ماجي دجاج;Chicken stock cubes;بهارات وتوابل
+مرقة لحم|ماجي لحم;Beef stock cubes;بهارات وتوابل
+زيت كانولا;Canola oil;زيوت ودهون
+زيت نباتي;Vegetable oil;زيوت ودهون
+زيت سمسم;Sesame oil;زيوت ودهون
+زيت جوز الهند;Coconut oil;زيوت ودهون
+زيت افوكادو;Avocado oil;زيوت ودهون
+زيت قلي;Frying oil;زيوت ودهون
+سمن بقري|سمن حيواني;Ghee;زيوت ودهون
+سمن نباتي;Vegetable ghee;زيوت ودهون
+مارجرين|مرجرين|زبدة نباتية;Margarine;زيوت ودهون
+بخاخ زيت|زيت بخاخ;Cooking spray;زيوت ودهون
+بقسماط|تقسماط|خبز مطحون;Breadcrumbs;دقيق وسكر وأغراض الخبز
+بيكن بودر|بيكنج باودر|باكنج بودر|بيكنج بودر;Baking powder;دقيق وسكر وأغراض الخبز
+بيكربونات|كربونة|صودا خبز;Baking soda;دقيق وسكر وأغراض الخبز
+نشا|نشاء;Cornstarch;دقيق وسكر وأغراض الخبز
+فانيلا|فانيليا;Vanilla;دقيق وسكر وأغراض الخبز
+طحين اسمر|دقيق اسمر|طحين بر;Whole wheat flour;دقيق وسكر وأغراض الخبز
+طحين ذرة|دقيق ذرة;Corn flour;دقيق وسكر وأغراض الخبز
+سميد;Semolina;دقيق وسكر وأغراض الخبز
+سكر بني;Brown sugar;دقيق وسكر وأغراض الخبز
+سكر بودرة|سكر ناعم|سكر مطحون;Powdered sugar;دقيق وسكر وأغراض الخبز
+محلي صناعي|سكر دايت|سكر سويت;Sweetener;دقيق وسكر وأغراض الخبز
+خلطة كيك|خليط كيك|كيك جاهز;Cake mix;دقيق وسكر وأغراض الخبز
+خلطة بان كيك|بان كيك;Pancake mix;دقيق وسكر وأغراض الخبز
+شوكولاتة طبخ|شوكولاتة خام;Baking chocolate;دقيق وسكر وأغراض الخبز
+رقائق شوكولاتة|تشوكلت تشيبس;Chocolate chips;دقيق وسكر وأغراض الخبز
+جوز هند مبشور;Desiccated coconut;دقيق وسكر وأغراض الخبز
+كريمة خفق بودرة|دريم ويب;Whipped cream powder;دقيق وسكر وأغراض الخبز
+ملون طعام|صبغة طعام;Food coloring;دقيق وسكر وأغراض الخبز
+جلاتين;Gelatin;دقيق وسكر وأغراض الخبز
+جلي|جيلي;Jelly dessert;دقيق وسكر وأغراض الخبز
+كاسترد;Custard powder;دقيق وسكر وأغراض الخبز
+كريم كراميل;Creme caramel mix;دقيق وسكر وأغراض الخبز
+ملح ليمون|حمض ليمون;Citric acid;دقيق وسكر وأغراض الخبز
+معمول;Ma'amoul;كاكاو وحلويات
+بقلاوة;Baklava;كاكاو وحلويات
+كنافة|عجينة كنافة;Kunafa pastry;كاكاو وحلويات
+لقيمات|خلطة لقيمات;Luqaimat mix;كاكاو وحلويات
+قمر الدين;Apricot paste (qamar al-din);كاكاو وحلويات
+بسكويت ماري|ماري;Marie biscuits;كاكاو وحلويات
+اوريو;Oreo;كاكاو وحلويات
+كيت كات;KitKat;كاكاو وحلويات
+سنيكرز;Snickers;كاكاو وحلويات
+جالكسي|جلاكسي;Galaxy chocolate;كاكاو وحلويات
+مارس;Mars bar;كاكاو وحلويات
+تويكس;Twix;كاكاو وحلويات
+كندر|كيندر;Kinder;كاكاو وحلويات
+مارشملو|خطمي;Marshmallows;كاكاو وحلويات
+حلاوة جيلي|جيلي بينز;Jelly sweets;كاكاو وحلويات
+مكسرات|مكسرات مشكلة;Mixed nuts;بطاط وشبس
+فستق|فستق حلبي;Pistachios;بطاط وشبس
+لوز;Almonds;بطاط وشبس
+كاجو;Cashews;بطاط وشبس
+جوز|عين الجمل;Walnuts;بطاط وشبس
+بندق;Hazelnuts;بطاط وشبس
+فول سوداني|فستق عبيد;Peanuts;بطاط وشبس
+حب شمسي|بذور عباد الشمس;Sunflower seeds;بطاط وشبس
+حب قرع|بذور قرع;Pumpkin seeds;بطاط وشبس
+زبيب;Raisins;بطاط وشبس
+تين مجفف;Dried figs;بطاط وشبس
+مشمش مجفف;Dried apricots;بطاط وشبس
+شيتوس|تشيتوس;Cheetos;بطاط وشبس
+ناتشوز|نشوز;Tortilla chips;بطاط وشبس
+كراكرز|كراكر;Crackers;بطاط وشبس
+بريتزل;Pretzels;بطاط وشبس
+بذور شيا|شيا;Chia seeds;منتجات صحية
+بذور كتان|كتان;Flaxseeds;منتجات صحية
+جرانولا|غرانولا;Granola;منتجات صحية
+زبدة لوز;Almond butter;منتجات صحية
+بروتين بار|بار بروتين;Protein bar;منتجات صحية
+عسل مانوكا;Manuka honey;منتجات صحية
+ستيفيا;Stevia;منتجات صحية
+رايس كيك|كيك رز;Rice cakes;منتجات صحية
+كوفي ميت|مبيض قهوة;Coffee creamer;مشروبات
+ماء فوار|مياه فوارة|ماء غاز;Sparkling water;مشروبات
+سفن اب;7UP;مشروبات
+سبرايت;Sprite;مشروبات
+ميرندا|ميرنده;Mirinda;مشروبات
+فانتا;Fanta;مشروبات
+ماونتن ديو;Mountain Dew;مشروبات
+بيبسي دايت|دايت بيبسي;Diet Pepsi;مشروبات
+كوكاكولا|كوكا كولا;Coca-Cola;مشروبات
+مشروب طاقة|ريد بول;Energy drink;مشروبات
+عصير تفاح;Apple juice;مشروبات
+عصير مانجو;Mango juice;مشروبات
+عصير مشكل|كوكتيل عصير;Mixed fruit juice;مشروبات
+ليمون نعناع|عصير ليمون;Lemon mint juice;مشروبات
+عصير اناناس;Pineapple juice;مشروبات
+عصير رمان;Pomegranate juice;مشروبات
+فيمتو;Vimto;مشروبات
+تانج;Tang;مشروبات
+نسكافيه|نسكافه|قهوة سريعة;Instant coffee;مشروبات
+قهوة مطحونة;Ground coffee;مشروبات
+قهوة حب|حبوب قهوة;Coffee beans;مشروبات
+كبسولات قهوة|نسبريسو;Coffee capsules;مشروبات
+شاي اخضر;Green tea;مشروبات
+شاي احمر;Black tea;مشروبات
+كرك|شاي كرك;Karak tea;مشروبات
+شاي اكياس|ليبتون|شاي فتلة;Tea bags;مشروبات
+بابونج|كاموميل;Chamomile;مشروبات
+زهورات;Herbal tea;مشروبات
+ماي صغير|ماء صغير|مويه صغار;Small water bottles;مشروبات
+قلن ماي|جالون ماء|ماء كبير;Large water bottle (gallon);مشروبات
+ثلج;Ice;مشروبات
+ودجز|بطاطس ودجز;Potato wedges;مجمدات
+هاش براون;Hash browns;مجمدات
+سمبوسة;Samosas;مجمدات
+سبرنق رول|سبرينج رول;Spring rolls;مجمدات
+بيتزا مجمدة;Frozen pizza;مجمدات
+روبيان مجمد|ربيان مجمد;Frozen shrimp;مجمدات
+توت مجمد|فراولة مجمدة;Frozen berries;مجمدات
+ملوخية مجمدة;Frozen molokhia;مجمدات
+بامية مجمدة;Frozen okra;مجمدات
+سبانخ مجمدة;Frozen spinach;مجمدات
+كبة;Kibbeh;مجمدات
+عجينة بف|عجين بف;Puff pastry;مجمدات
+عجينة بيتزا;Pizza dough;مجمدات
+ورق سمبوسة|رقائق سمبوسة;Samosa pastry sheets;مجمدات
+عجينة فيلو|فيلو;Filo pastry;مجمدات
+منظف زجاج|ويندكس;Glass cleaner;منظفات
+منظف ارضيات|منظف ارضية;Floor cleaner;منظفات
+منظف حمام|منظف حمامات;Bathroom cleaner;منظفات
+منظف مطبخ;Kitchen cleaner;منظفات
+منظف فرن;Oven cleaner;منظفات
+مزيل دهون;Degreaser;منظفات
+اقراص جلاية|كبسولات جلاية|مسحوق جلاية;Dishwasher tablets;منظفات
+ملح جلاية;Dishwasher salt;منظفات
+ملمع جلاية;Dishwasher rinse aid;منظفات
+كبسولات غسيل;Laundry pods;منظفات
+مزيل بقع|فانيش;Stain remover;منظفات
+كلور|مبيض;Bleach;منظفات
+نشا ملابس|نشا كي;Ironing starch;منظفات
+مبيد حشرات|بف باف|رذاذ حشرات;Insect spray;منظفات
+مناديل معقمة;Disinfectant wipes;منظفات
+قفازات|جوانتي|كفوف;Gloves;منظفات
+ممسحة|مساحة|موب;Mop;منظفات
+مكنسة;Broom;منظفات
+سلك جلي|سلك;Scouring pad;منظفات
+منظف سجاد;Carpet cleaner;منظفات
+شاور جل|جل استحمام|سائل استحمام;Shower gel;عناية شخصية
+بلسم|كوندشنر;Hair conditioner;عناية شخصية
+زيت شعر;Hair oil;عناية شخصية
+جل شعر;Hair gel;عناية شخصية
+صبغة شعر;Hair dye;عناية شخصية
+غسول وجه;Face wash;عناية شخصية
+مرطب|كريم مرطب|لوشن;Moisturizer;عناية شخصية
+واقي شمس|صن بلوك;Sunscreen;عناية شخصية
+قطن|قطن طبي;Cotton;عناية شخصية
+اعواد قطن|اعواد اذن|كيوتيبس;Cotton swabs;عناية شخصية
+شفرات حلاقة|شفرات;Razors;عناية شخصية
+رغوة حلاقة|كريم حلاقة|معجون حلاقة;Shaving foam;عناية شخصية
+خيط اسنان;Dental floss;عناية شخصية
+غسول فم|ليسترين;Mouthwash;عناية شخصية
+صابون يدين|صابون سائل|غسول يدين;Hand soap;عناية شخصية
+مناديل جيب;Pocket tissues;عناية شخصية
+عطر;Perfume;عناية شخصية
+فازلين;Vaseline;عناية شخصية
+كريم يدين;Hand cream;عناية شخصية
+مشط;Comb;عناية شخصية
+ربطات شعر|ربطة شعر;Hair ties;عناية شخصية
+بروفين|ايبوبروفين;Ibuprofen;صيدلية
+فيفادول;Fevadol (paracetamol);صيدلية
+اسبرين;Aspirin;صيدلية
+فيتامين سي;Vitamin C;صيدلية
+فيتامين د|فيتامين دال;Vitamin D;صيدلية
+اوميغا 3|اوميجا 3|زيت سمك;Omega-3;صيدلية
+حبوب حديد|حديد;Iron tablets;صيدلية
+كالسيوم;Calcium;صيدلية
+شراب كحة|دواء كحة|شراب سعال;Cough syrup;صيدلية
+مضاد حموضة|ريني|جافيسكون;Antacid;صيدلية
+قطرة عين;Eye drops;صيدلية
+بخاخ انف;Nasal spray;صيدلية
+ميزان حرارة|ترمومتر;Thermometer;صيدلية
+شاش;Gauze;صيدلية
+مرهم;Ointment;صيدلية
+فيكس;Vicks;صيدلية
+كمامات|كمام;Face masks;صيدلية
+محلول جفاف|اورس;Oral rehydration salts;صيدلية
+سيريلاك;Cerelac;أطفال
+اكل اطفال|طعام اطفال;Baby food;أطفال
+شامبو اطفال;Baby shampoo;أطفال
+زيت اطفال;Baby oil;أطفال
+كريم حفاض|كريم تسلخات|سودوكريم;Diaper rash cream;أطفال
+بودرة اطفال;Baby powder;أطفال
+رضاعة|ببرونة;Baby bottle;أطفال
+لهاية;Pacifier;أطفال
+اكياس فريزر;Freezer bags;أدوات منزلية
+اكياس حفظ|اكياس ساندويش;Food storage bags;أدوات منزلية
+صحون ورق|صحون بلاستيك|صحون فوم;Disposable plates;أدوات منزلية
+اكواب ورق|كاسات ورق|كاسات بلاستيك;Disposable cups;أدوات منزلية
+ملاعق بلاستيك;Plastic spoons;أدوات منزلية
+علب حفظ|علب حفظ الطعام;Food containers;أدوات منزلية
+ورق زبدة|ورق خبز;Baking paper;أدوات منزلية
+شموع|شمع;Candles;أدوات منزلية
+ولاعة|قداحة;Lighter;أدوات منزلية
+كبريت;Matches;أدوات منزلية
+لمبة|لمبات|مصابيح;Light bulbs;أدوات منزلية
+شريط لاصق|سلوتيب;Tape;أدوات منزلية
+فلتر ماء;Water filter;أدوات منزلية
+غاز طبخ|سلندر غاز;Cooking gas cylinder;أدوات منزلية
+سفرة|سفرة بلاستيك;Disposable table cover;أدوات منزلية
+بخور;Incense;أدوات منزلية
+عود;Agarwood (oud);أدوات منزلية
+فحم;Charcoal;أدوات منزلية`;
 
 /* ===== أدوات عامة ===== */
 function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -1228,7 +1675,7 @@ const Tr = {
       const arr = [...set].filter(x => typeof this.c[to + '|' + x] !== 'string');
       for (let i = 0; i < arr.length; i += 30) { try { await this.fetch(arr.slice(i, i + 30), to); got = true; } catch (e) { this.failAt = now(); break; } }
     }
-    if (got) { render(); if (typeof Drv !== 'undefined') Drv.schedule(); }
+    if (got) { render(); if (typeof Drv !== 'undefined') { Drv.schedule(); DrvT.listen(); DrvT.schedule(); } }
   },
   async gtx(arr, to, signal){
     const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + to + '&dt=t&q=' + encodeURIComponent(arr.join('\n')), {signal});
@@ -1320,7 +1767,7 @@ function putMany(map){
     if (cloudOn()) enqueue('fam/' + rel, v);
   }
   saveD(); if (cloudOn()) Cloud.flushSoon();
-  Drv.schedule(); render();
+  Drv.schedule(); DrvT.listen(); DrvT.schedule(); render();
 }
 function enqueue(p, v){
   const anc = S.q.find(o => p.startsWith(o.p + '/'));
@@ -1422,7 +1869,7 @@ function applyRemote(kind, path, data){
     if (!m) { checkMember(); return; }
     if (m.r !== S.me.r || m.n !== S.me.n) { S.me.r = m.r; S.me.n = m.n; lsPut(LS.me, S.me); }
     if (isAdmin()) ensureDefaults();
-    Cloud.flush(); Mk.start(); Drv.listen(); Drv.schedule(); Img.flush(); Arab.retry(); Seen.mark(); migrate15();
+    Cloud.flush(); Mk.start(); Drv.listen(); Drv.schedule(); DrvT.listen(); DrvT.schedule(); Img.flush(); Arab.retry(); Seen.mark(); migrate15();
   }
   render();
 }
@@ -1445,7 +1892,7 @@ async function checkMember(){
     if (S.me.r) {
       /* الجهاز انشال من العائلة أو انوقف: تنمسح القائمة منه */
       S.me.r = ''; lsPut(LS.me, S.me); S.d = {}; S.loaded = false; saveD(); S.q = []; lsPut(LS.queue, S.q); setIsP(false);
-      Cloud.stopLive(); Mk.start(); Drv.stop(); Drv.remote = {}; lsDel(LS.mkq); if (!ps) toast('أُزيل هذا الجهاز من العائلة.');
+      Cloud.stopLive(); Mk.start(); Drv.stop(); Drv.remote = {}; DrvT.stop(); DrvT.remote = {}; lsDel(LS.mkq); if (!ps) toast('أُزيل هذا الجهاز من العائلة.');
     }
     if (ps && ps.r) {
       S.mode = 'paused'; render();
@@ -1550,7 +1997,7 @@ function items(){
   return Object.entries(D('items')).filter(([, v]) => v && typeof v === 'object' && typeof v.n === 'string').map(([id, v]) => ({
     id, n: v.n, q: String(v.q || ''), nt: String(v.nt || ''), c: catKey(v.c), l: String(v.l || ''),
     by: String(v.by || ''), bn: String(v.bn || ''), at: Number(v.at) || 0, ud: Number(v.ud) || 0,
-    dn: v.dn === true, dt: Number(v.dt) || 0, db: String(v.db || ''), im: /^[a-z0-9]{6,40}$/.test(v.im || '') ? v.im : '', dr: v.dr === true, w: v.w === true,
+    dn: v.dn === true, dt: Number(v.dt) || 0, db: String(v.db || ''), im: /^[a-z0-9]{6,40}$/.test(v.im || '') ? v.im : '', dr: v.dr === true, drx: v.dr === false, w: v.w === true,
     en: typeof v.en === 'string' ? clean(v.en, 80) : '', pp: v.pp === true
   }));
 }
@@ -1651,7 +2098,7 @@ function setDone(id, d, by){
   if (d) { nv.dn = true; nv.dt = now(); nv.db = by || S.me.n || ''; delete nv.pp; } else { delete nv.dn; delete nv.dt; delete nv.db; }
   put('items/' + id, nv);
   if (d) recordFreq(it.n, it.c);
-  if (it.dr && !by) Drv.setK(id, d);
+  const dv = drvFor(it); if (dv && !by) dv.setK(id, d);
 }
 /* كل كم يوم ينشرى الغرض: آخر 8 مرات، والمرات اللي بينها أقل من 12 ساعة تنحسب وحدة */
 function recordFreq(n, c){
@@ -1927,8 +2374,12 @@ function mkIdFrom(s){ s = String(s || '').trim(); const m = s.match(/[?&]b=(r[a-
 
 /* ===== رابط السائق: أغراض مختارة بس ===== */
 const Drv = {
-  t: null, es: null, lt: '', remote: {},
-  token(){ const t = String(obj(D('set')).drv || ''); return /^[a-z0-9]{20}$/.test(t) ? t : ''; },
+  t: null, es: null, lt: '', remote: {}, kind: '',
+  /* kind 'tm' = رابط التموين (2.1.0): رمز ثاني set/drvt، وكل أغراض التموين فيه ما عدا اللي dr = false */
+  token(){ const t = String(obj(D('set'))[this.kind ? 'drvt' : 'drv'] || ''); return /^[a-z0-9]{20}$/.test(t) ? t : ''; },
+  /* drx = مستبعد من رابط التموين (dr = false). من items() يجي drx، ومن البيانات الخام يجي dr */
+  has(it){ return this.kind ? it.l === TM && !(it.drx || (it.drx === undefined && it.dr === false)) : !!it.dr && it.l !== TM; },
+  mKey(){ return this.kind ? 'jm_drvmt' : LS.drvm; },
   url(){ const u = new URL(location.href); u.hash = ''; u.search = '?d=' + this.token(); return u.toString(); },
   schedule(){ if (!cloudOn() || !this.token() || !S.loaded) return; clearTimeout(this.t); this.t = setTimeout(() => this.sync(), 1500); },
   listen(){
@@ -1957,8 +2408,8 @@ const Drv = {
     const all = D('items');
     for (const [id, r] of Object.entries(obj(this.remote))) {
       if (!isAdmin()) return;
-      if (id.startsWith('mk_')) { if (r && r.k === true) { const gs = this.gidsOf(id, r); for (const m of Mk.raw()) if (gs.includes(m.gid) && !m.dn) Mk.set(m.gid, true); } continue; }
-      const it = all[id]; if (!it || !it.dr || !r || typeof r.k !== 'boolean') continue;
+      if (id.startsWith('mk_')) { if (!this.kind && r && r.k === true) { const gs = this.gidsOf(id, r); for (const m of Mk.raw()) if (gs.includes(m.gid) && !m.dn) Mk.set(m.gid, true); } continue; }
+      const it = all[id]; if (!it || !this.has(Object.assign({id}, it)) || !r || typeof r.k !== 'boolean') continue;
       if (r.k && it.dn !== true) setDone(id, true, 'السائق');
       else if (!r.k && it.dn === true && it.db === 'السائق') setDone(id, false, 'السائق');
     }
@@ -1985,20 +2436,21 @@ const Drv = {
   setK(id, d){ const t = this.token(); if (!t || !cloudOn()) return; fetch(`${fbCfg().db}/drv/${t}/i/${id}/k.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)}).catch(() => {}); },
   async sync(){
     const t = this.token(); if (!t || !cloudOn() || !navigator.onLine) return;
-    const mine = {}; for (const it of items()) if (it.dr) mine[it.id] = it;
+    const mine = {}; for (const it of items()) if (this.has(it)) mine[it.id] = it;
     /* أغراض مطبخي المختارة للسائق. لو بيانات مطبخي ما وصلت بعد، تبقى كما هي */
-    const mkOn = Mk.ready(), mkAny = Mk.linked().length > 0, mkList = Mk.items();
+    const mkOn = Mk.ready(), mkAny = Mk.linked().length > 0, mkList = this.kind ? [] : Mk.items();
     for (const k of Object.keys(obj(this.remote))) {
-      if (!k.startsWith('mk_')) continue;
+      if (!k.startsWith('mk_') || this.kind) continue;
       if (!mkOn && mkAny) { mine[k] = null; continue; }
       const gs = this.gidsOf(k, this.remote[k]);
       for (const m of mkList) if (m.gids.some(g => gs.includes(g))) mine['mk_' + m.gid] = m;
     }
-    const patch = {}, sent = obj(lsJSON(LS.drvm, {}));
+    const patch = {}, sent = obj(lsJSON(this.mKey(), {}));
     for (const [id, it] of Object.entries(mine)) {
       if (!it) continue;
       const r = obj(this.remote[id]);
       for (const [f, v] of [['n', it.n], ['en', drvEn(it)], ['q', it.q || it.q2 || ''], ['gs', it.mk && it.gids.length > 1 ? it.gids.join(',') : ''], ['nt', it.nt], ['c', it.c], ['ce', catEn(it.c)], ['co', cats().indexOf(it.c)], ['im', it.im ? 1 : 0]]) if ((r[f] == null ? (f === 'im' ? 0 : '') : r[f]) !== v) patch[`i/${id}/${f}`] = v;
+      if (this.kind && r.o !== it.at) patch[`i/${id}/o`] = it.at;
       /* الفرد ما يغيّر علامة السائق: «تم الشراء» عنده ما يتحدث إلا من المشرف */
       if (typeof r.k !== 'boolean') patch[`i/${id}/k`] = !!it.dn;
       else if (isAdmin() && r.k !== !!it.dn && !(it.dn && it.db === 'السائق')) patch[`i/${id}/k`] = !!it.dn;
@@ -2007,9 +2459,13 @@ const Drv = {
     for (const id of Object.keys(obj(this.remote))) if (!(id in mine)) { patch['i/' + id] = null; patch['m/' + id] = null; delete sent[id]; }
     if (!Object.keys(patch).length) return;
     patch.at = {'.sv': 'timestamp'};
-    try { await Cloud.req('PATCH', 'drv/' + t, patch); lsPut(LS.drvm, sent); } catch (e) {}
+    if (this.kind) patch.tm = true;
+    try { await Cloud.req('PATCH', 'drv/' + t, patch); lsPut(this.mKey(), sent); } catch (e) {}
   }
 };
+const DrvT = Object.assign(Object.create(Drv), {kind: 'tm', t: null, es: null, lt: '', remote: {}});
+/* أي رابط سائق فيه هذا الغرض */
+function drvFor(it){ return it && DrvT.has(it) && DrvT.token() ? DrvT : it && Drv.has(it) ? Drv : null; }
 
 /* ===== الأسعار (جهاز واحد بس) ===== */
 function setIsP(v){ S.isP = !!v; lsSet(LS.isp, v ? '1' : ''); render(); }
@@ -2273,7 +2729,7 @@ function agoLabel(t){
   const h = Math.round(m / 60); if (h < 24) return tt(`آخر اتصال قبل ${h} ساعة`, `last seen ${h} h ago`);
   const d = Math.round(h / 24); return tt(`آخر اتصال قبل ${d} يوم`, `last seen ${d} day${d > 1 ? 's' : ''} ago`);
 }
-function reconnectAll(){ if (!cloudOn() || !navigator.onLine) return; Cloud.re++; Cloud.live(); Mk.restart(); Drv.restart(); }
+function reconnectAll(){ if (!cloudOn() || !navigator.onLine) return; Cloud.re++; Cloud.live(); Mk.restart(); Drv.restart(); DrvT.restart(); }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { hiddenAt = now(); return; }
   if (Wake.want) Wake.on(); if (S.mode === 'pending' || S.mode === 'paused') checkMember(); Cloud.flush(); Mk.flush();
@@ -2727,10 +3183,10 @@ function rowHtml(it){
   if (it.ud && !it.dn) { const n = dueIn(it.ud); sub.push(`<span class="tag ${n < 0 ? 'late' : 'urg'}">${esc(dueLabel(it.ud))}</span>`); }
   if (it.nt) sub.push(`<span>${esc(it.nt)}</span>`);
   if (it.mk) { const ph = Mk.partsHtml(it); sub.push(`<span class="tag">${tt('مطبخي', 'Matbakhi')}</span>`); if (ph) sub.push(`<span class="mkp" translate="no">${ph}</span>`); }
-  if (it.dr) sub.push(`<span class="tag">السائق</span>`);
+  if (it.l === TM ? S.mode === 'cloud' && !it.dn && DrvT.token() && DrvT.has(it) : it.dr) sub.push(`<span class="tag">السائق</span>`);
   if (it.w) sub.unshift(`<span class="wtag">${tt('للعمالة', 'Helper')}</span>`);
   if (S.mode === 'cloud' && !it.mk && it.bn && !it.dn) sub.push(`<span translate="no">${tt('من ', 'by ')}${esc(it.bn)}</span>`);
-  if (it.dn && it.db && S.mode === 'cloud') sub.push(`<span translate="no">${tt('اشتراه ', 'Bought by ')}${esc(it.db === 'السائق' ? tt('السائق', 'the driver') : it.db)}</span>`);
+  if (it.dn && it.db && S.mode === 'cloud') sub.push(`<span translate="no">${it.l === TM ? tt('استلمه ', 'Received by ') : tt('اشتراه ', 'Bought by ')}${esc(it.db === 'السائق' ? tt('السائق', 'the driver') : it.db)}</span>`);
   if (S.isP && !it.dn) { const h = PR.hint(it.n); if (h) sub.push(h); else { const p = Prices.last(it.n); if (p) sub.push(`<span class="tag price">${fmtKD(p.p)}${p.s && p.s !== 'غير محدد' ? ' · ' + esc(p.s) : ''}</span>`); } }
   const tick = isAdmin() ? `<button class="bxb" data-act="tick" aria-label="${it.dn ? 'إلغاء علامة الشراء' : 'تم الشراء'}"><span class="bx">${icon('check')}</span></button>` : '<span class="bxsp"></span>';
   return `<li class="row ${it.dn ? 'done' : ''}${it.w ? ' w' : ''}" data-id="${esc(it.id)}">${tick}${it.im ? `<img class="th" data-im="${esc(it.im)}" alt="">` : ''}<button class="rtx" data-act="open">${nameHtml(it)}${sub.length ? `<span class="sub">${sub.join('')}</span>` : ''}</button></li>`;
@@ -2869,9 +3325,9 @@ function drvPick(){
   });
 }
 /* إرسال رابط السائق: مشاركة الجوال، وإلا نسخ الرابط */
-async function shareDriver(n){
-  const url = Drv.url(), text = n ? `Shopping list (${n} item${n === 1 ? '' : 's'}):` : 'Shopping list:';
-  if (navigator.share) { try { await navigator.share({title: 'Shopping list', text, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+async function shareDriver(n, dv = Drv){
+  const tl = dv.kind ? 'Rations list' : 'Shopping list', url = dv.url(), text = n ? `${tl} (${n} item${n === 1 ? '' : 's'}):` : tl + ':';
+  if (navigator.share) { try { await navigator.share({title: tl, text, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast(tt('تم الحفظ ونسخ رابط السائق. الصقه في رسالة للسائق.', 'Saved, and the driver link was copied. Paste it in a message.'), 3500); }
   catch (e) { promptBox(tt('رابط السائق', 'Driver link'), url); }
 }
@@ -2953,6 +3409,7 @@ document.addEventListener('click', e => {
   if (act === 'tm') { goSub('#/tm'); return; }
   if (act === 'mcard') { MC.show(); return; }
   if (act === 'tmdone') { tmDone(); return; }
+  if (act === 'tmdrv') { tmDrv(a); return; }
   if (act === 'drvpick') { drvPick(); return; }
   if (act === 'lists') { listPick(); return; }
   if (act === 'storepick') { storePick(); return; }
@@ -2990,8 +3447,52 @@ function drawTm(v){
     <p class="fhint" style="margin:0 2px 12px">${tt('قائمة بدون أقسام، تُعرض على الموظف كما هي.', 'A list without sections, to show the clerk as it is.')}</p>
     ${act.length ? `<ul class="rows">${act.map(rowHtml).join('')}</ul>` : `<div class="empty">${icon('receipt')}<div>${tt('لا توجد أغراض في التموين.<br>اكتبها في الأسفل.', 'No ration items.<br>Type them below.')}</div></div>`}
     ${dn.length ? `<div class="sec"><div class="sec-h">${tt('تم استلامها', 'Received')} (${dn.length})</div><ul class="rows">${dn.map(rowHtml).join('')}</ul></div>` : ''}
+    ${S.mode === 'cloud' && act.length && (DrvT.token() || isAdmin()) ? `<button class="btn wide${DrvT.token() ? '' : ' primary'}" data-act="tmdrv" style="margin-top:16px">${icon('car')}${DrvT.token() ? tt('أغراض السائق', 'Items for the driver') + ` <span class="n" style="color:var(--muted);font-weight:500">(${act.filter(i => !i.drx).length})</span>` : tt('إرسال للسائق', 'Send to the driver')}</button>` : ''}
     ${isAdmin() && all.length ? `<button class="btn wide" data-act="tmdone" style="margin-top:16px">${icon('check')}${tt('تم استلام التموين', 'Rations received')}</button>` : ''}`;
   $('[data-act="tmback"]', v).onclick = () => backTo('#/');
+}
+/* رابط التموين للسائق (2.1.0): أول ضغطة تنشئ الرابط وترسل كل التموين، والغرض اللي ينضاف بعدها يدخل فيه بنفسه.
+   بعدها الزر يفتح نافذة بعلامات صح لإلغاء أغراض (dr = false) أو إرجاعها */
+async function tmDrvPrep(ids){
+  /* الترجمة تتجهز قبل الإرسال عشان صفحة السائق تطلع بالإنجليزي من أول فتح */
+  const need = [...new Set(ids.map(id => D('items')[id]).filter(i => i && !drvEn(i) && hasAr(i.n)).map(i => i.n))].filter(n => typeof Tr.c['en|' + n] !== 'string');
+  if (need.length && navigator.onLine) for (let i = 0; i < need.length; i += 30) { try { await Tr.fetch(need.slice(i, i + 30), 'en'); } catch (e) { break; } }
+}
+async function tmDrv(btn){
+  const act = tmItems().filter(i => !i.dn);
+  if (!act.length || S.mode !== 'cloud') return;
+  if (DrvT.token()) { tmPick(); return; }
+  if (!isAdmin()) return;
+  if (btn) { btn.disabled = true; btn.textContent = tt('جارٍ الإرسال…', 'Sending…'); }
+  await tmDrvPrep(act.map(i => i.id));
+  const map = {'set/drvt': uid(20)}; act.forEach(i => { if (i.drx) map[`items/${i.id}/dr`] = true; });
+  lsDel('jm_drvmt'); putMany(map); DrvT.listen(); clearTimeout(DrvT.t); await DrvT.sync();
+  shareDriver(act.length, DrvT);
+}
+function tmPick(){
+  const its = tmItems().filter(i => !i.dn).sort((a, b) => a.at - b.at); if (!its.length) return;
+  const row = i => { const [p1, p2] = dispName(i); return `<li><label><input type="checkbox" data-pk="${esc(i.id)}" ${!i.drx ? 'checked' : ''}><span translate="no">${esc(p1)}${qtyHtml(i.q)}${p2 ? `<span class="alt">${esc(p2)}</span>` : ''}</span></label></li>`; };
+  modal(`<h2>${tt('أغراض التموين للسائق', 'Ration items for the driver')}</h2><p style="margin:0">${tt('أزل علامة الصح عن الغرض الذي لا تريده في رابط السائق. الأغراض الجديدة تُضاف إلى الرابط تلقائياً.', 'Untick an item to take it out of the driver link. New items are added to the link automatically.')}</p>
+    <div class="pick-top"><span id="pk-n" style="color:var(--muted);font-size:15px"></span><button type="button" class="linkbtn" id="pk-all"></button></div>
+    <div class="pick-box"><ul class="pick">${its.map(row).join('')}</ul></div>
+    <div class="acts" style="flex-wrap:wrap"><button class="btn primary full" id="pk-send">${icon('share')}${tt('حفظ وإرسال للسائق', 'Save and send to the driver')}</button><button class="btn" id="pk-ok">${tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (sh, close) => {
+    const boxes = () => $$('[data-pk]', sh);
+    const upd = () => { const n = boxes().filter(b => b.checked).length, all = n === boxes().length; $('#pk-n', sh).textContent = tt(`المختار: ${n} من ${boxes().length}`, `Chosen: ${n} of ${boxes().length}`); $('#pk-all', sh).textContent = all ? tt('إلغاء الكل', 'Clear all') : tt('تحديد الكل', 'Select all'); };
+    sh.addEventListener('change', upd); upd();
+    $('#pk-all', sh).onclick = () => { const all = boxes().every(b => b.checked); boxes().forEach(b => { b.checked = !all; }); upd(); };
+    const save = async send => {
+      const on = boxes().filter(b => b.checked).map(b => b.dataset.pk);
+      if (send) { const sb = $('#pk-send', sh); sb.disabled = true; sb.textContent = tt('جارٍ تجهيز الترجمة…', 'Preparing translation…'); await tmDrvPrep(on); }
+      const map = {}, cur = D('items');
+      for (const b of boxes()) { const it = cur[b.dataset.pk]; if (it && (it.dr !== false) !== b.checked) map[`items/${b.dataset.pk}/dr`] = b.checked; }
+      close();
+      if (Object.keys(map).length) putMany(map);
+      if (send) { clearTimeout(DrvT.t); DrvT.sync(); shareDriver(on.length, DrvT); }
+      else if (Object.keys(map).length) toast(tt(`تم. في رابط التموين الآن: ${on.length}`, `Done. In the rations link now: ${on.length}`));
+    };
+    $('#pk-ok', sh).onclick = () => save(false);
+    $('#pk-send', sh).onclick = () => save(true);
+  });
 }
 async function tmDone(){
   const all = tmItems(); if (!all.length) return;
@@ -3338,22 +3839,102 @@ const HW_CHECK = `Check this list that was read from the photo of a handwritten 
 - unsure: lines you cannot read with confidence, with i and a short reason in Arabic.
 - count: the number of item lines on the paper.
 The list (JSON): `;
+/* 2.1.0: سياق البيت (أسماء العائلة والأغراض المعتادة)، والقص التلقائي على الورقة، والتصحيح بأقرب اسم معروف */
+function hwContext(){
+  const fam = [...new Set(Object.values(D('members')).map(m => clean(obj(m).n || '', 30)).concat(S.me && S.me.n ? [clean(S.me.n, 30)] : []).filter(Boolean))].slice(0, 20);
+  const known = Object.values(mem()).filter(m => m && typeof m.n === 'string' && m.n).sort((a, b) => (Number(b.u) || 0) - (Number(a.u) || 0)).slice(0, 150).map(m => clean(m.n, 40));
+  return `
+Context: this is a grocery list for a family home in Kuwait, written in Gulf (Kuwaiti) Arabic. The items may be written in columns, not only in lines: read each column from top to bottom. A word after an item can be the name of the family member it is for${fam.length ? ' (family names: ' + fam.join('، ') + ')' : ''}: keep that name as part of the item, like "عسل خالد".${known.length ? ' Items this family often buys (prefer these spellings when the writing is close): ' + known.join('، ') + '.' : ''}`;
+}
+const HW_BOX_SCHEMA = {type: 'OBJECT', properties: {found: {type: 'BOOLEAN'}, box: {type: 'ARRAY', items: {type: 'INTEGER'}}}, required: ['found']};
+const HW_BOX = `Find the paper (or sticky note, or board) with the handwritten list in this photo. Return found, and box = [ymin, xmin, ymax, xmax] of the whole paper with all its writing, as numbers from 0 to 1000 of the image height and width.`;
+function hwBox(j){
+  const b = obj(j).box; if (!obj(j).found || !Array.isArray(b) || b.length !== 4) return null;
+  const [y0, x0, y1, x1] = b.map(Number);
+  if (![y0, x0, y1, x1].every(v => isFinite(v) && v >= 0 && v <= 1000) || y1 - y0 < 80 || x1 - x0 < 80) return null;
+  /* الورقة مالية الصورة تقريباً: ما يحتاج قص */
+  if ((y1 - y0) * (x1 - x0) > 700000) return null;
+  return [y0, x0, y1, x1];
+}
+async function cropTo(file, b, max, q){
+  const u = URL.createObjectURL(file);
+  try {
+    const im = await loadImage(u), W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, pad = 25;
+    const y0 = Math.max(0, b[0] - pad), x0 = Math.max(0, b[1] - pad), y1 = Math.min(1000, b[2] + pad), x1 = Math.min(1000, b[3] + pad);
+    const sx = x0 / 1000 * W, sy = y0 / 1000 * H, sw = (x1 - x0) / 1000 * W, sh = (y1 - y0) / 1000 * H;
+    const k = Math.min(1, max / Math.max(sw, sh)), w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', q);
+  } finally { URL.revokeObjectURL(u); }
+}
+function lev(a, b){
+  if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return m || n;
+  let p = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+/* الأسماء المعروفة: أغراض البيت السابقة، والأغراض الحالية، وكلماتكم في القاموس، والقاموس الجاهز (طريقة الكتابة الأولى في السطر) */
+function hwCands(){
+  const o = new Map(), add = (k, n) => { if (k && k.length > 1 && !o.has(k)) o.set(k, n); };
+  for (const m of Object.values(mem())) if (m && typeof m.n === 'string') add(nameKey(m.n), m.n);
+  for (const i of items()) add(nameKey(i.n), i.n);
+  for (const k of Object.keys(dictUser())) add(k, obj(dictUser()[k]).n || k);
+  for (const line of DICT0.split('\n')) { const vs = (line.split(';')[0] || '').split('|'); for (const w of vs) add(nameKey(w), vs[0]); }
+  return o;
+}
+function hwFix(n, cands){
+  const k = nameKey(n); if (!k || cands.has(k)) return '';
+  let best = 99, hit = '', tie = false;
+  for (const [ck, cn] of cands) {
+    const L = Math.max(k.length, ck.length), lim = L <= 4 ? 0 : L <= 7 ? 1 : 2;
+    if (!lim || Math.abs(k.length - ck.length) > lim) continue;
+    const d = lev(k, ck); if (d > lim) continue;
+    if (d < best) { best = d; hit = cn; tie = false; } else if (d === best && nameKey(cn) !== nameKey(hit)) tie = true;
+  }
+  return hit && !tie ? hit : '';
+}
+/* الكمية بعد دمج سطرين لنفس الغرض: الأرقام تنجمع، والسطر بدون رقم يُحسب واحداً */
+function hwSumQ(a, b){
+  const na = a === '' ? 1 : Number(a), nb = b === '' ? 1 : Number(b);
+  return isFinite(na) && isFinite(nb) && na > 0 && nb > 0 ? String(na + nb) : [a || '1', b || '1'].join(' + ');
+}
+function hwPost(lines, extra){
+  const cands = hwCands(), fixed = [], dupes = [], here = [], out = [], at = {};
+  for (const x of lines) { const to = hwFix(x.n, cands); if (to) { fixed.push({from: x.n, to}); x.n = to; } }
+  for (const x of lines) {
+    const k = nameKey(x.n);
+    if (k in at) { const y = out[at[k]]; y.q = hwSumQ(y.q, x.q); if (!dupes.includes(y.n)) dupes.push(y.n); continue; }
+    at[k] = out.length; out.push(x);
+  }
+  const lid = extra.l || curList();
+  for (const x of out) { const k = nameKey(x.n); if (items().some(i => i.l === lid && !i.dn && !i.w === !extra.w && nameKey(i.n) === k)) here.push(x.n); }
+  return {lines: out, fixed, dupes, here};
+}
 function hwLines(arr){ return (Array.isArray(arr) ? arr : []).map(x => ({n: clean(obj(x).name, 80), q: clean(digits(obj(x).qty || ''), 30)})).filter(x => x.n && x.n.length > 1); }
 async function photoListFlow(){
   if (!Gemini.key()) { toast(tt('أضف مفتاح Gemini أولاً: الإعدادات ثم «مفتاح Gemini».', 'Add a Gemini key first: Settings, then "Gemini key".'), 4000); return; }
   const f = await pickFile(true); if (!f) return;
   let data; try { data = await fileToData(f, 1600, 0.85); } catch (e) { toast('تعذّر فتح الصورة.'); return; }
-  const w = waitBox(tt('قراءة القائمة', 'Reading the list'), tt('جارٍ القراءة…', 'Reading…'));
-  const img = {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}};
-  let lines = [], st = 'fail', unsure = [], note = '';
+  const extra = addExtra();
+  const w = waitBox(tt('قراءة القائمة', 'Reading the list'), tt('جارٍ البحث عن الورقة…', 'Finding the paper…'));
+  let img = {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}};
+  let lines = [], st = 'fail', unsure = [], note = '', post = {fixed: [], dupes: [], here: []};
   try {
-    const j = await Gemini.call([{text: HW_PROMPT}, img], {schema: HW_SCHEMA, signal: w.signal, timeout: 30000, onTry: m => w.set(tt('جارٍ القراءة… (', 'Reading… (') + m + ')')});
+    /* القص التلقائي: لو الورقة صغيرة في الصورة تنقص وتتكبر، ولو فشل البحث تُقرأ الصورة كاملة */
+    try {
+      const bx = hwBox(await Gemini.call([{text: HW_BOX}, img], {schema: HW_BOX_SCHEMA, signal: w.signal, timeout: 20000}));
+      if (bx) { const cd = await cropTo(f, bx, 2000, 0.88); img = {inlineData: {mimeType: 'image/jpeg', data: cd.split(',')[1]}}; }
+    } catch (e) { if (w.signal.aborted) throw e; }
+    w.set(tt('جارٍ القراءة…', 'Reading…'));
+    const ctx = hwContext();
+    const j = await Gemini.call([{text: HW_PROMPT + ctx}, img], {schema: HW_SCHEMA, signal: w.signal, timeout: 30000, onTry: m => w.set(tt('جارٍ القراءة… (', 'Reading… (') + m + ')')});
     lines = hwLines(j.items);
     let cnt = Math.round(Number(j.count) || 0);
     /* المراجعة الثانية مع الصورة: ترجع التصحيحات فقط */
     w.set(tt('جارٍ التحقق من القائمة…', 'Checking the list…'));
     try {
-      const v = await Gemini.call([{text: HW_CHECK + JSON.stringify(lines.map((x, i) => ({i: i + 1, name: x.n, qty: x.q})))}, img], {schema: HW_CHECK_SCHEMA, signal: w.signal, timeout: 30000});
+      const v = await Gemini.call([{text: HW_CHECK.replace('The list (JSON): ', ctx.trim() + '\nThe list (JSON): ') + JSON.stringify(lines.map((x, i) => ({i: i + 1, name: x.n, qty: x.q})))}, img], {schema: HW_CHECK_SCHEMA, signal: w.signal, timeout: 30000});
       for (const fx of Array.isArray(v.fixes) ? v.fixes : []) { const x = lines[(Number(fx.i) || 0) - 1]; if (!x) continue; const n = clean(fx.name || '', 80); if (n) x.n = n; if (fx.qty != null) x.q = clean(digits(fx.qty), 30); }
       const rmv = new Set((Array.isArray(v.remove) ? v.remove : []).map(Number).filter(i => i >= 1 && i <= lines.length));
       for (const u of Array.isArray(v.unsure) ? v.unsure : []) { const x = lines[(Number(u.i) || 0) - 1]; if (x && !rmv.has(Number(u.i))) unsure.push({n: x.n, why: clean(u.why || '', 80)}); }
@@ -3364,6 +3945,8 @@ async function photoListFlow(){
       st = 'ok';
     } catch (e) { if (w.signal.aborted) throw e; }
     if (cnt && cnt !== lines.length) note = tt(`في الورقة ${countAr(cnt)}، والمقروء ${countAr(lines.length)}. راجع القائمة.`, `The paper has ${countAr(cnt)}, and ${countAr(lines.length)} were read. Check the list.`);
+    /* التصحيح بأقرب اسم معروف، ودمج المكرر، والموجود في القائمة */
+    post = hwPost(lines, extra); lines = post.lines;
   } catch (e) {
     w.done();
     if (w.signal.aborted || (e && e.message === 'تم الإيقاف')) return;
@@ -3372,9 +3955,12 @@ async function photoListFlow(){
   }
   w.done();
   if (!lines.length) { toast(tt('لم يُقرأ أي غرض. صوّر الورقة من قرب وبإضاءة جيدة.', 'No items were read. Take the photo closer, in good light.'), 4000); return; }
-  const box = st === 'ok' && !unsure.length && !note
+  /* «غير مؤكد» يشمل اللي صحّحه التطبيق: يظهر المكتوب والتصحيح */
+  const fx = post.fixed.filter(z => !unsure.some(u => u.n === z.to));
+  const info = `${post.here.length ? `<div class="vbox inf"><div>${tt('موجود في القائمة، ولن يُضاف مرة ثانية:', 'Already on the list, it will not be added again:')}</div><ul>${post.here.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}${post.dupes.length ? `<div class="vbox inf"><div>${tt('مكتوب أكثر من مرة، وصار سطراً واحداً بالكمية:', 'Written more than once, merged into one line with the quantity:')}</div><ul>${post.dupes.map(n => `<li translate="no">${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
+  const box = (st === 'ok' && !unsure.length && !note && !fx.length
     ? `<div class="vbox ok">${icon('check')}<span>${tt(`تم التحقق من القائمة مع الصورة (${countAr(lines.length)}).`, `The list was checked against the photo (${countAr(lines.length)}).`)}</span></div>`
-    : `<div class="vbox bad">${st !== 'ok' ? `<div>${tt('لم تكتمل المراجعة، والقائمة من القراءة الأولى فقط. راجعها قبل الإضافة.', 'The check did not finish; this is the first reading only. Review it before adding.')}</div>` : ''}${note ? `<div>${esc(note)}</div>` : ''}${unsure.length ? `<div>${tt('غير مؤكد:', 'Not sure:')}</div><ul>${unsure.map(u => `<li translate="no">${esc(u.n)}${u.why ? ' · ' + esc(u.why) : ''}</li>`).join('')}</ul>` : ''}</div>`;
+    : `<div class="vbox bad">${st !== 'ok' ? `<div>${tt('لم تكتمل المراجعة، والقائمة من القراءة الأولى فقط. راجعها قبل الإضافة.', 'The check did not finish; this is the first reading only. Review it before adding.')}</div>` : ''}${note ? `<div>${esc(note)}</div>` : ''}${unsure.length || fx.length ? `<div>${tt('غير مؤكد، تأكد منه:', 'Not sure, please check:')}</div><ul>${fx.map(z => `<li translate="no">${esc(z.to)} · ${tt('صُحّح من «', 'corrected from "')}${esc(z.from)}${tt('»', '"')}</li>`).join('')}${unsure.map(u => `<li translate="no">${esc(u.n)}${u.why ? ' · ' + esc(u.why) : ''}</li>`).join('')}</ul>` : ''}</div>`) + info;
   pasteDialog(lines.map(x => (x.q ? x.q + ' ' : '') + x.n).join('\n'), box, tt('القائمة المكتوبة', 'Written list'));
 }
 function pasteDialog(pre = '', box = '', title = ''){
@@ -3504,8 +4090,10 @@ function mkSheet(){
   });
 }
 function drvSheet(){
-  setSheet(tt('رابط السائق', 'Driver link'), () => S.mode !== 'cloud' ? `<p>يعمل بعد تفعيل المزامنة.</p>` : Drv.token() ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => i.dr).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => i.dr).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>`
-    : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`, (re) => {
+  setSheet(tt('رابط السائق', 'Driver link'), () => (S.mode !== 'cloud' ? `<p>يعمل بعد تفعيل المزامنة.</p>` : Drv.token() ? `<p>${tt(`الرابط يعرض فقط الأغراض التي فعّلت لها «يظهر في رابط السائق»، ويستطيع تعليمها «تم الشراء». الصفحة بالإنجليزية. (${items().filter(i => Drv.has(i)).length} حالياً)`, `The link shows only the items with "Show in driver link" turned on, and the driver can mark them as bought. The page is in English. (${items().filter(i => Drv.has(i)).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-dshare">${icon('share')}مشاركة الرابط</button><button class="btn sm" id="s-dnew">رابط جديد</button><button class="btn sm danger" id="s-doff">إيقاف</button></div>`
+    : `<p>رابط يفتح بدون تطبيق، ويعرض أغراضاً تختارها أنت فقط.</p><button class="btn sm primary" id="s-don">${icon('car')}إنشاء الرابط</button>`) + (S.mode === 'cloud' && DrvT.token() ? `<h3 style="margin:18px 0 6px">${tt('رابط التموين', 'Rations link')}</h3><p>${tt(`رابط منفصل لقائمة التموين، يُنشأ من زر «إرسال للسائق» في صفحة التموين. (${items().filter(i => DrvT.has(i)).length} حالياً)`, `A separate link for the rations list, made from "Send to the driver" on the rations page. (${items().filter(i => DrvT.has(i)).length} now)`)}</p><div class="btns"><button class="btn sm" id="s-tshare">${icon('share')}${tt('مشاركة الرابط', 'Share the link')}</button><button class="btn sm danger" id="s-toff">${tt('إيقاف', 'Stop')}</button></div>` : ''), (re) => {
+    const tShare = $('#s-tshare'); if (tShare) tShare.onclick = () => shareText('Rations list', DrvT.url());
+    const tOff = $('#s-toff'); if (tOff) tOff.onclick = async () => { if (!await ask(tt('إيقاف رابط التموين', 'Stop the rations link'), tt('الرابط سيتوقف عن العمل. زر «إرسال للسائق» في صفحة التموين ينشئ رابطاً جديداً.', 'The link will stop working. "Send to the driver" on the rations page makes a new one.'), tt('إيقاف', 'Stop'), true)) return; const old = DrvT.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel('jm_drvmt'); put('set/drvt', null); DrvT.stop(); re(); toast(tt('أُوقف رابط التموين.', 'Rations link stopped.')); };
     const dOn = $('#s-don'); if (dOn) dOn.onclick = () => { put('set/drv', uid(20)); Drv.listen(); re(); toast('تم إنشاء الرابط. فعّل «يظهر في رابط السائق» للأغراض المطلوبة.', 4000); };
     const dShare = $('#s-dshare'); if (dShare) dShare.onclick = () => shareText('قائمة المشتريات', Drv.url());
     const dNew = $('#s-dnew'); if (dNew) dNew.onclick = async () => { if (!await ask('رابط جديد', 'الرابط القديم سيتوقف عن العمل.', 'إنشاء رابط جديد')) return; const old = Drv.token(); Cloud.req('DELETE', 'drv/' + old).catch(() => {}); lsDel(LS.drvm); put('set/drv', uid(20)); Drv.listen(); re(); toast(tt('أُنشئ رابط جديد. شارك الرابط الجديد مع السائق.', 'New link created. Share it with the driver.'), 4000); };
@@ -3777,7 +4365,7 @@ const GUIDE_EN = `
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items show a check mark for a moment, then move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
     <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, turn on the switch and allow it. Tap its name to send a test alert. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
     <h3>Item place in each store</h3><ul><li>Choose a store with the store button, then change an item's section in its window. The app asks: "In all stores" or "In this store only". For example, eggs can be with the cheese in Yarmouk and with the dairy everywhere else.</li><li>The item window shows a line when an item has a special place in the chosen store. Special places are listed under each store in Settings, then Stores, where X removes one.</li><li>Matbakhi items: an admin taps the item to change its section in Jamiyati.</li></ul>
-    <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows brand names in all their spellings, like Fairy, Ariel and Kleenex.</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
+    <h3>English names and the dictionary</h3><ul><li>The item window has an "English name" field. That is what the driver sees. If it is empty, the name is translated from the built-in dictionary, then by automatic translation.</li><li>The dictionary knows more than 600 grocery items and brand names in all their spellings, like Fairy, Ariel, Kleenex and breadcrumbs (بقسماط).</li><li>An admin's fix to the English name is saved in Settings, then Dictionary, and used every time. Admins can add, edit and delete words there.</li></ul>
     <h3>Item memory</h3><ul><li>In Settings, then Item memory (admins): search, edit the name, section, English name and photo of a saved item, delete it, or "Clear all memory". Each delete has an "Undo" button.</li></ul>
     <h3>Text size</h3><ul><li>In Settings, then Text size, or at the top of shopping mode: Normal, Large or Extra large. It applies to this device only, and shopping mode is always bigger.</li></ul>
     <h3>Ordering</h3><ul><li>Lists, stores and each store's sections are ordered by dragging: hold ≡ for a moment, then drag. After a move, an "Undo" button shows for a few seconds.</li></ul>
@@ -3787,9 +4375,9 @@ const GUIDE_EN = `
     <h3>Family</h3><ul><li>Each new device sends a join request, and gets in only after an admin approves it in Settings, then Family and devices.</li><li>If the app is deleted from the Home Screen, the device needs a new approval, unless it is moved with a transfer code.</li><li>"Synced" means the device is connected and receiving updates. "Connecting…" means the app is reconnecting by itself.</li><li>The devices list shows when each device was last connected, so an old device is easy to spot and remove.</li><li>Pausing a device (admins), during travel for example: tap the switch next to its name so it says "Paused". The list is cleared from that device when it goes online, and it cannot add items. Tap the switch again to bring it back with the same name and permissions, without a new request.</li><li>"Remove device" is for good, like when a worker's contract ends. Coming back needs a new request and approval. The items they added stay. If they have the driver link, make a "New link".</li></ul>
     <h3>Installing the app</h3><ul><li>In Settings, then "How to install the app": steps with drawings to add the app to the Home Screen, for your type of device. It also shows once the first time the app is opened in a phone browser, and "Later" closes it.</li></ul>
     <h3>Moving this device</h3><ul><li>Before deleting the app from the Home Screen (to change the icon, for example): in Settings, then Move this device, copy the code and keep it in Notes.</li><li>After adding the app again, tap "I have a transfer code" on the start screen and paste it. The device comes back with the same name and permissions. Do not send the code to anyone. The Gemini key is entered again.</li></ul>
-    <h3>Helper and rations</h3><ul><li>For the helper: choose "Helper" in "Add to", then type the items. They stay in their sections with a "Helper" mark. The helper uses it the same way for her items. To change an item, open it and use the "For the helper" switch.</li><li>Rations: choose "Rations" in "Add to". These items are in their own list without sections. When it has items, a "Rations" line shows above the list; tap it to open. After pickup an admin taps "Rations received".</li></ul>
+    <h3>Helper and rations</h3><ul><li>For the helper: choose "Helper" in "Add to", then type the items. They stay in their sections with a "Helper" mark. The helper uses it the same way for her items. To change an item, open it and use the "For the helper" switch.</li><li>Rations: choose "Rations" in "Add to". These items are in their own list without sections. When it has items, a "Rations" line shows above the list; tap it to open. After pickup an admin taps "Rations received".</li><li>Rations for the driver: on the rations page an admin taps "Send to the driver". It makes a separate rations link (not the shopping driver link) and sends all the ration items at once. Items added later join the same link by themselves.</li><li>After sending, the button becomes "Items for the driver": untick an item to take it out of the link, then Save. On the driver page the Arabic name is on top and larger, with the English under it. When the driver ticks an item, it moves to "Received".</li><li>To share the rations link again or stop it: Settings, then Driver link.</li></ul>
     <h3>Member card</h3><ul><li>The card button at the top of the list and in shopping mode opens the chosen store's card full screen, with the other stores under it. It works offline after it opens once.</li><li>Admins add cards in Settings, then "Stores and member cards": a photo of the card's code, or a number to tell the cashier. "Who sees member cards": admins always, and any member an admin turns on.</li></ul>
-    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini reads the paper, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li></ul>
+    <h3>Photo of a written list (admins)</h3><ul><li>From the three-dots button choose "Photo of a written list". Gemini finds the paper in the photo and zooms in on it, reads it, checks itself against the photo, then you review and edit the items before adding. It needs a Gemini key on this device: Settings, then "Gemini key".</li><li>A word that is close to an item you added before, or to one in the dictionary, is corrected by itself, and shows under "Not sure" with what was written. An item written twice becomes one line with the quantity, and an item already on the list is not added again.</li></ul>
     <h3>Updates</h3><ul><li>When a new version is out, a bar shows at the top with an "Update" button. There is no need to delete the app from the home screen.</li></ul>`;
 function drawGuide(v){
   v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="رجوع">${icon('back')}</a><h1 class="h1" style="flex:1">دليل الاستخدام</h1></div>
@@ -3798,9 +4386,9 @@ function drawGuide(v){
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
     <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم في شريحة بلونه الخاص. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
-    <h3>العمالة والتموين</h3><ul><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «تم استلام التموين».</li></ul>
+    <h3>العمالة والتموين</h3><ul><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «تم استلام التموين».</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
-    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يقرأها Gemini ثم يراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
+    <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
     <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
@@ -3808,7 +4396,7 @@ function drawGuide(v){
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى تظهر عليه علامة الصح لحظة ثم ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» شغّل المفتاح ووافق، واضغط على اسمه لإرسال تنبيه تجريبي. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
     <h3>مكان الغرض في كل محل</h3><ul><li>اختر المحل من زر المحل، ثم غيّر قسم الغرض من نافذته، فيسألك التطبيق: «في كل المحلات» أو «في هذا المحل فقط». مثال: البيض في جمعية اليرموك مع الأجبان، وفي باقي المحلات مع الألبان.</li><li>نافذة الغرض تبيّن سطراً إذا كان للغرض مكان خاص في المحل المختار. والأماكن الخاصة تظهر تحت كل محل في «الإعدادات» ثم «المحلات»، وزر X يزيلها.</li><li>أغراض مطبخي: يضغط المشرف على الغرض لتغيير قسمه في جمعيتي.</li></ul>
-    <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف الأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
+    <h3>الاسم بالإنجليزي والقاموس</h3><ul><li>في نافذة الغرض حقل «الاسم بالإنجليزي»، وهو ما يراه السائق. إذا تُرك فارغاً يُترجم الاسم من القاموس الجاهز، ثم بالترجمة التلقائية.</li><li>القاموس يعرف أكثر من 600 غرض من أغراض البقالة والأسماء التجارية بكل طرق كتابتها، مثل فيري وايريال وكلينكس والبقسماط.</li><li>تصحيح المشرف للاسم الإنجليزي يُحفظ في «الإعدادات» ثم «القاموس»، ويُستخدم كل مرة. ومن الصفحة نفسها يضيف المشرف كلمات ويعدّلها ويحذفها.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>لإلغاء جهاز الأسعار: اضغط رقم الإصدار في أسفل الإعدادات خمس مرات (ببطء، ضغطة كل نصف ثانية)، ثم «إلغاء جهاز الأسعار». الفواتير تبقى محفوظة.</li><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. تنقّل بين الشهور بالأسهم في الأعلى، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
     ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج جدول صغير: «الحجم»، و«دفعت»، وسعر الوحدة، والسطر الأخضر هو الأرخص، ومعه اسم المحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف فيها سعر الوحدة عبر الشهور، وأرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
@@ -4674,19 +5262,22 @@ function drawDriver(v){
   if (!DV.ok) { v.innerHTML = `<div class="empty">Loading…</div>`; return; }
   /* الاسم بالإنجليزي: المحفوظ مع الغرض، وإلا ترجمة تلقائية، وإلا العربي */
   const enOf = t => !t ? '' : hasAr(t) ? (Tr.peek(t) || t) : t;
-  const d = obj(DV.data), list = Object.entries(obj(d.i)).filter(([, x]) => x && typeof x.n === 'string').map(([id, x]) => { const c = typeof x.c === 'string' && x.c ? (CAT_ALIAS[x.c] || x.c) : 'أخرى', co = typeof x.co === 'number' && x.co >= 0 ? x.co : CATS0.indexOf(c); return {id, n: x.n, en: typeof x.en === 'string' && x.en && !hasAr(x.en) ? x.en : '', q: String(x.q || ''), nt: String(x.nt || ''), c, ce: typeof x.ce === 'string' && x.ce && !hasAr(x.ce) ? x.ce : (CAT_EN[c] || 'Other'), co: co < 0 ? 900 : co, k: id in DV.pend ? DV.pend[id] : x.k === true, m: okImg(obj(d.m)[id]) ? d.m[id] : ''}; });
+  const d = obj(DV.data), isTm = d.tm === true, list = Object.entries(obj(d.i)).filter(([, x]) => x && typeof x.n === 'string').map(([id, x]) => { const c = typeof x.c === 'string' && x.c ? (CAT_ALIAS[x.c] || x.c) : 'أخرى', co = typeof x.co === 'number' && x.co >= 0 ? x.co : CATS0.indexOf(c); return {id, n: x.n, en: typeof x.en === 'string' && x.en && !hasAr(x.en) ? x.en : '', q: String(x.q || ''), nt: String(x.nt || ''), c, ce: typeof x.ce === 'string' && x.ce && !hasAr(x.ce) ? x.ce : (CAT_EN[c] || 'Other'), co: co < 0 ? 900 : co, o: Number(x.o) || 0, k: id in DV.pend ? DV.pend[id] : x.k === true, m: okImg(obj(d.m)[id]) ? d.m[id] : ''}; });
   if (!d.i && !d.at) { v.innerHTML = `<div class="empty">${icon('link')}<div>This link is not valid, or it has been stopped.</div></div>`; return; }
-  const row = x => { const p = x.en || (hasAr(x.n) ? (enFor(x.n) || Tr.peek(x.n)) : '') || x.n; const extra = [enOf(x.nt)].filter(Boolean);
-    return `<li class="row ${x.k ? 'done' : ''}" data-did="${esc(x.id)}"><button class="bxb" data-dk aria-label="Bought"><span class="bx">${icon('check')}</span></button>${x.m ? `<img class="th" src="${x.m}" alt="">` : ''}<span class="rtx"><span class="nm">${esc(p)}${qtyHtml(enOf(x.q))}${p !== x.n ? `<span class="alt" lang="ar">${esc(x.n)}</span>` : ''}</span>${extra.length ? `<span class="sub">${extra.map(esc).join(' · ')}</span>` : ''}</span></li>`; };
+  /* التموين (2.1.0): العربي فوق وأكبر والإنجليزي تحته، عكس أغراض الجمعية */
+  const row = x => { const p = x.en || (hasAr(x.n) ? (enFor(x.n) || Tr.peek(x.n)) : '') || x.n; const extra = [isTm ? x.nt : enOf(x.nt)].filter(Boolean);
+    const top = isTm ? x.n : p, low = isTm ? p : x.n;
+    return `<li class="row ${x.k ? 'done' : ''}" data-did="${esc(x.id)}"><button class="bxb" data-dk aria-label="${isTm ? 'Received' : 'Bought'}"><span class="bx">${icon('check')}</span></button>${x.m ? `<img class="th" src="${x.m}" alt="">` : ''}<span class="rtx"><span class="nm"${isTm ? ' lang="ar" dir="rtl"' : ''}>${esc(top)}${qtyHtml(isTm ? x.q : enOf(x.q))}${low !== top ? `<span class="alt" lang="${isTm ? 'en' : 'ar'}"${isTm ? ' dir="ltr"' : ''}>${esc(low)}</span>` : ''}</span>${extra.length ? `<span class="sub">${extra.map(esc).join(' · ')}</span>` : ''}</span></li>`; };
   const act = list.filter(x => !x.k), dn = list.filter(x => x.k);
   const by = {}, ord = {}; act.forEach(x => { (by[x.c] = by[x.c] || []).push(x); ord[x.c] = Math.min(x.co, ord[x.c] == null ? 999 : ord[x.c]); });
   /* الاسم اللي ما وصلته ترجمة: نعيد المحاولة بعد شوي بدل ما يبقى بالعربي */
   if (list.some(x => !x.en && hasAr(x.n) && !enFor(x.n) && typeof Tr.c['en|' + x.n] !== 'string') && !DV.rt) DV.rt = setTimeout(() => { DV.rt = 0; render(); }, 20000);
-  v.innerHTML = `<div class="topbar"><h1 class="h1">Shopping list</h1></div><p style="color:var(--muted);font-size:16px;margin:0">Tick the circle after you buy each item.</p>
+  if (isTm) { act.sort((a, b) => a.o - b.o); dn.sort((a, b) => a.o - b.o); }
+  v.innerHTML = `<div class="topbar"><h1 class="h1">${isTm ? 'Rations list' : 'Shopping list'}</h1></div><p style="color:var(--muted);font-size:16px;margin:0">${isTm ? 'Show this list at the rations counter. Tick the circle after you get each item.' : 'Tick the circle after you buy each item.'}</p>
     ${list.length ? `<div class="dprog"><span class="t"><i style="width:${Math.round(dn.length / list.length * 100)}%"></i></span><span>${dn.length} of ${list.length}</span></div>` : ''}
-    ${Object.keys(by).sort((a, b) => ord[a] - ord[b]).map(c => `<div class="sec" style="--cc:${catColor(c)}"><div class="sec-h"><span class="ctag">${esc(by[c][0].ce)}</span></div><ul class="rows">${by[c].map(row).join('')}</ul></div>`).join('')}
-    ${!act.length ? `<div class="empty">${icon('check')}<div>${list.length ? 'All items are bought. Thank you.' : 'No items right now.'}</div></div>` : ''}
-    ${dn.length ? `<div class="sec"><div class="sec-h">Bought (${dn.length})</div><ul class="rows">${dn.map(row).join('')}</ul></div>` : ''}`;
+    ${isTm ? (act.length ? `<ul class="rows dtm">${act.map(row).join('')}</ul>` : '') : Object.keys(by).sort((a, b) => ord[a] - ord[b]).map(c => `<div class="sec" style="--cc:${catColor(c)}"><div class="sec-h"><span class="ctag">${esc(by[c][0].ce)}</span></div><ul class="rows">${by[c].map(row).join('')}</ul></div>`).join('')}
+    ${!act.length ? `<div class="empty">${icon('check')}<div>${list.length ? (isTm ? 'All items are received. Thank you.' : 'All items are bought. Thank you.') : 'No items right now.'}</div></div>` : ''}
+    ${dn.length ? `<div class="sec"><div class="sec-h">${isTm ? 'Received' : 'Bought'} (${dn.length})</div><ul class="rows${isTm ? ' dtm' : ''}">${dn.map(row).join('')}</ul></div>` : ''}`;
   v.onclick = e => {
     const b = e.target.closest('[data-dk]'); if (!b) return;
     const id = b.closest('[data-did]').dataset.did; const x = list.find(y => y.id === id); if (!x) return;
