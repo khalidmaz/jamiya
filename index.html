@@ -920,7 +920,7 @@ body.kbt .ac{max-height:min(380px, calc(var(--kbtop) - var(--vvt, 0px) - var(--s
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.2.2';
+const APP_VERSION = '2.2.3';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -2260,9 +2260,11 @@ function addItem(name, extra = {}){
   const lid = extra.l || curList();
   const key = nameKey(name), fk = fullKey(name), ek = en ? nameKey(en) : '';
   const dup = items().find(i => i.l === lid && !i.dn && !i.w === !extra.w && (fullKey(i.n) === fk || (ek && i.en && nameKey(i.en) === ek)));
+  if (dup && !extra.force && extra.onDup) { extra.onDup(dup.id); return null; }
   if (dup && !extra.force) { const dn = dispName(dup)[0]; toast(tt('«' + dn + '» موجود في القائمة.', '"' + dn + '" is already on the list.')); return null; }
   if (!extra.force && !extra.w && lid === (lists()[0] || {}).id) {
     const md = Mk.items().find(m => !m.dn && (fullKey(m.n) === fk || (ek && m.en && nameKey(m.en) === ek)));
+    if (md && extra.onDup) { extra.onDup(md.id); return null; }
     if (md) { const dn = dispName(md)[0]; toast(tt('«' + dn + '» موجود في القائمة من مطبخي.', '"' + dn + '" is already on the list from Matbakhi.')); return null; }
   }
   const mm = obj(mem()[key]);
@@ -3018,8 +3020,22 @@ window.addEventListener('offline', () => renderStatus());
 function toast(msg, ms = 2600, act){
   const t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
   if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tact'; b.textContent = act.label; b.onclick = () => { t.classList.remove('on'); act.fn(); }; t.appendChild(b); }
+  toastUp.go();
   t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), act ? Math.max(ms, 5000) : ms);
 }
+/* 2.2.3: الرسالة فوق الكيبورد (وفوق شريط الإضافة وسطره). الآيفون ما يبلّغ دائماً، فالحساب يتكرر على دفعات مثل KB.watch */
+function toastUp(){
+  const t = $('#toast'), vv = window.visualViewport, a = document.activeElement; if (!vv || !t) return;
+  const open = innerHeight - vv.height > 120 && vv.scale < 1.05 && a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable);
+  if (!open) { t.style.top = t.style.bottom = ''; return; }
+  let y = vv.offsetTop + vv.height;
+  if (a === $('#addinp')) for (const e of [$('#addbar'), $('#added')]) if (e && !e.classList.contains('hidden')) y = Math.min(y, e.getBoundingClientRect().top);
+  t.style.bottom = 'auto'; t.style.top = Math.max(vv.offsetTop + 8, y - 10 - t.offsetHeight) + 'px';
+}
+toastUp.go = () => {
+  toastUp(); (toastUp.tm || []).forEach(clearTimeout); toastUp.tm = [60, 150, 300, 500, 800, 1200, 1600].map(m => setTimeout(toastUp, m));
+  const vv = window.visualViewport; if (vv && toastUp.vv !== vv) { toastUp.vv = vv; vv.addEventListener('resize', toastUp); vv.addEventListener('scroll', toastUp); }
+};
 function undoToast(name, fn){ toast(tt(`تم نقل «${name}»`, `Moved "${name}"`), 5000, {label: tt('تراجع', 'Undo'), fn}); }
 /* النافذة: رأس فيه مقبض وزر X، وتنسكّر بالسحب للأسفل. opt.lock: بدون X وبدون سحب (مثل انتظار قراءة الفاتورة) */
 function modal(html, onOpen, opt = {}){
@@ -3384,7 +3400,7 @@ function draw(){
   else if (r === 'tm') drawTm(v);
   else if (r === 'prev') drawPrev(v, prev !== 'prev');
   else { drawList(v); fitHead(); }
-  fillImgs(v);
+  fillImgs(v); Flash.re();
   if (prev !== r) { window.scrollTo(0, 0); v.scrollTop = 0; }
 }
 function drawNav(r){
@@ -3738,9 +3754,20 @@ document.addEventListener('click', e => {
   if (act === 'swhx') { lsSet(LS.swh, '1'); render(); return; }
   if (act === 'newlist') { newList(); return; }
 });
+/* 2.2.3: الومضة تكمل 1.6 ثانية حتى لو رد المزامنة أعاد رسم القائمة: draw ينادي re، والصف الجديد يكمل من نفس المكان */
+const Flash = {
+  id: '', t0: 0, tm: 0,
+  on(id){ this.off(); this.id = id; this.t0 = now(); this.tm = setTimeout(() => this.off(), 1600); this.re(); },
+  re(){
+    if (!this.id) return;
+    const x = document.querySelector('#view [data-id="' + this.id + '"]'); if (!x || x.classList.contains('flash')) return;
+    void x.offsetWidth; x.style.animationDelay = (this.t0 - now()) + 'ms'; x.classList.add('flash');
+  },
+  off(){ clearTimeout(this.tm); this.id = ''; $$('.row.flash').forEach(x => { x.classList.remove('flash'); x.style.animationDelay = ''; }); }
+};
 /* (2.0.2) بعد الإضافة: تمرير للغرض إذا كان خارج الشاشة أو تحت الكيبورد، وتظليل ليموني خفيف دائماً (يبدأ لما يصير الغرض ظاهر)، والكيبورد يبقى مفتوح */
-function revealAdded(id){
-  Added.show(id);
+function revealAdded(id, dup){
+  Added.show(id, dup);
   const key = revealAdded.k = {};
   let n = 0;
   const go = () => {
@@ -3764,7 +3791,7 @@ function revealAdded(id){
       const x = document.querySelector('#view [data-id="' + id + '"]'); if (!x) return;
       const y = x.getBoundingClientRect().top; still = Math.abs(y - last) < .5 ? still + 1 : 0; last = y;
       if (moved && now() - t0 < 1500 && (still < 5 || now() - t0 < 200)) { requestAnimationFrame(flash); return; }
-      x.classList.add('flash'); setTimeout(() => x.classList.remove('flash'), 1600);
+      Flash.on(id);
     };
     flash();
   };
@@ -3772,16 +3799,18 @@ function revealAdded(id){
 }
 /* 2.1.8 (تجربة): بعد كل إضافة من الشريط سطر يقول الغرض راح لأي قسم، ومعه زر يغيّره. يختفي مع كتابة الغرض اللي بعده، أو الخروج من القائمة، أو بعد 10 ثواني */
 const Added = {
-  id: '', r: null, tm: 0,
-  show(id){ this.id = id; this.r = route(); clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 10000); this.draw(); },
+  id: '', r: null, tm: 0, dup: false,
+  /* 2.2.3: dup = الغرض موجود من قبل (من العائلة أو من مطبخي)، فالسطر يقول إنه موجود بدل القسم */
+  show(id, dup){ this.id = id; this.dup = !!dup; this.r = route(); clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 10000); this.draw(); },
   hide(){ if (!this.id) return; this.id = ''; clearTimeout(this.tm); this.draw(); },
   upd(r){ if (!this.id) return; if (r !== this.r) this.hide(); else this.draw(); },
   draw(){
     const el = $('#added'); if (!el) return;
-    const it = this.id && items().find(i => i.id === this.id);
+    const it = this.id && (items().find(i => i.id === this.id) || (this.dup && Mk.find(this.id)));
     if (!it || it.dn) { if (this.id) { this.id = ''; clearTimeout(this.tm); } if (!el.classList.contains('hidden')) { el.classList.add('hidden'); el.innerHTML = ''; document.documentElement.style.removeProperty('--addh'); } return; }
     const n = `<bdi translate="no">${esc(dispName(it)[0])}</bdi>`, sec = it.l === TM ? tt('التموين', 'Rations') : catName(effCat(it, curStore()));
-    const h = `<span class="tx">${tt('أُضيف «' + n + '» إلى', '"' + n + '" added to')} <b translate="no">${esc(sec)}</b></span>${it.l !== TM && canEdit(it) ? `<button type="button" id="added-c">${tt('تغيير القسم', 'Change section')}</button>` : ''}`;
+    const h = this.dup ? `<span class="tx">${it.l === TM ? tt('«' + n + '» موجود في قائمة التموين.', '"' + n + '" is already on the rations list.') : String(it.id).startsWith('mk:') ? tt('«' + n + '» موجود في القائمة من مطبخي.', '"' + n + '" is already on the list from Matbakhi.') : it.pp ? tt('«' + n + '» موجود في القائمة، وهو مؤجل.', '"' + n + '" is already on the list, under Later.') : tt('«' + n + '» موجود في القائمة.', '"' + n + '" is already on the list.')}</span>`
+      : `<span class="tx">${tt('أُضيف «' + n + '» إلى', '"' + n + '" added to')} <b translate="no">${esc(sec)}</b></span>${it.l !== TM && canEdit(it) ? `<button type="button" id="added-c">${tt('تغيير القسم', 'Change section')}</button>` : ''}`;
     if (el.dataset.h !== h || el.classList.contains('hidden')) { el.dataset.h = h; el.innerHTML = h; }
     el.classList.remove('hidden'); document.documentElement.style.setProperty('--addh', el.offsetHeight + 8 + 'px');
   },
@@ -4280,6 +4309,14 @@ function memMatches(text, max = 6){
     ac.innerHTML = (ab ? `<button type="button" data-syn="${esc(ab.t)}"><span class="ph">${icon('spark')}</span><span class="acn"><span translate="no">${esc(ab.t)}</span></span><span class="actag">${tt('اختصار', 'Shortcut')}</span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>` : '') + spf.map(g => `<button type="button" data-spfix="${esc(g)}"><span class="ph">${icon('edit')}</span><span class="acn"><span translate="no">${esc(g)}</span><small>${tt('تصحيح الإملاء: المكتوب «' + esc(inp.value.trim()) + '»', 'Spelling fix: you typed "' + esc(inp.value.trim()) + '"')}</small></span><span class="acp" aria-hidden="true">${icon('check')}</span></button>`).join('') + (res.length ? acHead() + res.map(acBtn).join('') : '') + syn.map(x => `<button type="button" data-syn="${esc(x.t)}"><span class="ph">${icon('bag')}</span><span class="acn"><span translate="no">${esc(LANG === 'en' ? enFor(x.n) || x.n : x.n)}</span><small>${tt('اسم آخر لما كتبته', 'Another name for what you typed')}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`).join('');
     ac.classList.remove('hidden'); fillImgs(ac);
   };
+  /* الإضافة من الشريط. الموجود من قبل ما يتكرر: تنمسح الخانة وتروح القائمة له ويومض (2.2.3) */
+  const barAdd = (t, ex) => {
+    let had = ''; const id = addItem(t, Object.assign({}, ex, {onDup: x => { had = x; }})) || had;
+    if (id) { inp.value = ''; clr.classList.add('hidden'); hideAc(); }
+    inp.focus(); if (!id) return;
+    if (had && !S.ui.ppOpen && obj(items().find(i => i.id === had) || Mk.find(had)).pp) { S.ui.ppOpen = true; saveUI(); render(); }
+    revealAdded(id, !!had);
+  };
   inp.addEventListener('input', showAc);
   inp.addEventListener('focus', showAc);
   inp.addEventListener('focus', () => KB.watch());
@@ -4288,19 +4325,15 @@ function memMatches(text, max = 6){
   ac.addEventListener('pointerdown', e => e.preventDefault());
   ac.addEventListener('click', e => {
     const sf = e.target.closest('[data-spfix]'); if (sf) { inp.value = sf.dataset.spfix; inp.focus(); showAc(); return; }
-    const sy = e.target.closest('[data-syn]'); if (sy) { const id = addItem(sy.dataset.syn, addExtra()); if (id) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); revealAdded(id); } return; }
+    const sy = e.target.closest('[data-syn]'); if (sy) { barAdd(sy.dataset.syn, addExtra()); return; }
     const b = e.target.closest('[data-k]'); if (!b) return;
     const m = obj(mem()[b.dataset.k]);
-    const nid = addItem(m.n || b.dataset.k, Object.assign({c: cats().includes(CAT_ALIAS[m.c] || m.c) ? catKey(m.c) : undefined, en: typeof m.en === 'string' ? m.en : ''}, addExtra()));
-    if (nid) { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); revealAdded(nid); }
+    barAdd(m.n || b.dataset.k, Object.assign({c: cats().includes(CAT_ALIAS[m.c] || m.c) ? catKey(m.c) : undefined, en: typeof m.en === 'string' ? m.en : ''}, addExtra()));
   });
   clr.addEventListener('click', () => { inp.value = ''; clr.classList.add('hidden'); hideAc(); inp.focus(); });
   const doAdd = () => {
     const t = inp.value.trim(); if (!t) { inp.focus(); return; }
-    const nid = addItem(t, addExtra());
-    if (nid) { inp.value = ''; clr.classList.add('hidden'); hideAc(); }
-    inp.focus();
-    if (nid) revealAdded(nid);
+    barAdd(t, addExtra());
   };
   $('#addform').addEventListener('submit', e => { e.preventDefault(); doAdd(); });
   /* زر الإدخال في الكيبورد يضيف الغرض والكيبورد يبقى مفتوحاً للغرض اللي بعده */
@@ -4975,7 +5008,7 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The list moves to the added item if it is out of view, then the item flashes briefly so you can see where it is. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>Your family's other names: in Settings, "This device", "My other names and shortcuts", an admin can add groups. Tap "New group", type a word and press return so it shows above the box, then type the next one, like طماطم then بندورة, and tap "Done" at the end. The first word (in lime) is the name that is suggested. "Word" adds to a group, and X deletes only its own word. The group stays even with one word left, but it does not show in suggestions until you add a second. "Delete group" deletes the whole card without touching the others, and an "Undo" button shows after it. Works on all family devices.</li><li>Shortcuts: on the same page, under "Shortcuts", an admin can set short letters for a long name, like جمم for جبن مبشور مكسيكي. Type the shortcut in the add box and the full name shows with a "Shortcut" tag: tap it to add it. A quantity before it works too, like "2 جمم". Admins add and edit shortcuts, and the whole family can use them.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The list moves to the added item if it is out of view, then the item flashes briefly so you can see where it is. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>Your family's other names: in Settings, "This device", "My other names and shortcuts", an admin can add groups. Tap "New group", type a word and press return so it shows above the box, then type the next one, like طماطم then بندورة, and tap "Done" at the end. The first word (in lime) is the name that is suggested. "Word" adds to a group, and X deletes only its own word. The group stays even with one word left, but it does not show in suggestions until you add a second. "Delete group" deletes the whole card without touching the others, and an "Undo" button shows after it. Works on all family devices.</li><li>Shortcuts: on the same page, under "Shortcuts", an admin can set short letters for a long name, like جمم for جبن مبشور مكسيكي. Type the shortcut in the add box and the full name shows with a "Shortcut" tag: tap it to add it. A quantity before it works too, like "2 جمم". Admins add and edit shortcuts, and the whole family can use them.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list, from your family or from Matbakhi, it is not added twice: the list moves to it, it flashes, and a line above the add box says it is already on the list. Then type the next item. To change its quantity, tap the item itself.</li></ul>
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. It stays at the top while you scroll through the section. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
@@ -5005,7 +5038,7 @@ function drawGuide(v){
   <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
   <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. إذا كان الغرض المضاف مخفياً تنتقل القائمة إليه، ثم يومض بتظليل خفيف لتعرف مكانه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز»، و«قدر» تقترح «جدر»، و«مفك» تقترح «درنفيس». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>مترادفات العائلة: من «الإعدادات» ثم «هذا الجهاز» ثم «مترادفاتي واختصاراتي»، يضيف المشرف مجموعات من عنده. اضغط «مجموعة جديدة»، واكتب الكلمة واضغط زر الإدخال فتظهر فوق الخانة، ثم اكتب التالية، مثل «طماطم» ثم «بندورة» ثم «قوطة»، وفي النهاية اضغط «تم». الكلمة الأولى (بالليموني) هي الاسم الذي يُقترح. «كلمة» تضيف إلى المجموعة بالطريقة نفسها، وعلامة X تحذف كلمتها فقط، وتبقى المجموعة حتى لو بقيت فيها كلمة واحدة، لكنها لا تظهر في الاقتراحات حتى تضيف كلمة ثانية. زر «حذف المجموعة» يحذف البطاقة كلها، ولا يؤثر في غيرها، ويظهر بعده زر «تراجع». وتعمل على أجهزة العائلة كلها.</li><li>الاختصارات: من الصفحة نفسها ثم «الاختصارات»، يضيف المشرف حروفاً قصيرة لاسم طويل، مثل «جمم» لـ«جبن مبشور مكسيكي». اكتب «جمم» أو «ج م م» في خانة الإضافة، فيظهر الاسم الكامل وعليه «اختصار»، واضغطه لإضافته. والكمية قبله تعمل، مثل «2 جمم». المشرف يضيف الاختصارات ويعدّلها، ويستفيد منها كل أفراد العائلة.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. إذا كان الغرض المضاف مخفياً تنتقل القائمة إليه، ثم يومض بتظليل خفيف لتعرف مكانه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز»، و«قدر» تقترح «جدر»، و«مفك» تقترح «درنفيس». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>مترادفات العائلة: من «الإعدادات» ثم «هذا الجهاز» ثم «مترادفاتي واختصاراتي»، يضيف المشرف مجموعات من عنده. اضغط «مجموعة جديدة»، واكتب الكلمة واضغط زر الإدخال فتظهر فوق الخانة، ثم اكتب التالية، مثل «طماطم» ثم «بندورة» ثم «قوطة»، وفي النهاية اضغط «تم». الكلمة الأولى (بالليموني) هي الاسم الذي يُقترح. «كلمة» تضيف إلى المجموعة بالطريقة نفسها، وعلامة X تحذف كلمتها فقط، وتبقى المجموعة حتى لو بقيت فيها كلمة واحدة، لكنها لا تظهر في الاقتراحات حتى تضيف كلمة ثانية. زر «حذف المجموعة» يحذف البطاقة كلها، ولا يؤثر في غيرها، ويظهر بعده زر «تراجع». وتعمل على أجهزة العائلة كلها.</li><li>الاختصارات: من الصفحة نفسها ثم «الاختصارات»، يضيف المشرف حروفاً قصيرة لاسم طويل، مثل «جمم» لـ«جبن مبشور مكسيكي». اكتب «جمم» أو «ج م م» في خانة الإضافة، فيظهر الاسم الكامل وعليه «اختصار»، واضغطه لإضافته. والكمية قبله تعمل، مثل «2 جمم». المشرف يضيف الاختصارات ويعدّلها، ويستفيد منها كل أفراد العائلة.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة، منكم أو من مطبخي، لا يتكرر: تنتقل القائمة إليه ويومض، ويظهر فوق خانة الإضافة أنه موجود، ثم اكتب الغرض التالي. لتغيير كميته اضغط على الغرض نفسه.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم بخط عريض، وبجانبه عدد أغراضه، ويبقى ثابتاً في الأعلى أثناء التمرير داخل القسم. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الأغراض السابقة</h3><ul><li>من زر النقاط الثلاث (⋯) بجانب خانة الإضافة اختر «الأغراض السابقة»، أو من الرابط في رسالة «القائمة فارغة». تظهر كل الأغراض التي أُضيفت من قبل، مرتبة بالأقسام، وتحت كل قسم الأكثر طلباً أولاً.</li><li>اضغط على الأغراض التي تحتاجها لاختيارها، ثم زر «إضافة (العدد)» في الأسفل لإضافتها كلها دفعة واحدة إلى قائمة البيت. تتحدث القائمة تلقائياً مع كل غرض جديد، وتتزامن بين الأجهزة.</li><li>الغرض الموجود في القائمة الآن يظهر بعلامة «في القائمة» ولا يُختار. للبحث اكتب في الحقل أعلى الصفحة. لتعديل غرض أو حذفه استخدم «الإعدادات» ثم «ذاكرة الأغراض».</li></ul>
     <h3>العمالة والتموين</h3><ul><li>الغرض المكرر (بيت وعمالة) يظهر تحت أول غرض بنفس الاسم داخل القسم.</li><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «مسح أغراض التموين»، ويمكنه «تراجع» من الرسالة.</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
