@@ -800,6 +800,9 @@ html[lang=en] .row2.qc{flex-direction:column;gap:0}
 .added.hidden{display:none}
 .added .tx{flex:1;min-width:0;font-size:calc(15px * var(--k));overflow-wrap:anywhere}
 .added .tx b{font-weight:700}
+/* 2.2.4: «موجود في القائمة» ليموني واضح في الفاتح والداكن */
+.added.dup{background:var(--lime);color:var(--on-lime)}
+.added.dup .tx{font-size:calc(18px * var(--k));font-weight:700}
 .added button{flex:none;max-width:45%;min-height:44px;padding:4px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font-size:calc(15px * var(--k));font-weight:700;line-height:1.25}
 .added button:active{transform:scale(.97);opacity:.7}
 @media (max-height:500px){.added{min-height:44px;margin-bottom:5px;padding-block:0}}
@@ -920,7 +923,7 @@ body.kbt .ac{max-height:min(380px, calc(var(--kbtop) - var(--vvt, 0px) - var(--s
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.2.3';
+const APP_VERSION = '2.2.4';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -3563,8 +3566,16 @@ function ppHtml(pp, shop){
 /* حجم الخط من داخل وضع التسوق */
 function fsSeg(){ return `<div class="fsseg" role="group" aria-label="${tt('حجم الخط', 'Text size')}">${[['', 14, tt('عادي', 'Normal')], ['l', 18, tt('كبير', 'Large')], ['xl', 23, tt('كبير جداً', 'Extra large')]].map(([k, px, t]) => `<button type="button" data-fs="${k}" class="${fsGet() === k ? 'on' : ''}" style="font-size:${px}px" aria-label="${t}">${tt('أ', 'A')}</button>`).join('')}</div>`; }
 async function clearList(){
-  const {L, lid, active, pp, done} = listData(), all = active.concat(pp, done);
+  const {L, lid, active, pp, done} = listData(); let all = active.concat(pp, done);
   if (!all.length) return;
+  /* 2.2.4: إذا في مؤجلة مع غيرها يختار: تبقى المؤجلة أو ينمسح الكل */
+  if (pp.length && pp.length < all.length) {
+    const rest = active.concat(done), nl = (L.find(l => l.id === lid) || {}).n || '', mkT = a => a.some(i => i.mk);
+    const r = await choose(tt('مسح القائمة', 'Clear list'), tt(`في «${nl}» أغراض مؤجلة (${countAr(pp.length)}). هل تريد إبقاءها؟`, `"${nl}" has postponed items (${countAr(pp.length)}). Keep them?`) + (mkT(all) ? tt(' أغراض مطبخي التي تُمسح تذهب إلى «محذوفة» في مطبخي.', ' Cleared Matbakhi items go to "Deleted" in Matbakhi.') : ''), [tt('مسح وإبقاء المؤجلة', 'Clear and keep postponed'), tt('مسح الكل', 'Clear all')], 1);
+    if (r < 0) return; if (r === 0) all = rest;
+    removeItems(all.filter(i => !i.mk).map(i => i.id), all.filter(i => i.mk).flatMap(i => i.gids), r === 0 ? tt(`مُسحت القائمة (${countAr(all.length)})، وبقيت المؤجلة.`, `List cleared (${countAr(all.length)}). Postponed items stay.`) : tt(`مُسحت القائمة (${countAr(all.length)}).`, `List cleared (${countAr(all.length)}).`));
+    return;
+  }
   const nm = (L.find(l => l.id === lid) || {}).n || '', hasMk = all.some(i => i.mk);
   if (!await ask(tt('مسح القائمة', 'Clear list'), tt(`ستُحذف كل الأغراض في «${nm}» (${countAr(all.length)})${hasMk ? '، ومنها أغراض مطبخي (تذهب إلى «محذوفة» في مطبخي)' : ''}.`, `All items in "${nm}" (${countAr(all.length)}) will be deleted${hasMk ? ', including Matbakhi items' : ''}.`), tt('مسح', 'Clear'), true)) return;
   removeItems(all.filter(i => !i.mk).map(i => i.id), all.filter(i => i.mk).flatMap(i => i.gids), tt(`مُسحت القائمة (${countAr(all.length)}).`, `List cleared (${countAr(all.length)}).`));
@@ -3812,7 +3823,7 @@ const Added = {
     const h = this.dup ? `<span class="tx">${it.l === TM ? tt('«' + n + '» موجود في قائمة التموين.', '"' + n + '" is already on the rations list.') : String(it.id).startsWith('mk:') ? tt('«' + n + '» موجود في القائمة من مطبخي.', '"' + n + '" is already on the list from Matbakhi.') : it.pp ? tt('«' + n + '» موجود في القائمة، وهو مؤجل.', '"' + n + '" is already on the list, under Later.') : tt('«' + n + '» موجود في القائمة.', '"' + n + '" is already on the list.')}</span>`
       : `<span class="tx">${tt('أُضيف «' + n + '» إلى', '"' + n + '" added to')} <b translate="no">${esc(sec)}</b></span>${it.l !== TM && canEdit(it) ? `<button type="button" id="added-c">${tt('تغيير القسم', 'Change section')}</button>` : ''}`;
     if (el.dataset.h !== h || el.classList.contains('hidden')) { el.dataset.h = h; el.innerHTML = h; }
-    el.classList.remove('hidden'); document.documentElement.style.setProperty('--addh', el.offsetHeight + 8 + 'px');
+    el.classList.toggle('dup', this.dup); el.classList.remove('hidden'); document.documentElement.style.setProperty('--addh', el.offsetHeight + 8 + 'px');
   },
   pick(){
     const it = items().find(i => i.id === this.id); if (!it) return;
@@ -4732,10 +4743,10 @@ function drawStores(v){
   $('#st-add').onclick = async () => { const n = await promptBox('محل جديد', '', 'مثلاً: جمعية الشامية'); if (n) { put('stores/s' + uid(8), {n, o: stores().length + 1}); toast(tt('أُضيف المحل في آخر القائمة.', 'Store added at the end.')); } };
 }
 /* نافذة بعدة خيارات: ترجع رقم الخيار، أو -1 عند الإلغاء */
-function choose(title, text, opts){
+function choose(title, text, opts, bad = -1){
   return new Promise(res => {
     let v = -1;
-    const el = modal(`<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="acts col" style="flex-direction:column">${opts.map((o, i) => `<button class="btn ${i ? '' : 'primary'} wide" data-ch="${i}">${esc(o)}</button>`).join('')}<button class="btn wide" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, s => { s.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; v = Number(b.dataset.ch); el.close(); }); });
+    const el = modal(`<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<div class="acts col" style="flex-direction:column">${opts.map((o, i) => `<button class="btn ${i === bad ? 'danger' : i ? '' : 'primary'} wide" data-ch="${i}">${esc(o)}</button>`).join('')}<button class="btn wide" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, s => { s.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; v = Number(b.dataset.ch); el.close(); }); });
     el.onclose = () => res(v);
   });
 }
@@ -5012,7 +5023,7 @@ const GUIDE_EN = `
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. It stays at the top while you scroll through the section. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
-    <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The circle next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
+    <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The circle next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo". If some items are postponed, you choose "Clear and keep postponed" or "Clear all".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
     <h3>Later</h3><ul><li>An item you did not find in the store can be swiped to "Later". It moves to the folded "Later" section under the list (in shopping mode it is called "Not found: later").</li><li>When you tap "Finish shopping", postponed items go back on the list for next time. You can bring them back earlier by swiping, then "Back", or with "Bring all back".</li></ul>
     <h3>Shopping</h3><ul><li>Shopping mode starts by itself when you tick the first item, or with "Start shopping": big text and bigger photos, the screen stays on, bought items show a check mark for a moment, then move to "In the cart", and the counter at the top shows "In the cart: 2 of 8".</li><li>When you are done, tap "Finish shopping".</li><li>At the top of shopping mode, three sizes of the letter "A" change the text size at once.</li><li>The store button next to "Start shopping" orders the sections by that store's aisles. The order is set in Settings, then Stores.</li></ul>
     <h3>List is ready</h3><ul><li>After you add your items, a bar shows above the add box: "You added 3 items" and a "List is ready" button. Tap it once when you are done, and an alert reaches the admins only, not you.</li><li>After tapping, the bar goes away, and comes back if you add a new item.</li><li>Admins see a bar under the header with who said the list is ready and when. Tap it to open the list, and X hides it.</li><li>Phone alert (admins): in Settings, then the "List is ready" alert, turn on the switch and allow it. Tap its name to send a test alert. It arrives even when the app is closed. On iPhone it works only when the app is opened from the Home Screen. "Send a test alert" checks that it works.</li></ul>
@@ -5046,7 +5057,7 @@ function drawGuide(v){
     <h3>تصوير قائمة مكتوبة (للمشرف)</h3><ul><li>من زر النقاط الثلاث اختر «تصوير قائمة مكتوبة» وصوّر الورقة. يبحث Gemini عن الورقة في الصورة ويكبّرها، ثم يقرأها ويراجعها بنفسه مع الصورة، ثم تظهر الأغراض للمراجعة والتعديل قبل «إضافة». ما بقي غير مؤكد يظهر في مربع أحمر.</li><li>الكلمة القريبة من غرض أضفتموه قبل، أو من القاموس، تُصحّح تلقائياً، وتظهر تحت «غير مؤكد» مع المكتوب في الورقة. والتصحيح يبدّل الاسم فقط: لا يزيد كلمات غير مكتوبة، والكلمة بين القوسين تبقى كما قُرئت. والكلمة غير المألوفة بين القوسين تظهر في «غير مؤكد» وتبقى في خانة التعديل. وإذا كان في «ذاكرة الأغراض» اسم مكتوب خطأ قريب من اسم في القاموس (مثل «حلييب»)، لا يُعتمد عليه في القراءة، وإذا قُرئ السطر به يظهر في «غير مؤكد» مع «قد يكون «حليب»». ويمكن حذفه من «ذاكرة الأغراض». والغرض المكتوب مرتين يصير سطراً واحداً بالكمية، والغرض الموجود في القائمة لا يُضاف مرة ثانية، ويبقى في المربع الأخضر ولا يظهر في خانة التعديل. والغرض القريب من غرض موجود يظهر تحت «قريب من غرض موجود» بدون دمج.</li><li>يحتاج مفتاح Gemini في هذا الجهاز: «الإعدادات» ثم «مفتاح Gemini». المفتاح لا يتزامن مع الأجهزة الأخرى.</li></ul>
     <h3>الصورة</h3><ul><li>زر «صورة» في نافذة الغرض يفتح الخيارات: من الكاميرا أو من الصور، أو «بحث في النت» (يبحث بالاسم الإنجليزي).</li><li>«صور Google» يفتح صور Google باسم الغرض: اضغط مطوّلاً على الصورة واختر «نسخ»، ثم اضغط X أعلى الصفحة للرجوع إلى التطبيق، واضغط «لصق الصورة».</li><li>الصورة تُحفظ مع اسم الغرض، وتظهر تلقائياً في المرة القادمة.</li></ul>
     <h3>عاجل</h3><ul><li>حدّد خلال كم يوم تحتاج الغرض. الأغراض العاجلة تظهر في الأعلى، ويظهر «متأخر» إذا فات الموعد.</li></ul>
-    <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
+    <h3>التعديل والحذف</h3><ul><li>اضغط على اسم الغرض لفتحه. المشرف يعدّل كل الأغراض، والفرد يعدّل ويحذف ما أضافه فقط.</li><li>اسحب الغرض إلى أي جانب ليظهر زرّا «مؤجل» و«حذف». بعد أي منهما يظهر زر «تراجع» لثوانٍ.</li><li>حذف غرض من مطبخي يحذفه من قائمة مطبخي أيضاً، ويمكن إرجاعه من «محذوفة» في مطبخي.</li><li>«مسح القائمة» (للمشرف): اضغط اسم القائمة في الأعلى ثم «مسح القائمة». يحذف كل أغراضها بعد التأكيد، ومعه زر «تراجع». وإذا كانت فيها أغراض مؤجلة تختار: «مسح وإبقاء المؤجلة»، أو «مسح الكل».</li><li>الدائرة بجانب الغرض تعني «تم الشراء» (للمشرف).</li><li>أغلق أي نافذة بزر X في أعلاها، أو اسحبها إلى الأسفل، أو بزر «إلغاء».</li></ul>
     <h3>مؤجل</h3><ul><li>الغرض الذي لم تجده في المحل أجّله بالسحب، فينزل إلى قسم «مؤجل» المطوي أسفل القائمة (وفي وضع التسوق اسمه «لم أجده: مؤجل»).</li><li>عند «إنهاء التسوق» ترجع المؤجلة إلى القائمة للمرة القادمة. ويمكن إرجاعها قبل ذلك بالسحب ثم «إرجاع»، أو بزر «إرجاع الكل إلى القائمة».</li></ul>
     <h3>التسوق</h3><ul><li>وضع التسوق يبدأ وحده عند شطب أول غرض، أو بزر «بدء التسوق»: خط كبير وصور أكبر، والشاشة تبقى مضاءة، والمشترى تظهر عليه علامة الصح لحظة ثم ينزل إلى «في السلة»، والعداد في الأعلى يبيّن «في السلة 2 من 8».</li><li>عند الانتهاء اضغط «إنهاء التسوق».</li><li>في أعلى وضع التسوق ثلاثة أحجام للحرف «أ»: اضغط أي حجم لتغيير حجم الخط فوراً.</li><li>زر المحل بجانب «بدء التسوق» يرتّب الأقسام حسب ممرات المحل. الترتيب يُعدّل من الإعدادات ثم «المحلات».</li></ul>
     <h3>القائمة جاهزة</h3><ul><li>بعد أن تضيف أغراضك يظهر فوق خانة الإضافة شريط «أضفت 3 أغراض» وزر «القائمة جاهزة». اضغطه مرة واحدة عندما تنتهي، فيصل تنبيه إلى المشرفين فقط، ولا يصل إليك.</li><li>بعد الضغط يختفي الشريط، ويرجع إذا أضفت غرضاً جديداً.</li><li>عند المشرف يظهر تحت الرأس شريط «أحمد: القائمة جاهزة» مع الوقت. اضغطه لفتح القائمة، وX يخفيه.</li><li>إشعار الجوال (للمشرف): من «الإعدادات» ثم «تنبيه «القائمة جاهزة»» شغّل المفتاح ووافق، واضغط على اسمه لإرسال تنبيه تجريبي. يصل حتى لو كان التطبيق مغلقاً. على الآيفون يعمل فقط إذا فُتح التطبيق من الشاشة الرئيسية. و«إرسال تنبيه تجريبي» يتأكد أنه يعمل.</li></ul>
