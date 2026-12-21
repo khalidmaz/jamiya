@@ -800,9 +800,36 @@ html[lang=en] .row2.qc{flex-direction:column;gap:0}
 .added button{flex:none;max-width:45%;min-height:44px;padding:4px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font-size:calc(15px * var(--k));font-weight:700;line-height:1.25}
 .added button:active{transform:scale(.97);opacity:.7}
 @media (max-height:500px){.added{min-height:44px;margin-bottom:5px;padding-block:0}}
-.stk>.sec-h{position:sticky;top:var(--safe-t);z-index:4;background:var(--bg);padding-block:6px;margin-bottom:0}
+.stk>.sec-h{position:sticky;top:calc(var(--safe-t) + var(--vvt, 0px));z-index:4;background:var(--bg);padding-block:6px;margin-bottom:0}
 body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--kbh, 0px) + 24px)}
-.sstrip{position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:var(--bg);z-index:4;pointer-events:none}
+.sstrip{position:fixed;top:var(--vvt, 0px);left:0;right:0;height:var(--safe-t);background:var(--bg);z-index:4;pointer-events:none}
+/* 2.2.0: بطاقة الحكم، وشرائح السعر، والشريط العلوي المصغّر، والمترادفات والاختصارات */
+.card.vcard{background:#163F2A;color:#fff;border-color:transparent}
+.vcard small{display:block;color:#C6EB3A;font-size:calc(14px * var(--k));font-weight:600}
+.vcard .vp,.vcard .vs{display:block;font-size:calc(18px * var(--k));font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.vcard .vp{font-size:calc(15px * var(--k));font-weight:500}
+.vcard .vv{display:block;color:#C6EB3A;font-size:calc(28px * var(--k));line-height:1.35}
+.vcard p{margin:4px 0 0;color:#fff;font-size:calc(16px * var(--k));line-height:1.6}
+.prow .pn .pch{align-self:flex-start;margin-top:3px;padding:1px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);font-weight:600}
+.prow .pn .pch.g{background:#C6EB3A;color:#163F2A}
+.prow .pn .pch.h{background:var(--urg-bg);color:var(--urg-text)}
+.mbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(6px + var(--safe-t)) max(14px,calc(50vw - 436px)) 6px;background:#163F2A;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);transform:translateY(-110%);visibility:hidden;transition:transform .18s ease,visibility 0s .18s}
+.mbar.on{transform:none;visibility:visible;transition:transform .18s ease}
+.mbar .iconbtn{flex:none;color:#fff;background:rgba(255,255,255,.12);border-color:transparent}
+.mbar .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(18px * var(--k));font-weight:700}
+.mbar .mv{flex:none;padding:3px 12px;border-radius:999px;background:#C6EB3A;color:#163F2A;font-size:calc(16px * var(--k));font-weight:700}
+.actag{flex:none;padding:2px 9px;border-radius:7px;background:#163F2A;color:#C6EB3A;font-size:calc(13px * var(--k));font-weight:700}
+.ferr{margin:6px 0 0;color:var(--danger);font-size:calc(15px * var(--k));font-weight:600;line-height:1.5}
+.ferr.hidden{display:none}
+.wch{display:flex;flex-wrap:wrap;gap:8px}
+.wchip,.wadd{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;font-size:calc(16px * var(--k));font-weight:600;max-width:100%}
+.wchip{background:var(--cnt-bg);color:var(--text);padding-inline-start:14px;overflow-wrap:anywhere}
+.wchip.f{background:#C6EB3A;color:#163F2A}
+.wchip button{flex:none;width:44px;height:44px;border:0;background:transparent;color:inherit;opacity:.7;display:inline-flex;align-items:center;justify-content:center}
+.wchip button .ic{width:16px;height:16px}
+.wadd{gap:6px;padding:0 14px;border:1.5px dashed var(--primary);background:transparent;color:var(--primary)}
+.wadd .ic{width:18px;height:18px}
+.wchip button:active,.wadd:active{transform:scale(.95);opacity:.5}
 /* البحث في دليل الاستخدام */
 .gsrch{margin:6px 0 4px;box-shadow:none;padding-inline-start:12px}
 .gsrch>.ic{width:20px;height:20px;color:var(--muted)}
@@ -879,7 +906,7 @@ body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + v
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.1.8';
+const APP_VERSION = '2.2.0';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -904,7 +931,7 @@ const KW = {
   'ألبان وأجبان وبيض': 'حليب|لبن|روب|زبادي|يوغرت|لبنة|جبن|جبنة|حلوم|قشطة|كريمة|زبدة|بيض|بيضة|milk|yogurt|labneh|cheese|cream|butter|egg',
   'أسماك وبحريات': 'سمك|اسماك|روبيان|ربيان|جمبري|سلمون|تونة|هامور|زبيدي|سبيطي|حبار|سردين|fish|shrimp|prawn|salmon|tuna',
   'لحوم ودواجن': 'لحم|لحمة|غنم|ضان|بقر|عجل|ستيك|كفتة|برغر|برجر|كبد|دجاج|دجاجة|صدور دجاج|افخاذ|ديك رومي|نقانق|سجق|كباب|شاورما|مفروم|beef|lamb|steak|chicken|turkey|sausage|meat',
-  'خضروات وفواكه': 'تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|زبيب|كرز|كمثرى|يوسفي|apple|banana|orange|lemon|grape|mango|dates|berr|avocado|طماطم|طماط|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|قرنبيط|زهرة|بروكلي|فطر|مشروم|بازلاء|ذرة|بامية|شمندر|فجل|كرفس|بصل اخضر|زنجبيل|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|parsley|spinach|mushroom|broccoli',
+  'خضروات وفواكه': 'رقي=|تفاح|موز|برتقال|ليمون|ليم=|فراولة|عنب|مانجو|اناناس|خوخ|مشمش|رمان|تمر|تين|كيوي|بطيخ|شمام|توت|افوكادو|زبيب|كرز|كمثرى|يوسفي|apple|banana|orange|lemon|grape|mango|dates|berr|avocado|طماطم|طماط|بصل|ثوم|بطاطس|بطاطا|جزر|خيار|خس|كوسا|باذنجان|بادنجان|فلفل|بقدونس|كزبرة|نعناع|شبت|ريحان|سبانخ|ملفوف|قرنبيط|زهرة|بروكلي|فطر|مشروم|بازلاء|ذرة|بامية|شمندر|فجل|كرفس|بصل اخضر|زنجبيل|جرجير|onion|garlic|tomato|potato|carrot|cucumber|lettuce|zucchini|parsley|spinach|mushroom|broccoli',
   'مشروبات': 'ماء=|ماي=|مويه|مياه|عصير|قهوة|شاي|مشروب|صودا|بيبسي|كولا|water|juice|coffee|tea=|soda',
   'مجمدات': 'مجمد|مجمدة|مثلج|ايس كريم|ايسكريم|frozen|ice cream',
   'منظفات': 'منظف|منظفات|كلوركس|صابون غسيل|مسحوق غسيل|تايد|اريال|ايريال|برسيل|اومو|فيري|كلوروكس|فلاش=|سائل جلي|سائل صحون|ديتول|معطر|ملمع|مبيض|داوني|منعم|اسفنج|ليفة|ممسحة|detergent|bleach|softener|cleaner|sponge',
@@ -922,10 +949,11 @@ const DICT0 = `حليب|حليب طازج;Milk
 حليب قليل الدسم;Low-fat milk
 حليب كامل الدسم;Full-fat milk
 لبن|لبن رايب;Laban (buttermilk)
-روب|زبادي|يوغرت|يوقرت;Yogurt
+روب|زبادي|يوغرت|يوقرت;Yogurt;ألبان وأجبان وبيض
+يقط;Yagt (dried yogurt);ألبان وأجبان وبيض
 لبنة;Labneh
 جبن|جبنة;Cheese
-جبن شيدر|جبنة شيدر|شيدر;Cheddar cheese
+جبن شيدر|جبنة شيدر|شيدر;Cheddar cheese;ألبان وأجبان وبيض
 جبن موزاريلا|موزاريلا|موزريلا;Mozzarella cheese
 حلوم|جبن حلوم|جبنة حلوم;Halloumi cheese
 جبنة بيضاء|جبن ابيض;White cheese
@@ -941,7 +969,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 تورتيلا;Tortilla bread
 كرواسون;Croissants
 رز|ارز|عيش;Rice
-رز بسمتي|بسمتي;Basmati rice
+رز بسمتي|بسمتي;Basmati rice;أرز وحبوب وبقوليات
 رز مصري;Egyptian rice
 برغل;Bulgur
 عدس;Lentils
@@ -955,7 +983,8 @@ const DICT0 = `حليب|حليب طازج;Milk
 نودلز|اندومي;Noodles (Indomie)
 شعيرية;Vermicelli
 طحين|دقيق;Flour
-سكر;Sugar
+سكر|شكر;Sugar;دقيق وسكر وأغراض الخبز
+قند|سكر مكعبات;Sugar cubes;دقيق وسكر وأغراض الخبز
 ملح;Salt
 خميرة;Yeast
 عسل;Honey
@@ -969,7 +998,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 بصل اخضر;Green onions
 ثوم;Garlic
 بطاطس|بطاطا;Potatoes
-جزر;Carrots
+جزر|يزر;Carrots;خضروات وفواكه
 خيار;Cucumbers
 خس;Lettuce
 كوسا;Zucchini
@@ -999,13 +1028,13 @@ const DICT0 = `حليب|حليب طازج;Milk
 فراولة;Strawberries
 مانجو;Mango
 اناناس;Pineapple
-بطيخ;Watermelon
-شمام;Melon
+رقي|جح|يح|حبحب;Watermelon;خضروات وفواكه
+شمام|بطيخ;Melon;خضروات وفواكه
 رمان;Pomegranate
 كيوي;Kiwi
 افوكادو;Avocado
 تمر;Dates
-خوخ;Peaches
+خوخ بو فروة|خوخ ابو فروة;Peaches;خضروات وفواكه
 مشمش;Apricots
 كمثرى;Pears
 لحم|لحمة;Meat
@@ -1038,7 +1067,10 @@ const DICT0 = `حليب|حليب طازج;Milk
 خل;Vinegar
 مرقة|ماجي|مكعبات مرق;Stock cubes (Maggi)
 زيتون;Olives
-مخلل;Pickles
+مخلل|طرشي|اچار|اجار;Pickles;صلصات ومعلبات
+دقوس;Daqoos (tomato hot sauce);صلصات ومعلبات
+معبوج;Maabooch (chili paste);صلصات ومعلبات
+مهياوة;Mahyawa (fish sauce);صلصات ومعلبات
 بهارات;Mixed spices
 كمون;Cumin
 كركم;Turmeric
@@ -1051,7 +1083,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 عصير برتقال;Orange juice
 قهوة;Coffee
 قهوة عربية;Arabic coffee
-شاي;Tea
+شاي|چاي;Tea;مشروبات
 بيبسي;Pepsi
 كولا;Cola
 ايس كريم|ايسكريم;Ice cream
@@ -1060,10 +1092,12 @@ const DICT0 = `حليب|حليب طازج;Milk
 شوكولاتة|شوكولا|شكولاته;Chocolate;كاكاو وحلويات
 كاكاو;Cocoa powder;كاكاو وحلويات
 نوتيلا;Nutella;كاكاو وحلويات
-بسكويت;Biscuits;كاكاو وحلويات
+بسكويت|بسكوت;Biscuits;كاكاو وحلويات
+درابيل;Darabeel (sweet wafer rolls);كاكاو وحلويات
+قرص عقيلي;Gers ogaily (saffron cake);كاكاو وحلويات
 كيك;Cake;كاكاو وحلويات
 مربى;Jam;كاكاو وحلويات
-حلاوة|حلاوة طحينية;Halva;كاكاو وحلويات
+حلاوة|حلاوة طحينية|رهش;Halva;كاكاو وحلويات
 حلويات|حلوى;Sweets;كاكاو وحلويات
 علك;Chewing gum;كاكاو وحلويات
 شبس|شيبس|تشيبس;Chips (crisps);بطاط وشبس
@@ -1158,7 +1192,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 ريحان;Basil;خضروات وفواكه
 زعتر اخضر|زعتر طازج;Fresh thyme;خضروات وفواكه
 روزماري|اكليل الجبل;Rosemary;خضروات وفواكه
-كراث;Leeks;خضروات وفواكه
+كراث|بقل;Leeks;خضروات وفواكه
 خس روماني|خس رومين;Romaine lettuce;خضروات وفواكه
 خس ايسبرغ|ايسبرق|خس ايسبرق;Iceberg lettuce;خضروات وفواكه
 ملفوف احمر;Red cabbage;خضروات وفواكه
@@ -1171,7 +1205,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 فاصوليا خضراء|فاصوليا خضرا;Green beans;خضروات وفواكه
 قرع|يقطين;Pumpkin;خضروات وفواكه
 سلق;Chard;خضروات وفواكه
-بقل|رجلة;Purslane;خضروات وفواكه
+رجلة|بربير;Purslane;خضروات وفواكه
 فقع;Desert truffles;خضروات وفواكه
 لايم|ليمون اخضر|ليمون بنزهير;Lime;خضروات وفواكه
 جريب فروت|قريب فروت;Grapefruit;خضروات وفواكه
@@ -1185,7 +1219,11 @@ const DICT0 = `حليب|حليب طازج;Milk
 باشن فروت|فاكهة الباشن;Passion fruit;خضروات وفواكه
 دراجون فروت|فاكهة التنين;Dragon fruit;خضروات وفواكه
 نكترين;Nectarines;خضروات وفواكه
-برقوق;Plums;خضروات وفواكه
+خوخ|برقوق;Plums;خضروات وفواكه
+كنار|نبق;Jujube (sidr fruit);خضروات وفواكه
+ترنج;Citron;خضروات وفواكه
+بمبر;Bambar (sticky cherries);خضروات وفواكه
+الو بخارة;Dried plums;خضروات وفواكه
 رطب|بلح;Fresh dates (rutab);خضروات وفواكه
 كاكا|كاكي;Persimmon;خضروات وفواكه
 ليتشي;Lychee;خضروات وفواكه
@@ -1407,7 +1445,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 فول سوداني|فستق عبيد;Peanuts;بطاط وشبس
 حب شمسي|بذور عباد الشمس;Sunflower seeds;بطاط وشبس
 حب قرع|بذور قرع;Pumpkin seeds;بطاط وشبس
-زبيب;Raisins;بطاط وشبس
+زبيب|كشمش;Raisins;بطاط وشبس
 تين مجفف;Dried figs;بطاط وشبس
 مشمش مجفف;Dried apricots;بطاط وشبس
 شيتوس|تشيتوس;Cheetos;بطاط وشبس
@@ -2099,7 +2137,7 @@ function enFor(n){
   const k = nameKey(n); if (!k) return '';
   const u = obj(dictUser()[k]); if (typeof u.en === 'string' && u.en) return u.en;
   const m = obj(mem()[k]); if (typeof m.en === 'string' && m.en && !hasAr(m.en)) return m.en;
-  const b = d0get(k); return b ? b.en : '';
+  const b = d0get(k); return b ? b.en : Syn.via(k, w => obj(d0get(w)).en);
 }
 function saveDict(n, en, c){
   if (!isAdmin() || !en || hasAr(en) || !hasAr(n)) return;
@@ -2136,7 +2174,7 @@ function catOf(n){
   const k = nameKey(n), all = cats(), ok = c => { c = CAT_ALIAS[c] || c; return typeof c === 'string' && c !== 'أخرى' && all.includes(c) ? c : ''; };
   /* 2.1.2: «أخرى» المحفوظة تلقائياً ما تغلب القاموس والكلمات المفتاحية */
   const m = obj(mem()[k]);
-  return ok(m.c) || ok(obj(dictUser()[k]).c) || ok(obj(d0get(k)).c) || ok(catGuess(n)) || 'أخرى';
+  return ok(m.c) || ok(obj(dictUser()[k]).c) || ok(obj(d0get(k)).c) || ok(catGuess(n)) || ok(Syn.via(k, w => ok(obj(d0get(w)).c) || ok(catGuess(w)))) || 'أخرى';
 }
 /* 2.1.7: اسم من حرفين مو من القاموس (مثل «تن»): ما ينحفظ في الذاكرة ولا يُقترح. «رز» و«خس» من القاموس فتبقى */
 function tinyName(n){ const k = nameKey(n), c = k.replace(/\s/g, ''); return c.length > 0 && c.length < 3 && !(dict0()[k] || dictUser()[k]); }
@@ -3017,6 +3055,8 @@ const KB = {
     document.body.classList.toggle('kb', kb); document.body.classList.toggle('kbt', open);
     if (open) document.documentElement.style.setProperty('--kbtop', Math.max(0, vv.offsetTop + vv.height - ab.offsetHeight) + 'px'), document.documentElement.style.setProperty('--kbh', Math.round(kbH) + 'px');
     else document.documentElement.style.removeProperty('--kbtop');
+    /* 2.2.0: مع الكيبورد يتحرك الجزء الظاهر داخل الصفحة، فعنوان القسم الثابت ينزل معه */
+    document.documentElement.style.setProperty('--vvt', open ? Math.max(0, Math.round(vv.offsetTop)) + 'px' : '0px');
   }
 };
 /* (2.0.1) مسافة تحت القائمة بقدر شريط الإضافة الفعلي، حتى لا ينقطع آخر غرض تحته */
@@ -3230,6 +3270,7 @@ function draw(){
   else if (r === 'stores' && isAdmin()) drawStores(v);
   else if (r === 'cats' && isAdmin()) drawCats(v);
   else if (r === 'dict' && isAdmin()) drawDict(v);
+  else if (r === 'words' && isAdmin()) drawWords(v);
   else if (r === 'mem' && isAdmin()) drawMem(v);
   else if (r === 'guide') drawGuide(v);
   else if (r === 'tm') drawTm(v);
@@ -3242,7 +3283,7 @@ function drawNav(r){
   const tabs = [['', 'list', 'القائمة']];
   if (S.isP) tabs.push(['prices', 'book', 'السجل']);
   tabs.push(['set', 'gear', 'الإعدادات']);
-  const cur = ['set', 'members', 'stores', 'guide', 'cats', 'dict', 'mem'].includes(r) ? 'set' : ['prices', 'pr', 'pi'].includes(r) ? 'prices' : '';
+  const cur = ['set', 'members', 'stores', 'guide', 'cats', 'dict', 'mem', 'words'].includes(r) ? 'set' : ['prices', 'pr', 'pi'].includes(r) ? 'prices' : '';
   $('#nav').innerHTML = tabs.map(([h, i, t]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}">${icon(i)}<span>${t}</span></a>`).join('');
 }
 function statusHtml(){
@@ -3600,7 +3641,7 @@ function revealAdded(id){
     const bottom = Math.min(bar ? bar.getBoundingClientRect().top : 1e5, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
     const r = el.getBoundingClientRect();
     /* 2.1.8: تحت عنوان القسم الثابت */
-    const sh = el.closest('.stk') && $('.sec-h', el.closest('.stk')), top = sh ? Math.max(70, (parseFloat(getComputedStyle(sh).top) || 0) + sh.offsetHeight + 8) : 70;
+    const sh = el.closest('.stk') && $('.sec-h', el.closest('.stk')), top = sh ? Math.max(70 + (vv ? vv.offsetTop : 0), (parseFloat(getComputedStyle(sh).top) || 0) + sh.offsetHeight + 8) : 70;
     if (r.top < top || r.bottom > bottom) {
       const want = Math.max(top, (bottom + top) / 2 - r.height / 2);
       window.scrollBy({top: r.top - want, behavior: 'smooth'});
@@ -3609,10 +3650,10 @@ function revealAdded(id){
   };
   setTimeout(go, 80);
 }
-/* 2.1.8 (تجربة): بعد كل إضافة من الشريط سطر يقول الغرض راح لأي قسم، ومعه زر يغيّره. يختفي مع كتابة الغرض اللي بعده، أو الخروج من القائمة، أو بعد 20 ثانية */
+/* 2.1.8 (تجربة): بعد كل إضافة من الشريط سطر يقول الغرض راح لأي قسم، ومعه زر يغيّره. يختفي مع كتابة الغرض اللي بعده، أو الخروج من القائمة، أو بعد 10 ثواني */
 const Added = {
   id: '', r: null, tm: 0,
-  show(id){ this.id = id; this.r = route(); clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 20000); this.draw(); },
+  show(id){ this.id = id; this.r = route(); clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 10000); this.draw(); },
   hide(){ if (!this.id) return; this.id = ''; clearTimeout(this.tm); this.draw(); },
   upd(r){ if (!this.id) return; if (r !== this.r) this.hide(); else this.draw(); },
   draw(){
@@ -3629,7 +3670,7 @@ const Added = {
     clearTimeout(this.tm);
     const inp = $('#addinp'), typing = document.activeElement === inp, st = curStore(), cur = effCat(it, st); if (typing) inp.blur();
     modal(`<h2>${tt('تغيير القسم', 'Change section')}</h2><p><bdi translate="no">${esc(dispName(it)[0])}</bdi></p><ul class="opts">${catOrder(st).map(c => `<li><button type="button" data-sc="${esc(c)}" class="${c === cur ? 'on' : ''}"><span class="t" translate="no">${esc(catName(c))}</span>${c === cur ? icon('check') : ''}</button></li>`).join('')}</ul>`, (s, close, el) => {
-      el.onclose = () => { if (this.id === it.id) { clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 20000); } };
+      el.onclose = () => { if (this.id === it.id) { clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 10000); } };
       s.addEventListener('click', async e => {
         const b = e.target.closest('[data-sc]'); if (!b) return; close(); const c = b.dataset.sc; if (typing && !(st && isAdmin() && c !== cur)) inp.focus();
         if (c !== cur && await setItemCat(it.id, c)) { if (this.id === it.id) revealAdded(it.id); }
@@ -4024,7 +4065,8 @@ const SYN0 = `طماطم|طماط|بندورة|قوطة
 جرجير|روكا
 حمص|نخي
 فشار|بوب كورن|نفيش
-بطيخ|رقي|جح|حبحب
+رقي|جح|يح|حبحب
+شمام|بطيخ
 يوسفي|يوسف افندي|مندرين
 طحين|دقيق
 قرفة|دارسين
@@ -4035,25 +4077,42 @@ const SYN0 = `طماطم|طماط|بندورة|قوطة
 قصدير|ورق قصدير|فويل
 اكياس زبالة|كيس زبالة|اكياس قمامة|اكياس نفايات
 مناديل|كلينكس|محارم
-علك|لبان
 دجاج|دياي
 لحم مفروم|مفروم|لحم مثروم
 ماء|ماي|مويه|مياه`;
+/* 2.2.0: كلمات العائلة، يضيفها المشرف ويستفيد منها الكل. set/syn/<id> = {w: 'كلمة|كلمة', at} (الأولى الاسم المقترح)، وset/abbr/<المفتاح> = {k, n, at} */
+const Words = {
+  split(t){ const seen = new Set(); return String(t || '').split(/[،,؛;|\n]/).map(x => clean(x, 40)).filter(x => { const k = nameKey(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); },
+  groups(){ return Object.entries(obj(obj(D('set')).syn)).filter(([, g]) => g && typeof g.w === 'string').map(([id, g]) => ({id, at: Number(g.at) || 0, w: this.split(g.w)})).filter(g => g.w.length > 1).sort((a, b) => b.at - a.at); },
+  owner(w, but){ const k = nameKey(w); return this.groups().find(g => g.id !== but && g.w.some(x => nameKey(x) === k)); },
+  /* مفتاح الاختصار بدون مسافات ونقاط: «ج م م» = «جمم» */
+  abKey(t){ return normAr(t).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 20); },
+  abbrs(){ return Object.entries(obj(obj(D('set')).abbr)).filter(([, a]) => a && typeof a.n === 'string' && a.n).map(([key, a]) => ({key, k: String(a.k || key), n: a.n})).sort((a, b) => a.k.localeCompare(b.k, 'ar')); },
+  /* المكتوب اختصار (ومعه كمية أو بدونها): {t: النص للإضافة، n: الاسم} */
+  abFind(text){
+    const m = String(text || '').trim().match(/^([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s*[x×]?\s+)?(.+)$/); if (!m) return null;
+    const k = this.abKey(m[2]), a = k && obj(obj(obj(D('set')).abbr)[k]); return a && typeof a.n === 'string' && a.n ? {t: (m[1] || '') + a.n, n: a.n} : null;
+  }
+};
 const Syn = {
-  _g: null,
+  _g: null, _at: {},
   on(){ return lsGet(LS.syn) !== '0'; },
   /* المجموعات: {n: الاسم المعروض، w: كل الكلمات} */
   groups(){
-    if (this._g) return this._g;
+    const fam = Words.groups().map(g => g.w.join('|')), sig = fam.join('\n');
+    if (this._g && this._s === sig) return this._g;
+    this._s = sig;
     const g = [], at = {};
-    for (const line of SYN0.split('\n').concat(DICT0.split('\n').map(l => l.split(';')[0]))) {
+    for (const line of fam.concat(SYN0.split('\n'), DICT0.split('\n').map(l => l.split(';')[0]))) {
       const ws = line.split('|').map(x => x.trim()).filter(Boolean), ks = ws.map(nameKey).filter(Boolean); if (ks.length < 1) continue;
       const hit = ks.find(k => at[k]); let e = hit && at[hit];
       if (!e) { e = {n: ws[0], w: []}; g.push(e); }
       for (const k of ks) if (!at[k]) { at[k] = e; e.w.push(k); }
     }
-    return this._g = g.filter(e => e.w.length > 1);
+    this._at = at; return this._g = g.filter(e => e.w.length > 1);
   },
+  /* 2.2.0: كلمة ما لها قسم أو ترجمة تأخذها من بقية كلمات مجموعتها (حتى لو مفتاح الاقتراح موقف) */
+  via(k, fn){ this.groups(); const e = this._at[k]; if (e) for (const w of e.w) { const x = w !== k && fn(w); if (x) return x; } return ''; },
   /* المجموعة اللي فيها المكتوب: الكلمة كاملة، أو بدايتها من 3 أحرف */
   find(k){
     if (!this.on() || k.length < 2) return [];
@@ -4094,10 +4153,10 @@ function memMatches(text, max = 6){
   const hideAc = () => { ac.classList.add('hidden'); ac.innerHTML = ''; };
   const showAc = () => {
     clr.classList.toggle('hidden', !inp.value);
-    const res = memMatches(inp.value), spf = spellOn() ? spellGuess(inp.value).filter(g => !res.some(r => r.key === nameKey(g))) : [];
-    const syn = Syn.offer(inp.value, res).filter(x => !spf.some(g => nameKey(g) === nameKey(x.t)));
-    if (!res.length && !spf.length && !syn.length) { hideAc(); return; }
-    ac.innerHTML = spf.map(g => `<button type="button" data-spfix="${esc(g)}"><span class="ph">${icon('edit')}</span><span class="acn"><span translate="no">${esc(g)}</span><small>${tt('تصحيح الإملاء: المكتوب «' + esc(inp.value.trim()) + '»', 'Spelling fix: you typed "' + esc(inp.value.trim()) + '"')}</small></span><span class="acp" aria-hidden="true">${icon('check')}</span></button>`).join('') + (res.length ? acHead() + res.map(acBtn).join('') : '') + syn.map(x => `<button type="button" data-syn="${esc(x.t)}"><span class="ph">${icon('bag')}</span><span class="acn"><span translate="no">${esc(LANG === 'en' ? enFor(x.n) || x.n : x.n)}</span><small>${tt('اسم آخر لما كتبته', 'Another name for what you typed')}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`).join('');
+    const ab = Words.abFind(inp.value), res = memMatches(inp.value).filter(r => !ab || r.key !== nameKey(ab.n)), spf = !ab && spellOn() ? spellGuess(inp.value).filter(g => !res.some(r => r.key === nameKey(g))) : [];
+    const syn = Syn.offer(inp.value, res).filter(x => !spf.some(g => nameKey(g) === nameKey(x.t)) && !(ab && nameKey(ab.n) === nameKey(x.n)));
+    if (!ab && !res.length && !spf.length && !syn.length) { hideAc(); return; }
+    ac.innerHTML = (ab ? `<button type="button" data-syn="${esc(ab.t)}"><span class="ph">${icon('spark')}</span><span class="acn"><span translate="no">${esc(ab.t)}</span></span><span class="actag">${tt('اختصار', 'Shortcut')}</span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>` : '') + spf.map(g => `<button type="button" data-spfix="${esc(g)}"><span class="ph">${icon('edit')}</span><span class="acn"><span translate="no">${esc(g)}</span><small>${tt('تصحيح الإملاء: المكتوب «' + esc(inp.value.trim()) + '»', 'Spelling fix: you typed "' + esc(inp.value.trim()) + '"')}</small></span><span class="acp" aria-hidden="true">${icon('check')}</span></button>`).join('') + (res.length ? acHead() + res.map(acBtn).join('') : '') + syn.map(x => `<button type="button" data-syn="${esc(x.t)}"><span class="ph">${icon('bag')}</span><span class="acn"><span translate="no">${esc(LANG === 'en' ? enFor(x.n) || x.n : x.n)}</span><small>${tt('اسم آخر لما كتبته', 'Another name for what you typed')}</small></span><span class="acp" aria-hidden="true">${icon('plus')}</span></button>`).join('');
     ac.classList.remove('hidden'); fillImgs(ac);
   };
   inp.addEventListener('input', showAc);
@@ -4357,6 +4416,7 @@ function drawSettings(v){
       `<div class="srow sgw" translate="no">${sib('globe')}<span class="st">${tt('اللغة', 'Language')}</span><div class="fsseg lgseg" role="group" aria-label="${tt('اللغة', 'Language')}"><button type="button" data-lang="ar" class="${LANG === 'ar' ? 'on' : ''}">العربية</button><button type="button" data-lang="en" class="${LANG === 'en' ? 'on' : ''}">English</button></div></div>`,
       `<div class="srow">${sib('edit')}<span class="st">${tt('تصحيح الإملاء', 'Spelling fix')}<small>${tt('يقترح الاسم الصحيح أثناء الكتابة', 'Suggests the right name while you type')}</small></span><button type="button" role="switch" class="sw ${spellOn() ? 'on' : ''}" id="s-sp" aria-checked="${spellOn()}" aria-label="${tt('تصحيح الإملاء', 'Spelling fix')}"></button></div>`,
       `<div class="srow">${sib('search')}<span class="st">${tt('الكلمات المترادفة', 'Other names')}<small>${tt('مثل «بندورة» تقترح «طماطم»', 'Suggests the same item by its other names')}</small></span><button type="button" role="switch" class="sw ${Syn.on() ? 'on' : ''}" id="s-syn" aria-checked="${Syn.on()}" aria-label="${tt('الكلمات المترادفة', 'Other names')}"></button></div>`,
+      admin ? setRow('list', tt('مترادفاتي واختصاراتي', 'My other names and shortcuts'), {href: '#/words'}) : '',
       cloud && admin ? pushRow() : ''
     ])}
     ${!fbCfg() ? `<div class="card"><h3>المزامنة بين أجهزة العائلة</h3><p>لم تُفعّل بعد. البيانات الآن محفوظة في هذا الجهاز فقط، وستُنقل تلقائياً عند التفعيل.</p></div>` : ''}
@@ -4643,6 +4703,72 @@ function dictDialog(key, preset = ''){
     };
   });
 }
+/* ===== المترادفات والاختصارات (2.2.0) ===== */
+function drawWords(v){
+  const ab = S.wtab === 'ab', G = Words.groups(), A = Words.abbrs();
+  v.innerHTML = `<div class="topbar"><a class="iconbtn" href="#/set" aria-label="${tt('رجوع', 'Back')}">${icon('back')}</a><h1 class="h1" style="flex:1">${tt('مترادفاتي واختصاراتي', 'My other names and shortcuts')}</h1></div>
+    <div class="seg" role="group"><button type="button" data-wt="syn" class="${ab ? '' : 'on'}" aria-pressed="${!ab}">${tt('المترادفات', 'Other names')}</button><button type="button" data-wt="ab" class="${ab ? 'on' : ''}" aria-pressed="${ab}">${tt('الاختصارات', 'Shortcuts')}</button></div>
+    <p class="dhint">${ab ? tt('اكتب الاختصار في خانة الإضافة، ويظهر الاسم الكامل كاقتراح. تعمل على أجهزة العائلة كلها.', 'Type a shortcut in the add box and the full name shows as a suggestion. Works on all family devices.') : tt('كل بطاقة أسماء مختلفة لغرض واحد. الكلمة الأولى هي الاسم الذي يُقترح. تعمل على أجهزة العائلة كلها.', 'Each card holds different names for one item. The first word is the name that is suggested. Works on all family devices.')}</p>
+    ${ab ? `<div class="card"><ul class="list">${A.length ? A.map(a => `<li><button class="cbtn" type="button" data-aedit="${esc(a.key)}"><span class="t"><span translate="no">${esc(a.k)}</span><small translate="no">${esc(a.n)}</small></span></button><button class="iconbtn" type="button" data-adel="${esc(a.key)}" aria-label="${tt('حذف', 'Delete')}">${icon('trash')}</button></li>`).join('') : `<li><span class="t" style="color:var(--muted)">${tt('لا توجد اختصارات بعد.', 'No shortcuts yet.')}</span></li>`}</ul></div>
+    <button class="btn wide" type="button" id="w-ab" style="margin-top:14px">${icon('plus')}${tt('اختصار جديد', 'New shortcut')}</button>`
+    : `${G.map(g => `<div class="card wgrp"><div class="wch">${g.w.map((w, i) => `<span class="wchip ${i ? '' : 'f'}"><span translate="no">${esc(w)}</span><button type="button" data-wdel="${esc(g.id)}" data-i="${i}" aria-label="${tt('حذف', 'Delete')} ${esc(w)}">${icon('x')}</button></span>`).join('')}<button type="button" class="wadd" data-wadd="${esc(g.id)}">${icon('plus')}${tt('كلمة', 'Word')}</button></div></div>`).join('') || `<div class="card"><p>${tt('لا توجد مترادفات مضافة بعد.', 'No names added yet.')}</p></div>`}
+    <button class="btn wide" type="button" id="w-new" style="margin-top:14px">${icon('plus')}${tt('مجموعة جديدة', 'New group')}</button>`}`;
+  $$('[data-wt]', v).forEach(b => b.onclick = () => { S.wtab = b.dataset.wt; render(); });
+  $$('[data-wadd]', v).forEach(b => b.onclick = () => wordsDialog(b.dataset.wadd));
+  $$('[data-wdel]', v).forEach(b => b.onclick = () => {
+    const id = b.dataset.wdel, g = Words.groups().find(x => x.id === id); if (!g) return;
+    const old = clone(obj(D('set')).syn[id]), w = g.w[Number(b.dataset.i)], left = g.w.filter(x => x !== w);
+    put('set/syn/' + id, left.length > 1 ? {w: left.join('|'), at: g.at} : null);
+    toast(left.length > 1 ? tt(`حُذفت «${w}».`, `"${w}" deleted.`) : tt('حُذفت المجموعة.', 'Group deleted.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('set/syn/' + id, old)});
+  });
+  $$('[data-aedit]', v).forEach(b => b.onclick = () => abbrDialog(b.dataset.aedit));
+  $$('[data-adel]', v).forEach(b => b.onclick = () => {
+    const k = b.dataset.adel, old = clone(obj(D('set')).abbr[k]);
+    put('set/abbr/' + k, null); toast(tt('حُذف الاختصار.', 'Shortcut deleted.'), 5000, {label: tt('تراجع', 'Undo'), fn: () => put('set/abbr/' + k, old)});
+  });
+  const nw = $('#w-new'), na = $('#w-ab'); if (nw) nw.onclick = () => wordsDialog(''); if (na) na.onclick = () => abbrDialog('');
+}
+/* رسالة الخطأ تحت الخانة وتبقى لين يعدّل المكتوب */
+function fieldErr(inp, el, msg){ el.textContent = msg; el.classList.toggle('hidden', !msg); if (msg) { inp.focus(); inp.addEventListener('input', () => el.classList.add('hidden'), {once: true}); } return !!msg; }
+function wordsDialog(id){
+  const g = id && Words.groups().find(x => x.id === id);
+  modal(`<h2>${g ? tt(`كلمة أخرى لـ«<span translate="no">${esc(g.w[0])}</span>»`, `Another name for "<span translate="no">${esc(g.w[0])}</span>"`) : tt('مجموعة جديدة', 'New group')}</h2>
+    <label class="fl" for="wd-w">${g ? tt('الكلمة', 'Word') : tt('الكلمات', 'Words')}</label><input class="inp" id="wd-w" maxlength="200" enterkeyhint="done" placeholder="${g ? tt('مثلاً: بندورة', 'e.g. بندورة') : tt('مثلاً: طماطم، بندورة، قوطة', 'e.g. طماطم، بندورة')}" autocomplete="off" translate="no">
+    <p class="ferr hidden" id="wd-e" role="alert"></p>
+    <p class="fhint">${g ? tt('لأكثر من كلمة ضع فاصلة بينها.', 'For more than one word, put a comma between them.') : tt('ضع فاصلة بين الكلمات. الكلمة الأولى هي الاسم الذي يُقترح.', 'Put a comma between the words. The first word is the name that is suggested.')}</p>
+    <div class="acts"><button class="btn primary" id="wd-ok">${tt('إضافة', 'Add')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    const inp = $('#wd-w', s); setTimeout(() => inp.focus(), 60);
+    const ok = () => {
+      const cur = g ? Words.groups().find(x => x.id === id) || g : null, have = new Set((cur ? cur.w : []).map(nameKey)), all = Words.split(inp.value), ws = all.filter(w => !have.has(nameKey(w)));
+      const hit = ws.map(w => [w, Words.owner(w, id)]).find(x => x[1]);
+      if (fieldErr(inp, $('#wd-e', s), !all.length ? tt('اكتب الكلمة أولاً.', 'Type the word first.') : !ws.length ? tt('الكلمة موجودة في هذه المجموعة.', 'This word is already in the group.') : hit ? tt(`«${hit[0]}» موجودة في مجموعة «${hit[1].w[0]}».`, `"${hit[0]}" is already in the group "${hit[1].w[0]}".`) : !g && ws.length < 2 ? tt('اكتب كلمتين على الأقل، وبينهما فاصلة.', 'Type at least two words with a comma between them.') : '')) return;
+      const full = (cur ? cur.w : []).concat(ws); if (fieldErr(inp, $('#wd-e', s), full.length > 20 ? tt('الحد 20 كلمة في المجموعة.', 'The limit is 20 words per group.') : '')) return;
+      put('set/syn/' + (id || 'w' + uid(8)), {w: full.join('|'), at: cur ? cur.at : now()});
+      close(); toast(g ? tt('أُضيفت الكلمة.', 'Word added.') : tt('أُضيفت المجموعة.', 'Group added.'));
+    };
+    $('#wd-ok', s).onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ok(); } });
+  });
+}
+function abbrDialog(key){
+  const x = Words.abbrs().find(a => a.key === key), isNew = !x;
+  modal(`<h2>${isNew ? tt('اختصار جديد', 'New shortcut') : tt('تعديل الاختصار', 'Edit shortcut')}</h2>
+    <label class="fl" for="ad-k">${tt('الاختصار', 'Shortcut')}</label><input class="inp" id="ad-k" maxlength="20" value="${esc(x ? x.k : '')}" placeholder="${tt('مثلاً: جمم', 'e.g. جمم')}" autocomplete="off" translate="no"><p class="ferr hidden" id="ad-ke" role="alert"></p>
+    <label class="fl" for="ad-n">${tt('الاسم الكامل', 'Full name')}</label><input class="inp" id="ad-n" maxlength="80" value="${esc(x ? x.n : '')}" placeholder="${tt('مثلاً: جبن مبشور مكسيكي', 'e.g. جبن مبشور مكسيكي')}" autocomplete="off" translate="no"><p class="ferr hidden" id="ad-ne" role="alert"></p><div id="ad-ac"></div>
+    <div class="acts"><button class="btn primary" id="ad-ok">${isNew ? tt('إضافة', 'Add') : tt('حفظ', 'Save')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
+    const ki = $('#ad-k', s), ni = $('#ad-n', s), ac = $('#ad-ac', s), pool = memPool(); let res = [];
+    if (isNew) setTimeout(() => ki.focus(), 60);
+    ni.addEventListener('input', () => { res = nameMatches(ni.value, pool); ac.innerHTML = nameSugg(res); });
+    ac.addEventListener('mousedown', e => e.preventDefault());
+    ac.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; ni.value = res[Number(b.dataset.s)].n; ac.innerHTML = ''; });
+    $('#ad-ok', s).onclick = () => {
+      const k = clean(ki.value, 20), ak = Words.abKey(k), n = clean(ni.value, 80), dup = Words.abbrs().find(a => a.key === ak && a.key !== key);
+      if (fieldErr(ki, $('#ad-ke', s), ak.length < 2 ? tt('اكتب حرفين على الأقل.', 'Type at least two letters.') : dup ? tt(`هذا الاختصار مستخدم لـ«${dup.n}».`, `This shortcut is used for "${dup.n}".`) : '')) return;
+      if (fieldErr(ni, $('#ad-ne', s), !nameKey(n) ? tt('اكتب الاسم الكامل.', 'Type the full name.') : '')) return;
+      const map = {['set/abbr/' + ak]: {k, n, at: now()}}; if (key && key !== ak) map['set/abbr/' + key] = null;
+      putMany(map); close(); toast(isNew ? tt('أُضيف الاختصار.', 'Shortcut added.') : tt('حُفظ الاختصار.', 'Shortcut saved.'));
+    };
+  });
+}
 /* ===== ذاكرة الأغراض ===== */
 function drawMem(v){
   const all = Object.entries(mem()).filter(([, m]) => m && typeof m.n === 'string').sort((a, b) => (Number(b[1].u) || 0) - (Number(a[1].u) || 0) || a[1].n.localeCompare(b[1].n, 'ar'));
@@ -4710,7 +4836,7 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>Your family's other names: in Settings, "This device", "My other names and shortcuts", an admin can add groups. Tap "New group" and type the words with a comma between them, like طماطم، بندورة. The first word (in lime) is the name that is suggested. "Word" adds to a group, and X deletes a word. Works on all family devices.</li><li>Shortcuts: on the same page, under "Shortcuts", an admin can set short letters for a long name, like جمم for جبن مبشور مكسيكي. Type the shortcut in the add box and the full name shows with a "Shortcut" tag: tap it to add it. A quantity before it works too, like "2 جمم". Admins add and edit shortcuts, and the whole family can use them.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. It stays at the top while you scroll through the section. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
@@ -4740,7 +4866,7 @@ function drawGuide(v){
   <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
   <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>مترادفات العائلة: من «الإعدادات» ثم «هذا الجهاز» ثم «مترادفاتي واختصاراتي»، يضيف المشرف مجموعات من عنده. اضغط «مجموعة جديدة» واكتب الكلمات وبينها فاصلة، مثل «طماطم، بندورة، قوطة». الكلمة الأولى (بالليموني) هي الاسم الذي يُقترح. «كلمة» تضيف إلى المجموعة، وعلامة X تحذف الكلمة. وتعمل على أجهزة العائلة كلها.</li><li>الاختصارات: من الصفحة نفسها ثم «الاختصارات»، يضيف المشرف حروفاً قصيرة لاسم طويل، مثل «جمم» لـ«جبن مبشور مكسيكي». اكتب «جمم» أو «ج م م» في خانة الإضافة، فيظهر الاسم الكامل وعليه «اختصار»، واضغطه لإضافته. والكمية قبله تعمل، مثل «2 جمم». المشرف يضيف الاختصارات ويعدّلها، ويستفيد منها كل أفراد العائلة.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم بخط عريض، وبجانبه عدد أغراضه، ويبقى ثابتاً في الأعلى أثناء التمرير داخل القسم. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الأغراض السابقة</h3><ul><li>من زر النقاط الثلاث (⋯) بجانب خانة الإضافة اختر «الأغراض السابقة»، أو من الرابط في رسالة «القائمة فارغة». تظهر كل الأغراض التي أُضيفت من قبل، مرتبة بالأقسام، وتحت كل قسم الأكثر طلباً أولاً.</li><li>اضغط على الأغراض التي تحتاجها لاختيارها، ثم زر «إضافة (العدد)» في الأسفل لإضافتها كلها دفعة واحدة إلى قائمة البيت. تتحدث القائمة تلقائياً مع كل غرض جديد، وتتزامن بين الأجهزة.</li><li>الغرض الموجود في القائمة الآن يظهر بعلامة «في القائمة» ولا يُختار. للبحث اكتب في الحقل أعلى الصفحة. لتعديل غرض أو حذفه استخدم «الإعدادات» ثم «ذاكرة الأغراض».</li></ul>
     <h3>العمالة والتموين</h3><ul><li>الغرض المكرر (بيت وعمالة) يظهر تحت أول غرض بنفس الاسم داخل القسم.</li><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «مسح أغراض التموين»، ويمكنه «تراجع» من الرسالة.</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
@@ -4757,7 +4883,7 @@ function drawGuide(v){
     <h3>تصحيح الإملاء</h3><ul><li>من «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «تصحيح الإملاء». يبدأ متوقفاً ويخص هذا الجهاز فقط. إذا شغّلته، يعمل مثل التصحيح التلقائي في الجوال: أثناء الكتابة، إذا كان الاسم قريباً من غرض معروف (من القاموس المدمج أو كلماتكم في القاموس أو الأغراض التي أضفتموها قبل)، يظهر الاسم الصحيح كاقتراح تحت خانة الإضافة، حتى للخطأ الجديد (مثل مقسماط بدل بقسماط). وإذا كانت كلمة واحدة فقط خطأ، تُصحّح هي وحدها. والاسم الأقصر من 4 أحرف، والاسم المعروف أصلاً، لا يُصحّحان. اضغط الاقتراح ليوضع في الخانة وتعدّله قبل الإضافة، وإذا ضغطت زر الإدخال بدون اختياره يُضاف المكتوب كما هو. أما الكتابات الخاطئة الشائعة المعروفة (مثل تقسماط وبكين بودر) فتُبدّل عند الإضافة وتظهر رسالة «صُحح إلى…» مع زر «تراجع»، ونفس الشيء لها عند لصق قائمة أو قراءة صورة. والكتابات المقبولة (مثل بيكنج وبيكنق) لا تتغير.</li><li>الكلمة بين القوسين جزء من الاسم: «سكر (بني)» غرض مختلف عن «سكر»، ويمكن أن يكونا في القائمة معاً.</li></ul>
     <h3>ذاكرة الأغراض</h3><ul><li>من «الإعدادات» ثم «ذاكرة الأغراض» (للمشرف): بحث، وتعديل اسم الغرض المحفوظ وقسمه واسمه الإنجليزي وصورته، وحذفه، أو «مسح الذاكرة كلها». ومع كل حذف زر «تراجع».</li></ul>
     ${S.isP ? `<h3>السجل (جهاز الأسعار فقط)</h3><ul><li>لإلغاء جهاز الأسعار: اضغط رقم الإصدار في أسفل الإعدادات خمس مرات (ببطء، ضغطة كل نصف ثانية)، ثم «إلغاء جهاز الأسعار». الفواتير تبقى محفوظة.</li><li>تبويب «السجل» فيه مصروف الشهر والفرق عن الشهر السابق. المبالغ بالدينار الكويتي (K.D). تنقّل بين الشهور بالسهمين بجانب اسم الشهر، أو اضغط على عمود الشهر في «آخر 6 شهور».</li><li>لإضافة فاتورة ثلاثة أزرار تحت المبلغ: «تصوير فاتورة» بالكاميرا، و«من الصور» لصورة محفوظة، و«يدوياً» للكتابة بدون صورة.</li><li>تحته المصروف حسب المحل، وحسب القسم في دائرة («كل الأقسام» يعرض التفاصيل). اضغط على أي قسم لترى أغراضه في ذلك الشهر وأسعارها، واضغط على الغرض لتفتح فاتورته، وأكثر الأغراض صرفاً، وفواتير الشهر.</li><li>في نافذة الفاتورة كل غرض في سطر واحد، اضغط عليه لتعديل اسمه وسعره وقسمه أو حذفه، ثم اضغط «تم». أثناء كتابة الاسم تظهر اقتراحات من الأغراض السابقة مع أقسامها. تغيير اسم الغرض يعيد تصنيفه، والقسم الذي تختاره بنفسك يتذكره التطبيق لنفس الاسم في الفواتير القادمة.</li><li>«تصوير فاتورة» يقرأ الفاتورة ثم يراجعها بنفسه مع الصورة: يصحّح الأسطر الخطأ، ويبحث عن الناقص، ويقارن مجموع الأسطر بالإجمالي. ما بقي غير مؤكد يظهر في مربع أحمر وبإطار أحمر على السطر، مع زر «النتيجة صحيحة». وإذا لم تكتمل المراجعة يظهر زر «إعادة التحقق».</li><li>بجانب كل فاتورة علامة «تم التحقق» أو «للمراجعة».</li><li>صورة الفاتورة تُحفظ معها، وتكبر بالضغط عليها، وتُحذف تلقائياً بعد سنة من تاريخ الفاتورة. أرقام الفاتورة تبقى.</li></ul>` : ''}
-    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الكيلو أو اللتر أو الحبة محسوباً. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للوحدة للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم. تحت كل منتج جدول صغير: «الحجم»، و«دفعت»، وسعر الوحدة، والسطر الأخضر هو الأرخص، ومعه اسم المحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف تبدأ برسم «المصروف كل شهر»: ما دفعته لهذا الصنف في كل شهر من آخر 6 شهور، وتحته المتوسط الشهري. ثم سعر الوحدة عبر الشهور، وتحته أقل وأعلى سعر للمنتج مع المحل والتاريخ، ثم أرخص محل لكل منتج بالأخضر، وكل مرات الشراء. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع سعر الوحدة.</li></ul>` : ''}
+    ${S.isP ? `<h3>تقرير الأسعار (جهاز الأسعار فقط)</h3><ul><li>في نافذة الفاتورة اضغط على السطر لترى خاناته: «الصنف العام» (مثل «حليب»، ليجمع الأنواع والمحلات المختلفة في صفحة واحدة)، و«المنتج» (الماركة والنوع بدون الحجم، مثل «حليب المراعي كامل الدسم»، والمقارنة والتوفير بين المنتج نفسه فقط)، والسعر وهو سعر السطر كاملاً، و«العدد» بزرّي + و−، و«حجم الحبة» بالرقم ثم الوحدة (كيلو، جرام، لتر، مل، حبة)، و«في الربطة» (مثل 4 لكرتون 4 × 1 لتر)، و«جملة» أو «مفرد». المناديل ولفائف المطبخ تُحسب بالعلبة أو اللفافة، لا بعدد الأوراق. تحتها يظهر سعر الحبة الواحدة بحجمها محسوباً، أو سعر الكيلو لما يُباع بالوزن. يقرأ Gemini هذه الخانات من صورة الفاتورة، وما تصحّحه يتذكره التطبيق لنفس الاسم.</li><li>في «السجل» قسم «الأسعار»: ابحث باسم الصنف، أو اضغط أحد الأصناف التي يمكن توفيرها، أو «تقرير الأسعار كامل».</li><li>التقرير يرتّب المنتجات من الأكثر توفيراً: يقارن ما دفعته بأرخص سعر للمنتج نفسه في آخر 3 شهور، من أي محل وبأي حجم، والفرق الأقل من 5% لا يُحسب. تحت كل منتج جدول صغير: «الحجم»، و«دفعت»، و«بأرخص سعر» وهو ما كنت ستدفعه على نفس الكمية، والسطر الأخضر هو الشراء الأرخص، ومعه اسم المحل. غيّر الفترة أو المحل من الأعلى.</li><li>صفحة الصنف تبدأ برسم «المصروف كل شهر»: ما دفعته لهذا الصنف في كل شهر من آخر 6 شهور، وتحته المتوسط الشهري. ثم بطاقة خضراء تقول من أين الأرخص، وسعر الحبة بحجمها، وكم يوفّر لك على نفس الكمية. وإذا كان الفرق أقل من 5% تكتب «السعر متقارب». ثم سعر الحبة عبر الشهور، وتحته أقل وأعلى سعر مع المحل والتاريخ، ثم «أرخص محل» وعلى كل سطر «الأرخص» أو «السعر متقارب» أو «أغلى بـ»، وكل مرات الشراء. ما يُباع بالوزن يظهر بسعر الكيلو. عند النزول في الصفحة يبقى في الأعلى شريط أخضر فيه زر الرجوع واسم الصنف وآخر سعر. «زاد» أو «نقص» يقارن بآخر مرة اشتريت فيها المنتج نفسه. اضغط على أي شراء لتفتح فاتورته.</li><li>في القائمة، إذا كان المنتج نفسه أرخص في محل غير المحل المختار يظهر تحته «أرخص في» مع اسم المحل وكم يوفّر لك. ولا يظهر إذا كان الفرق أقل من 5%.</li></ul>` : ''}
     <h3>حجم الخط</h3><ul><li>من «الإعدادات» ثم «حجم الخط»، أو من أعلى وضع التسوق: عادي، أو كبير، أو كبير جداً. الاختيار لهذا الجهاز فقط، ووضع التسوق أكبر دائماً.</li></ul>
     <h3>الترتيب</h3><ul><li>القوائم (من نافذة القوائم) والمحلات وأقسام كل محل تُرتّب بالسحب: ثبّت إصبعك على ≡ لحظة ثم اسحب. بعد النقل يظهر زر «تراجع» لثوانٍ.</li></ul>
     <h3>قد تحتاج</h3><ul><li>التطبيق يتعلم كل كم يوم تشترون الغرض، ويقترحه عندما يقترب موعده. X يخفي الاقتراح مؤقتاً.</li></ul>
@@ -5011,7 +5137,7 @@ function drawPrices(v){
     const k = nameKey(q.value); if (!k) { res.innerHTML = ''; return; }
     const seen = new Set(), out = [];
     for (const o of PR.all()) if (!seen.has(o.gk) && (o.gk.includes(k) || [...o.names].some(n => n.includes(k)))) { seen.add(o.gk); out.push(o); }
-    res.innerHTML = out.length ? out.slice(0, 8).map(o => { const b = o.buys[0], np = new Set(o.buys.map(x => x.pk)).size; return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.n)}</span><small>${np > 1 ? esc(prodsAr(np)) + ' · ' : ''}آخر سعر في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv flip">${icon('back')}</span></button>`; }).join('') : '<p>لا توجد نتائج.</p>';
+    res.innerHTML = out.length ? out.slice(0, 8).map(o => { const b = o.buys[0], np = new Set(o.buys.map(x => x.pk)).size; return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.n)}</span><small>${np > 1 ? esc(prodsAr(np)) + ' · ' : ''}آخر سعر في ${esc(b.s)}: ${bd3(pcPrice(b))} ${esc(pcPer(b.x))}</small></span><span class="pv flip">${icon('back')}</span></button>`; }).join('') : '<p>لا توجد نتائج.</p>';
     wirePg(res);
   };
   q.addEventListener('input', search);
@@ -5090,14 +5216,29 @@ function buyLabel(x){
   if (!sz) return q !== 1 ? 'العدد ' + fmtN(q) : '';
   return q !== 1 ? sz + ' × ' + fmtN(q) : sz;
 }
-/* سعر الوحدة تحت خانات السطر */
+/* 2.2.0: المعروض سعر الحبة بحجمها، والمبيع بالوزن بسعر الكيلو. سعر الوحدة (up) للمقارنة فقط ولا يُعرض */
+const isLoose = x => x.u === 'kg' && Number(x.z) === 1 && !(Number(x.b) > 1);
+const pcSize = x => isLoose(x) ? 1 : (sizeBase(x) || 1);
+function pcName(x){
+  if (isLoose(x)) return 'الكيلو';
+  const u = UNITS[x.u], z = Number(x.z) || 0; if (!u || !z || (x.u === 'pc' && z === 1)) return 'الحبة';
+  return (x.u === 'pc' ? 'العبوة ' : 'الحبة ') + fmtN(z) + ' ' + u[0];
+}
+const pcPer = x => pcName(x).replace(/^ال/, 'لل');
+const pcPrice = b => b.up * pcSize(b.x);
+const bd3 = n => `<bdi dir="ltr">${(Number(n) || 0).toFixed(3)}</bdi>`;
+/* الفرق أقل من 5%: «السعر متقارب» بدون حكم */
+const priceNear = (lo, b) => b.up < lo.up * 1.05 - 1e-9;
+/* فرق السعر بالفلوس: للحبة إذا الحجم نفسه، وإلا على كمية الحجم الأكبر */
+function priceGap(lo, b){
+  const a = pcSize(lo.x), z = pcSize(b.x), same = Math.abs(a - z) < 1e-9;
+  return {d: (b.up - lo.up) * Math.max(a, z), t: same ? 'في ' + pcName(b.x).split(' ')[0] : 'على نفس الكمية', same};
+}
+/* سعر الحبة تحت خانات السطر */
 function calcTxt(x){
   if (!(Number(x.p) > 0)) return '';
-  const m = lineAmt(x), n = (Number(x.q) > 0 ? Number(x.q) : 1) * (Number(x.b) > 1 ? Number(x.b) : 1), out = [];
-  const v = n => `<bdi dir="ltr">${n.toFixed(3)}</bdi>`;
-  if (m.d !== 'p') { const small = sizeBase(x) < 0.25; out.push((m.d === 'm' ? (small ? 'سعر 100 جرام' : 'سعر الكيلو') : (small ? 'سعر 100 مل' : 'سعر اللتر')) + ' ' + v(x.p / m.a * (small ? 0.1 : 1))); if (n > 1 && n % 1 === 0) out.push('سعر الحبة ' + v(x.p / n)); }
-  else out.push('سعر الحبة ' + v(x.p / m.a));
-  return out.join(' · ') + ' · ' + (isBulk(x) ? 'جملة' : 'مفرد');
+  const m = lineAmt(x);
+  return `سعر ${pcName(x)} ${bd3(x.p / m.a * pcSize(x))} · ${isBulk(x) ? 'جملة' : 'مفرد'}`;
 }
 /* الاسم العام والحجم المختاران يدوياً لكل اسم (gm وقت التعديل، والأحدث يفوز) */
 function gMemo(){
@@ -5119,21 +5260,17 @@ const PR = {
       const gn = clean(x.g || '', 60) || x.n, gk = nameKey(gn); if (!gk) continue;
       const m = lineAmt(x); if (!(m.a > 0)) continue;
       const key = gk + '|' + m.d;
-      const o = g[key] = g[key] || {key, gk, d: m.d, buys: [], names: new Set(), maxS: 0};
+      const o = g[key] = g[key] || {key, gk, d: m.d, buys: [], names: new Set()};
       /* المنتج (1.7.1): الماركة والنوع. المقارنة والتوفير بين نفس المنتج بس، وبدونه اسم السطر */
       const pn = clean(x.pd || '', 80) || x.n, pk = nameKey(pn) || nameKey(x.n);
       o.buys.push({r, x, s: r.s || 'غير محدد', at: r.at, p: x.p, a: m.a, up: x.p / m.a, j: isBulk(x), pn, pk});
-      o.names.add(nameKey(x.n)); o.names.add(pk); o.maxS = Math.max(o.maxS, sizeBase(x));
+      o.names.add(nameKey(x.n)); o.names.add(pk);
     }
     const list = Object.values(g), dims = {};
     for (const o of list) dims[o.gk] = (dims[o.gk] || 0) + 1;
     for (const o of list) {
       o.buys.sort((a, b) => b.at - a.at);
       const nb = o.buys[0].x; o.n = clean(nb.g || '', 60) || nb.n;
-      const small = o.d !== 'p' && o.maxS > 0 && o.maxS < 0.25;
-      o.f = small ? 0.1 : 1;
-      o.per = o.d === 'm' ? (small ? 'لكل 100 جرام' : 'للكيلو') : o.d === 'v' ? (small ? 'لكل 100 مل' : 'للتر') : 'للحبة';
-      o.uw = o.d === 'm' ? (small ? '100 جرام' : 'الكيلو') : o.d === 'v' ? (small ? '100 مل' : 'اللتر') : 'الحبة';
       o.label = o.n + (dims[o.gk] > 1 ? (o.d === 'm' ? ' (بالوزن)' : o.d === 'v' ? ' (بالحجم)' : ' (بالحبة)') : '');
     }
     this._a = list; this._v = v; return list;
@@ -5153,7 +5290,7 @@ const PR = {
     const P = {}; let save = 0;
     for (const b of inP) {
       const bb = bestP[b.pk]; if (!bb) continue;
-      const d = b.p - b.a * bb.up; if (!(d > 0.0005)) continue;
+      const d = b.p - b.a * bb.up; if (!(d > 0.0005) || priceNear(bb, b)) continue;
       save += d;
       const e = P[b.pk] = P[b.pk] || {pk: b.pk, n: b.pn, best: bb, save: 0, paid: 0, rows: []};
       e.save += d; e.paid += b.p; e.rows.push(b);
@@ -5174,13 +5311,13 @@ const PR = {
     one.sort(byN); none.sort(byN);
     return {main, one, none, total: r3(total)};
   },
-  /* التوفير جدول صغير (1.7.2): الحجم، ودفعت، وسعر الوحدة، والأرخص بالأخضر */
+  /* التوفير جدول صغير (1.7.2): الحجم، ودفعت، ونفس الكمية بالأرخص، ثم الشراء الأرخص بالأخضر */
   tip(o, p){
-    const b = p.best, v = n => `<bdi dir="ltr">${Number(n).toFixed(3)}</bdi>`, lab = x => buyLabel(x.x) || 'حبة';
+    const b = p.best, lab = x => buyLabel(x.x) || 'حبة';
     const seen = new Set(), rows = p.rows.slice().sort((x, y) => y.up - x.up).filter(x => { const k = [x.s, lab(x), x.p].join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3).concat(b);
     const many = new Set(rows.map(x => x.s)).size > 1;
-    const tr = x => `<span class="${x === b ? 'g' : ''}"><span>${esc(lab(x))}${many ? `<small>${esc(x.s)}</small>` : ''}</span><span>${v(x.p)}</span><span>${v(x.up * o.f)}</span></span>`;
-    return `<span class="stb"><span class="h"><span>الحجم</span><span>دفعت</span><span>${o.uw}</span></span>${rows.map(tr).join('')}</span>${many ? '' : `<small>${esc(b.s)}</small>`}`;
+    const tr = x => `<span class="${x === b ? 'g' : ''}"><span>${esc(lab(x))}${many ? `<small>${esc(x.s)}</small>` : ''}</span><span>${bd3(x.p)}</span><span>${x === b ? 'الأرخص' : bd3(x.a * b.up)}</span></span>`;
+    return `<span class="stb"><span class="h"><span>الحجم</span><span>دفعت</span><span>بأرخص سعر</span></span>${rows.map(tr).join('')}</span>${many ? '' : `<small>${esc(b.s)}</small>`}`;
   },
   /* تلميح القائمة: لو الغرض أرخص في محل غير المحل المختار */
   hint(n){
@@ -5190,9 +5327,10 @@ const PR = {
     /* نفس المنتج بس: أرخص سعر في المحل المختار مقابل أرخص سعر في محل ثاني (1.7.1) */
     const from = now() - 92 * DAY, mp = {};
     for (const b of o.buys) { if (b.at < from) continue; const e = mp[b.pk] = mp[b.pk] || {best: null, cur: null}; if (!e.best || b.up < e.best.up) e.best = b; if (b.s === st.n && (!e.cur || b.up < e.cur.up)) e.cur = b; }
-    let h = null; for (const e of Object.values(mp)) if (e.cur && e.best && e.best.s !== st.n && e.cur.up > e.best.up * 1.0001 && (!h || e.cur.up - e.best.up > h.cur.up - h.best.up)) h = e;
+    let h = null; for (const e of Object.values(mp)) if (e.cur && e.best && e.best.s !== st.n && !priceNear(e.best, e.cur) && (!h || e.cur.up - e.best.up > h.cur.up - h.best.up)) h = e;
     if (!h) return '';
-    return `<span class="tag price good">أرخص في ${esc(h.best.s)}: <bdi dir="ltr">${(h.best.up * o.f).toFixed(3)}</bdi> ${o.per}</span>`;
+    const g = priceGap(h.best, h.cur);
+    return `<span class="tag price good"><span>أرخص في ${esc(h.best.s)}: أوفر لك بـ ${bd3(g.d)} ${g.t}</span></span>`;
   },
   /* اقتراحات الاسم العام: الأسماء العامة السابقة ثم ذاكرة الأغراض */
   gPool(){ const seen = new Set(), out = []; for (const o of this.all()) out.push({n: o.n}); for (const m of memPool()) out.push({n: m.n}); return out.filter(x => { const k = nameKey(x.n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); },
@@ -5239,7 +5377,7 @@ function wirePg(root){ $$('[data-pg]', root).forEach(b => b.onclick = () => goSu
 function prRow(e, sv){
   const {o, p} = e, b = o.buys[0];
   if (sv) return `<button type="button" class="prow sv" data-pg="${esc(o.gk)}"><span class="ph"><span class="pnm" translate="no">${esc(p.n)}</span><span class="save">وفّر <bdi dir="ltr">${p.save.toFixed(3)}</bdi></span></span>${PR.tip(o, p)}</button>`;
-  return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.label)}</span><small>آخر سعر في ${esc(b.s)}: <bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi> ${o.per}</small></span><span class="pv"><span class="flip">${icon('back')}</span></span></button>`;
+  return `<button type="button" class="prow" data-pg="${esc(o.gk)}"><span class="pn"><span translate="no">${esc(o.label)}</span><small>آخر سعر في ${esc(b.s)}: ${bd3(pcPrice(b))} ${esc(pcPer(b.x))}</small></span><span class="pv"><span class="flip">${icon('back')}</span></span></button>`;
 }
 const prodsAr = n => n === 2 ? 'منتجان' : n <= 10 ? n + ' منتجات' : n + ' منتجاً';
 function drawReport(v){
@@ -5251,9 +5389,9 @@ function drawReport(v){
   v.innerHTML = `<div class="topbar">${backBtn('#/prices')}<h1 class="h1" style="flex:1">تقرير الأسعار</h1></div>
     <div class="pfil"><button type="button" class="chip ${per === '3m' ? 'on' : ''}" data-per="3m">آخر 3 شهور</button>${ms.map(m => `<button type="button" class="chip ${String(per) === String(m) ? 'on' : ''}" data-per="${m}">${esc(monthName(m))}</button>`).join('')}</div>
     <div class="rsel pst"><select class="inp" id="pr-st" aria-label="المحل"><option value="">كل المحلات</option>${sts.map(x => `<option value="${esc(x)}" ${x === st ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${icon('down')}</div>
-    <div class="card"><h3>يمكن توفير <span class="save">${fmtKD(R.total)}</span></h3><p>${st ? 'من مشترياتك في ' + esc(st) + '، ' : ''}لو اشتريت كل منتج بأرخص سعر للوحدة دفعته له في آخر 3 شهور، من أرخص محل وبأوفر حجم. المقارنة بين المنتج نفسه فقط (الماركة والنوع).</p></div>
+    <div class="card"><h3>يمكن توفير <span class="save">${fmtKD(R.total)}</span></h3><p>${st ? 'من مشترياتك في ' + esc(st) + '، ' : ''}لو اشتريت نفس الكمية من كل منتج بأرخص سعر دفعته له في آخر 3 شهور. المقارنة بين المنتج نفسه فقط (الماركة والنوع)، والفرق الأقل من 5% لا يُحسب.</p></div>
     ${R.main.length ? `<div class="card">${rowsOf(R.main, true)}</div>` : ''}
-    ${R.none.length ? `<div class="card"><h3>اشتُريت بأرخص سعر</h3>${rowsOf(R.none)}</div>` : ''}
+    ${R.none.length ? `<div class="card"><h3>بأرخص سعر أو بسعر متقارب</h3>${rowsOf(R.none)}</div>` : ''}
     ${R.one.length ? `<div class="card"><h3>سعر من محل واحد فقط</h3>${rowsOf(R.one)}</div>` : ''}
     ${!R.main.length && !R.none.length && !R.one.length ? '<div class="card"><p>لا توجد مشتريات في هذه الفترة.</p></div>' : ''}`;
   $$('[data-back]', v).forEach(b => b.onclick = () => backTo(b.dataset.back));
@@ -5273,25 +5411,38 @@ function pSpendHtml(os){
     <div class="bars spb">${ms.map((m, i) => `<div class="b ${m === cur ? 'cur' : ''}" role="img" aria-label="${esc(monthName(m))}: ${fmtKD(v[i])}"><span>${v[i] ? v[i].toFixed(3) : ''}</span><i style="height:${Math.round(v[i] / mx * 100)}%"></i><span>${MONTHS[m % 12]}</span></div>`).join('')}</div>
     <p>المتوسط الشهري: <b>${fmtKD(tot / n)}</b></p></div>`;
 }
-/* 2.1.7: أقل وأعلى سعر للوحدة من كل المشتريات، لكل منتج لحاله (ما نقارن منتجين مختلفين) */
+/* 2.1.7: أقل وأعلى سعر من كل المشتريات، لكل منتج لحاله. 2.2.0: سعر الحبة، ومن الحجم الأكثر شراءً فقط */
 function hiloHtml(o){
   const P = {}; for (const b of o.buys) (P[b.pk] = P[b.pk] || []).push(b);
   const many = Object.keys(P).length > 1;
-  return Object.values(P).sort((a, b) => b.length - a.length).map(bs => {
+  return Object.values(P).sort((a, b) => b.length - a.length).map(all => {
+    const Z = {}; for (const b of all) (Z[pcSize(b.x).toFixed(4)] = Z[pcSize(b.x).toFixed(4)] || []).push(b);
+    const bs = Object.values(Z).sort((a, b) => b.length - a.length)[0];
     let lo = bs[0], hi = bs[0]; for (const b of bs) { if (b.up < lo.up) lo = b; if (b.up > hi.up) hi = b; }
-    if ((hi.up - lo.up) * o.f < 0.0005) return '';
-    const cell = (t, b) => `<span><small>${t} ${o.per}</small><b><bdi dir="ltr">${(b.up * o.f).toFixed(3)}</bdi></b><small>${esc(b.s)}</small><small>${esc(fmtDate(b.at))}</small></span>`;
+    if (pcPrice(hi) - pcPrice(lo) < 0.0005) return '';
+    const cell = (t, b) => `<span><small>${t} ${esc(pcPer(b.x))}</small><b>${bd3(pcPrice(b))}</b><small>${esc(b.s)}</small><small>${esc(fmtDate(b.at))}</small></span>`;
     return `${many ? `<div class="plbl" translate="no">${esc(bs[0].pn)}</div>` : ''}<div class="hilo">${cell('أقل سعر', lo)}${cell('أعلى سعر', hi)}</div>`;
   }).filter(Boolean).slice(0, 4).join('');
+}
+/* 2.2.0: بطاقة الحكم أول الصفحة. e = {n, b: كل المشتريات في الفترة، r: أرخص شراء لكل محل وحجم مرتبة} */
+function verdictHtml(e, many, old){
+  const nm = many ? `<span class="vp" translate="no">${esc(e.n)}</span>` : '';
+  const box = (t, b, x) => `<div class="card vcard"><small>${t}</small>${nm}<span class="vs"><span translate="no">${esc(b.s)}</span>، ${esc(pcName(b.x))}</span><b class="vv">${fmtKD(pcPrice(b))}</b><p>${x}</p></div>`;
+  const lo = e.r[0], rest = e.r.slice(1), far = rest.find(b => !priceNear(lo, b)), nr = rest.filter(b => priceNear(lo, b));
+  if (!rest.length) return box('آخر سعر', e.b[0], 'لا يوجد سعر من محل آخر أو حجم آخر للمقارنة بعد.');
+  const nrS = [...new Set(nr.map(b => b.s).filter(x => x !== lo.s))], nrT = nrS.length ? 'السعر متقارب في ' + esc(nrS.slice(0, 3).join('، ')) + '.' : '';
+  if (!far) return box('السعر متقارب', lo, nrT ? nrT + ' الفرق أقل من 5%.' : 'الفرق بين الأحجام أقل من 5%.');
+  const g = priceGap(lo, far), vs = far.s !== lo.s ? 'مقارنة بـ' + esc(far.s) + (g.same ? '' : ' (' + esc(pcName(far.x)) + ')') : 'مقارنة بـ«' + esc(pcName(far.x)) + '»';
+  return box(old ? 'الأرخص (كل المشتريات)' : 'الأرخص في آخر 3 شهور', lo, `أوفر لك بـ <b>${bd3(g.d)}</b> ${g.t} ${vs}.${nrT ? '<br>' + nrT : ''}`);
 }
 /* صفحة الصنف */
 function pItemHtml(o){
   const c = PR.calc(o, now() - 92 * DAY, now() + DAY, '');
-  const ux = up => `<bdi dir="ltr">${(up * o.f).toFixed(3)}</bdi>`;
-  /* متوسط سعر الوحدة كل شهر (آخر 6 شهور فيها شراء، خلال سنة) */
+  const b0 = o.buys[0], z0 = pcSize(b0.x);
+  /* متوسط السعر كل شهر (آخر 6 شهور فيها شراء، خلال سنة) على حجم آخر حبة، والأحجام الثانية تتحول له */
   const by = {};
   for (const b of o.buys) { if (b.at < now() - 365 * DAY) continue; const e = by[monthKey(b.at)] = by[monthKey(b.at)] || {p: 0, a: 0}; e.p += b.p; e.a += b.a; }
-  const pts = Object.keys(by).map(Number).sort((a, b) => a - b).slice(-6).map(m => ({m, v: by[m].p / by[m].a * o.f}));
+  const pts = Object.keys(by).map(Number).sort((a, b) => a - b).slice(-6).map(m => ({m, v: by[m].p / by[m].a * z0}));
   let chart = '';
   if (pts.length >= 2) {
     const W = 300, H = 80, n = pts.length, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
@@ -5299,26 +5450,39 @@ function pItemHtml(o){
     chart = `<div class="pchart"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="var(--line)"/><polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === n - 1 ? 4.5 : 3.5}" fill="var(--primary)"/>`).join('')}</svg>
       <div class="mx">${pts.map(p => `<span>${esc(MONTHS[p.m % 12])}<b>${p.v.toFixed(3)}</b></span>`).join('')}</div></div>`;
   }
-  const b0 = o.buys[0], b1 = o.buys.slice(1).find(b => b.pk === b0.pk);
-  let last = `آخر سعر ${ux(b0.up)} ${o.per}`;
-  if (b1) { const d = (b0.up - b1.up) * o.f; last += Math.abs(d) >= 0.0005 ? ` · ${d < 0 ? 'نقص' : 'زاد'} <bdi dir="ltr">${Math.abs(d).toFixed(3)}</bdi> عن المرة السابقة` : ' · مثل المرة السابقة'; }
+  const b1 = o.buys.slice(1).find(b => b.pk === b0.pk);
+  let last = `آخر سعر ${bd3(pcPrice(b0))} ${esc(pcPer(b0.x))}`;
+  if (b1) { const d = (b0.up - b1.up) * z0; last += Math.abs(d) >= 0.0005 ? ` · ${d < 0 ? 'نقص' : 'زاد'} ${bd3(Math.abs(d))} عن المرة السابقة` : ' · مثل المرة السابقة'; }
   /* أرخص محل: آخر 3 شهور، وإلا كل المشتريات */
   /* لكل منتج أرخص محل (1.7.1): ما نقارن منتجين مختلفين */
   const rec = o.buys.filter(b => b.at >= now() - 92 * DAY), old = !rec.length, PP = {};
-  for (const b of old ? o.buys : rec) { const e = PP[b.pk] = PP[b.pk] || {n: b.pn, k: 0, s: {}}; e.k++; if (!e.s[b.s] || b.up < e.s[b.s].up) e.s[b.s] = b; }
-  const plist = Object.values(PP).sort((a, b) => b.k - a.k);
+  for (const b of old ? o.buys : rec) { const e = PP[b.pk] = PP[b.pk] || {n: b.pn, b: [], s: {}}, k = b.s + '|' + pcSize(b.x).toFixed(4); e.b.push(b); if (!e.s[k] || b.up < e.s[k].up) e.s[k] = b; }
+  const plist = Object.values(PP).map(e => Object.assign(e, {r: Object.values(e.s).sort((a, b) => a.up - b.up)})).sort((a, b) => b.b.length - a.b.length);
+  const chip = (lo, b, n) => { if (n < 2) return ''; if (b === lo) return '<small class="pch g">الأرخص</small>'; if (priceNear(lo, b)) return '<small class="pch">السعر متقارب</small>'; const g = priceGap(lo, b); return `<small class="pch h">أغلى بـ ${bd3(g.d)}${g.same ? '' : ' على نفس الكمية'}</small>`; };
   const jt = b => `<span class="jt ${b.j ? 'j' : ''}">${b.j ? 'جملة' : 'مفرد'}</span>`;
-  return `<div class="card"><h3>سعر ${o.uw} عبر الشهور${o.label !== o.n ? `<small>${esc(o.label.slice(o.n.length).trim())}</small>` : ''}</h3>${chart}<p>${last}</p>${hiloHtml(o)}</div>
-    <div class="card"><h3>أرخص محل<small>${o.per}، ${old ? 'كل المشتريات' : 'آخر 3 شهور'}</small></h3>${plist.map(e => { const sts = Object.values(e.s).sort((a, b) => a.up - b.up); return (plist.length > 1 ? `<div class="plbl" translate="no">${esc(e.n)}</div>` : '') + sts.map((b, i) => `<div class="prow ${i === 0 && sts.length > 1 ? 'good' : ''}"><span class="pn"><span>${esc(b.s)}${jt(b)}</span><small>${esc([buyLabel(b.x), fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b>${ux(b.up)}</b>${i === 0 && sts.length > 1 ? '<small>الأرخص</small>' : ''}</span></div>`).join(''); }).join('')}</div>
-    <div class="card"><h3>مرات الشراء<small>${esc(timesAr(o.buys.length))}</small></h3>${o.buys.slice(0, 40).map(b => `<button type="button" class="prow" data-prc="${esc(b.r.id)}"><span class="pn"><span translate="no">${esc(b.x.n)}${jt(b)}</span><small>${esc([buyLabel(b.x), b.s, fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b><bdi dir="ltr">${b.p.toFixed(3)}</bdi></b><small>${ux(b.up)} ${o.per}</small></span></button>`).join('')}</div>`;
+  return [verdictHtml(plist[0], plist.length > 1, old), `<div class="card"><h3>سعر ${esc(pcName(b0.x))} عبر الشهور${o.label !== o.n ? `<small>${esc(o.label.slice(o.n.length).trim())}</small>` : ''}</h3>${chart}<p>${last}</p>${hiloHtml(o)}</div>
+    <div class="card"><h3>أرخص محل<small>${old ? 'كل المشتريات' : 'آخر 3 شهور'}</small></h3>${plist.map(e => (plist.length > 1 ? `<div class="plbl" translate="no">${esc(e.n)}</div>` : '') + e.r.map((b, i) => `<div class="prow ${i === 0 && e.r.length > 1 ? 'good' : ''}"><span class="pn"><span>${esc(b.s)}${jt(b)}</span><small>${esc(fmtDate(b.at))}</small>${chip(e.r[0], b, e.r.length)}</span><span class="pv"><b>${bd3(pcPrice(b))}</b><small>${esc(pcPer(b.x))}</small></span></div>`).join('')).join('')}</div>
+    <div class="card"><h3>مرات الشراء<small>${esc(timesAr(o.buys.length))}</small></h3>${o.buys.slice(0, 40).map(b => `<button type="button" class="prow" data-prc="${esc(b.r.id)}"><span class="pn"><span translate="no">${esc(b.x.n)}${jt(b)}</span><small>${esc([buyLabel(b.x), b.s, fmtDate(b.at)].filter(Boolean).join(' · '))}</small></span><span class="pv"><b>${bd3(b.p)}</b>${Math.abs(b.p - pcPrice(b)) > 0.0005 ? `<small>${bd3(pcPrice(b))} ${esc(pcPer(b.x))}</small>` : ''}</span></button>`).join('')}</div>`];
 }
+/* 2.2.0: شريط علوي مصغّر للصفحة الداخلية الطويلة، يظهر لما يختفي عنوانها الأصلي تحت الساعة */
+function miniBar(t, val, back){ return `<div class="mbar" aria-hidden="true"><button type="button" class="iconbtn" data-back="${back}" tabindex="-1" aria-label="رجوع">${icon('back')}</button><span class="mt" translate="no">${esc(t)}</span>${val ? `<span class="mv">${val}</span>` : ''}</div>`; }
+function miniUpd(){
+  const m = $('#view .mbar'); if (!m) return;
+  const h = $('#view .topbar .h1'), on = !!h && h.getBoundingClientRect().bottom < m.offsetHeight - 8;
+  if (m.classList.contains('on') === on) return;
+  m.classList.toggle('on', on); m.setAttribute('aria-hidden', String(!on)); $('.iconbtn', m).tabIndex = on ? 0 : -1;
+}
+window.addEventListener('scroll', miniUpd, {passive: true});
+window.addEventListener('resize', miniUpd);
 function drawPItem(v){
   const m = location.hash.match(/[?&]g=([^&]*)/); let gk = '';
   try { gk = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
   const os = PR.all().filter(o => o.gk === gk).sort((a, b) => b.buys.length - a.buys.length);
-  v.innerHTML = `<div class="topbar">${backBtn('#/pr')}<h1 class="h1" style="flex:1" translate="no">${esc(os.length ? os[0].n : 'الصنف')}</h1></div>` + (os.length ? pSpendHtml(os) + os.map(pItemHtml).join('') : '<div class="card"><p>لا توجد مشتريات لهذا الصنف.</p></div>');
+  const H = os.map(pItemHtml);
+  v.innerHTML = `<div class="topbar">${backBtn('#/pr')}<h1 class="h1" style="flex:1" translate="no">${esc(os.length ? os[0].n : 'الصنف')}</h1></div>` + (os.length ? H.map(h => h[0]).join('') + pSpendHtml(os) + H.map(h => h[1]).join('') + miniBar(os[0].n, bd3(pcPrice(os.flatMap(o => o.buys).sort((a, b) => b.at - a.at)[0])), '#/pr') : '<div class="card"><p>لا توجد مشتريات لهذا الصنف.</p></div>');
   $$('[data-back]', v).forEach(b => b.onclick = () => backTo(b.dataset.back));
   $$('[data-prc]', v).forEach(b => b.onclick = () => { const r = Prices.receipts().find(x => x.id === b.dataset.prc); if (r) receiptDialog(r.id, r); });
+  miniUpd();
 }
 
 /* أغراض قسم في الشهر المختار. «-» مبالغ بدون تفاصيل. الضغط على السطر يفتح فاتورته */
