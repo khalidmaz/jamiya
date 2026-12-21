@@ -748,7 +748,7 @@ body.driver .sec-h .ctag{font-size:18px}
 .rdy .tx{line-height:1.3}
 .rdy .btn{flex:none;white-space:nowrap}
 /* المسافة تحت القائمة بقدر شريط الإضافة الفعلي */
-body:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--navh) + 24px + var(--safe-b))}
+body:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--navh) + 24px + var(--safe-b) + var(--addh, 0px))}
 @media (max-height:500px){:root{--navh:50px}}
 /* الرأس: زر «بدء التسوق» بسطر واحد، وزر المحل أصغر، ومسافات 16 */
 .topbar.hero{margin-bottom:0;padding-bottom:0}
@@ -800,8 +800,16 @@ html[lang=en] .row2.qc{flex-direction:column;gap:0}
 .added button{flex:none;max-width:45%;min-height:44px;padding:4px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font-size:calc(15px * var(--k));font-weight:700;line-height:1.25}
 .added button:active{transform:scale(.97);opacity:.7}
 @media (max-height:500px){.added{min-height:44px;margin-bottom:5px;padding-block:0}}
-.stk>.sec-h{position:sticky;top:calc(var(--safe-t) + var(--vvt, 0px));z-index:4;background:var(--bg);padding-block:6px;margin-bottom:0}
-body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--kbh, 0px) + 24px)}
+.stk>.sec-h{position:sticky;top:var(--safe-t);z-index:4;background:var(--bg);padding-block:6px;margin-bottom:0}
+/* 2.2.1: والكيبورد مفتوح القائمة تتحرك داخل إطارها (بين الساعة وشريط الإضافة) والصفحة نفسها ثابتة، فالعنوان والشريط لا يُحسب مكانهما مع التمرير ولا يرتجفان */
+body.kbt:not(.noadd):not(.nonav) .wrap{position:fixed;left:0;right:0;top:var(--vvt, 0px);height:calc(var(--kbtop) - var(--vvt, 0px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:0;padding-bottom:calc(24px + var(--addh, 0px))}
+/* المسافة العلوية عنصر بدل padding، لأن العنوان الثابت يحسب مكانه من بعد الـpadding */
+body.kbt:not(.noadd):not(.nonav) .wrap::before{content:'';display:block;height:calc(14px + var(--safe-t))}
+/* 2.2.1: الاقتراحات وسطر القسم يطلعان فوق الشريط بدون ما يغيّران ارتفاعه */
+.abf{position:absolute;left:0;right:0;bottom:100%;padding:0 max(12px, env(safe-area-inset-right,0px)) 0 max(12px, env(safe-area-inset-left,0px));pointer-events:none}
+.abf>*{pointer-events:auto}
+.abf .added{box-shadow:0 4px 14px rgba(30,38,56,.16)}
+body.kbt .ac{max-height:min(380px, calc(var(--kbtop) - var(--vvt, 0px) - var(--safe-t) - 16px))}
 .sstrip{position:fixed;top:var(--vvt, 0px);left:0;right:0;height:var(--safe-t);background:var(--bg);z-index:4;pointer-events:none}
 /* 2.2.0: بطاقة الحكم، وشرائح السعر، والشريط العلوي المصغّر، والمترادفات والاختصارات */
 .card.vcard{background:#163F2A;color:#fff;border-color:transparent}
@@ -819,12 +827,15 @@ body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + v
 .mbar .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(18px * var(--k));font-weight:700}
 .mbar .mv{flex:none;padding:3px 12px;border-radius:999px;background:#C6EB3A;color:#163F2A;font-size:calc(16px * var(--k));font-weight:700}
 .actag{flex:none;padding:2px 9px;border-radius:7px;background:#163F2A;color:#C6EB3A;font-size:calc(13px * var(--k));font-weight:700}
-.ferr{margin:6px 0 0;color:var(--danger);font-size:calc(15px * var(--k));font-weight:600;line-height:1.5}
+.ferr,.sheet p.ferr{margin:6px 0 0;color:var(--danger);font-size:calc(15px * var(--k));font-weight:600;line-height:1.5}
 .ferr.hidden{display:none}
 .wch{display:flex;flex-wrap:wrap;gap:8px}
 .wchip,.wadd{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;font-size:calc(16px * var(--k));font-weight:600;max-width:100%}
 .wchip{background:var(--cnt-bg);color:var(--text);padding-inline-start:14px;overflow-wrap:anywhere}
 .wchip.f{background:#C6EB3A;color:#163F2A}
+.wchip.nx{padding-inline-end:14px}
+.wdl{margin:4px 0 14px}.wdl:empty{display:none}
+.wdr{display:flex;gap:8px;align-items:center}.wdr .inp{flex:1;min-width:0}.wdr .btn{flex:none;width:52px;min-height:50px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .wchip button{flex:none;width:44px;height:44px;border:0;background:transparent;color:inherit;opacity:.7;display:inline-flex;align-items:center;justify-content:center}
 .wchip button .ic{width:16px;height:16px}
 .wadd{gap:6px;padding:0 14px;border:1.5px dashed var(--primary);background:transparent;color:var(--primary)}
@@ -886,8 +897,7 @@ body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + v
 
 <div id="addbar" class="addbar hidden">
   <div id="rdy" class="rdy hidden" role="status"></div>
-  <div id="ac" class="ac hidden"></div>
-  <div id="added" class="added hidden" role="status"></div>
+  <div class="abf"><div id="ac" class="ac hidden"></div><div id="added" class="added hidden" role="status"></div></div>
   <div id="addto" class="addto"></div>
   <form id="addform" class="addin" autocomplete="off">
     <button type="button" class="morebtn" id="morebtn" aria-label="المزيد: غرض بالتفصيل أو لصق قائمة"></button>
@@ -906,7 +916,7 @@ body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + v
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.1';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -915,7 +925,7 @@ const THINK = [{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0
 const LS = {data:'jm_data', queue:'jm_q', auth:'jm_auth', me:'jm_me', ui:'jm_ui', gk:'jm_gk', gm:'jm_gm', isp:'jm_isp', prices:'jm_prices', pq:'jm_pq', piq:'jm_piq', mk:'jm_mk', mk2:'jm_mk2', inst:'jm_inst', mkq:'jm_mkq', imgq:'jm_imgq', drvm:'jm_drvm', dev:'jm_fbdev', lpin:'jm_lpin', lang:'jm_lang', tr:'jm_tr', fs:'jm_fs', swh:'jm_swh', rdx:'jm_rdx', push:'jm_push', pushdev:'jm_pushdev', sp:'jm_sp', syn:'jm_syn'};
 const DAY = 86400000;
 /* الأقسام الافتراضية. المفتاح هو الاسم الأصلي ويبقى ثابتاً في البيانات، والاسم المعروض واللون يتعدّلان من «الأقسام» (set/cats، من 1.5.0) */
-const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أخرى'];
+const CATS0 = ['لحوم ودواجن','أسماك وبحريات','خضروات وفواكه','ألبان وأجبان وبيض','أجبان ومرتديلا بالوزن','مخبوزات','أرز وحبوب وبقوليات','باستا ونودلز','صلصات ومعلبات','بهارات وتوابل','زيوت ودهون','دقيق وسكر وأغراض الخبز','كاكاو وحلويات','بطاط وشبس','منتجات صحية','مشروبات','مجمدات','منظفات','عناية شخصية','صيدلية','أطفال','أدوات منزلية','أواني المطبخ','معدات منزلية ومطبخ','أخرى'];
 /* أقسام اندمجت (1.5.0): البيانات القديمة وأغراض مطبخي تنقرا بالقسم الجديد بدون تعديلها */
 const CAT_ALIAS = {'خضروات': 'خضروات وفواكه', 'فواكه': 'خضروات وفواكه'};
 const PAL = ['#C8463F','#B23A48','#D04B6E','#D07AA6','#9A5BB8','#3A6FB0','#2F7FB8','#4C8DD6','#1F8F96','#2E8B57','#5AA469','#9C8A1A','#C98A1B','#E07A1F','#A0672E','#7B4A2E','#5F7488','#6B7489'];
@@ -942,7 +952,9 @@ const KW = {
   'كاكاو وحلويات': 'كاكاو|شوكولاتة|شوكولا|شكولاته|شوكلت|نوتيلا|حلويات|حلاوة|حلاوة طحينية|حلوى|حلو=|بسكويت|كيك|كعك|معمول|مربى|جيلي|علك|كاندي|مارشملو|ويفر|كندر|سنيكرز|كيت كات|مارس=|تويكس|جالكسي|كادبوري|اوريو|ويردرس|ويرذرز|ويرثرز|نم=|werther|chocolate|cocoa|candy|sweets|biscuit|cookie|cake|nutella|jam=|wafer|oreo|kitkat',
   'بطاط وشبس': 'شبس|شيبس|تشيبس|تشبس|ليز=|برينجلز|برنجلز|دوريتوس|شيتوس|بفك|فشار|كرانشي|سناك|سناكس|نفيش|chips|crisps|pringles|doritos|cheetos|popcorn|snack',
   'أجبان ومرتديلا بالوزن': 'مرتديلا|مارتديلا|سلامي|بسطرمة|لانشون|تيركي مدخن|ديك رومي مدخن|لحم مدخن|بالوزن|جبن بالوزن|جبنة بالوزن|جبن وزن|salami|mortadella|luncheon|pastrami|deli|cold cuts',
-  'منتجات صحية': 'صحي=|صحية=|دايت|خالي من|بدون سكر|بدون جلوتين|جلوتين|كيتو|بروتين|ستيفيا|شيا|بذور الشيا|diet|keto|protein|gluten|stevia|chia|sugar free|healthy'
+  'منتجات صحية': 'صحي=|صحية=|دايت|خالي من|بدون سكر|بدون جلوتين|جلوتين|كيتو|بروتين|ستيفيا|شيا|بذور الشيا|diet|keto|protein|gluten|stevia|chia|sugar free|healthy',
+  'أواني المطبخ': 'قدر=|قدور|مقلاة|مقلاه|طاوة|طاوات|طاسة|صحن=|صحون|كاس=|كاسات|كوب=|اكواب|ملعقة|ملاعق|شوكة=|شوك=|سكين|سكاكين|ملاس=|مصفاة|مصفاه|لوح تقطيع|دلة=|ابريق|ترمس|فنجان|فناجين|فناجيل|استكان|مبشرة|فتاحة علب|pot=|pots=|frying pan|plates|mugs|spoons|forks|knives|thermos',
+  'معدات منزلية ومطبخ': 'خلاط|عجانة|غلاية|كتلي|مايكرويف|ميكرويف|قلاية هوائية|قلاية كهربائية|محمصة|فرن=|مكواة|مكواه|مكنسة|مروحة|دفاية|ميزان=|ميزان مطبخ|توصيلة كهرباء|سلك كهرباء|مفك|مطرقة|شاكوش|blender|kettle|microwave|air fryer|toaster|vacuum cleaner|screwdriver|hammer'
 };
 /* القاموس الجاهز: طرق الكتابة؛ الاسم بالإنجليزي؛ القسم (اختياري). يُستخدم قبل الترجمة التلقائية، وكلمات العائلة (set/dict) تتقدم عليه */
 const DICT0 = `حليب|حليب طازج;Milk
@@ -1523,7 +1535,7 @@ const DICT0 = `حليب|حليب طازج;Milk
 مناديل معقمة;Disinfectant wipes;منظفات
 قفازات|جوانتي|كفوف;Gloves;منظفات
 ممسحة|مساحة|موب;Mop;منظفات
-مكنسة;Broom;منظفات
+مكنسة;Broom;معدات منزلية ومطبخ
 سلك جلي|سلك;Scouring pad;منظفات
 منظف سجاد;Carpet cleaner;منظفات
 شاور جل|جل استحمام|سائل استحمام;Shower gel;عناية شخصية
@@ -1590,7 +1602,41 @@ const DICT0 = `حليب|حليب طازج;Milk
 سفرة|سفرة بلاستيك;Disposable table cover;أدوات منزلية
 بخور;Incense;أدوات منزلية
 عود;Agarwood (oud);أدوات منزلية
-فحم;Charcoal;أدوات منزلية`;
+فحم;Charcoal;أدوات منزلية
+قدر|قدور;Cooking pot;أواني المطبخ
+مقلاة|طاوة|طاوات|طاسة;Frying pan;أواني المطبخ
+صينية|صواني;Tray;أواني المطبخ
+صحون|صحن;Plates;أواني المطبخ
+كاسات|كاس;Glasses;أواني المطبخ
+اكواب|كوب;Mugs;أواني المطبخ
+ملاعق|ملعقة;Spoons;أواني المطبخ
+شوك|شوكة;Forks;أواني المطبخ
+سكاكين|سكين;Knives;أواني المطبخ
+ملاس;Ladle;أواني المطبخ
+مصفاة;Strainer;أواني المطبخ
+لوح تقطيع|لوحة تقطيع;Cutting board;أواني المطبخ
+دلة|دلال;Arabic coffee pot;أواني المطبخ
+ابريق;Pitcher;أواني المطبخ
+ترمس;Thermos;أواني المطبخ
+فناجين|فنجان|فناجيل;Coffee cups;أواني المطبخ
+استكانات|استكانة;Tea glasses;أواني المطبخ
+مبشرة;Grater;أواني المطبخ
+فتاحة علب;Can opener;أواني المطبخ
+خلاط;Blender;معدات منزلية ومطبخ
+عجانة;Stand mixer;معدات منزلية ومطبخ
+غلاية|كتلي;Kettle;معدات منزلية ومطبخ
+مايكرويف|ميكرويف;Microwave;معدات منزلية ومطبخ
+قلاية هوائية;Air fryer;معدات منزلية ومطبخ
+محمصة;Toaster;معدات منزلية ومطبخ
+فرن;Oven;معدات منزلية ومطبخ
+مكواة;Iron;معدات منزلية ومطبخ
+مكنسة كهربائية;Vacuum cleaner;معدات منزلية ومطبخ
+مروحة;Fan;معدات منزلية ومطبخ
+دفاية;Heater;معدات منزلية ومطبخ
+ميزان مطبخ;Kitchen scale;معدات منزلية ومطبخ
+توصيلة كهرباء|سلك كهرباء;Extension cord;معدات منزلية ومطبخ
+مفك;Screwdriver;معدات منزلية ومطبخ
+مطرقة|شاكوش;Hammer;معدات منزلية ومطبخ`;
 
 /* ===== أدوات عامة ===== */
 function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -1663,7 +1709,7 @@ const LANG = (DRIVER || lsGet(LS.lang) === 'en') ? 'en' : 'ar';
 function tt(ar, en){ return LANG === 'en' ? en : ar; }
 function hasAr(s){ return /[؀-ۿ]/.test(String(s || '')); }
 function isLatin(s){ s = String(s || ''); return /[A-Za-z]/.test(s) && !hasAr(s); }
-const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','خضروات وفواكه':'Fruits & vegetables','أجبان ومرتديلا بالوزن':'Deli: cheese & cold cuts','كاكاو وحلويات':'Chocolate & sweets','بطاط وشبس':'Chips & snacks','منتجات صحية':'Health food','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أخرى':'Other'};
+const CAT_EN = {'لحوم ودواجن':'Meat & poultry','أسماك وبحريات':'Fish & seafood','خضروات':'Vegetables','فواكه':'Fruits','خضروات وفواكه':'Fruits & vegetables','أجبان ومرتديلا بالوزن':'Deli: cheese & cold cuts','كاكاو وحلويات':'Chocolate & sweets','بطاط وشبس':'Chips & snacks','منتجات صحية':'Health food','ألبان وأجبان وبيض':'Dairy & eggs','مخبوزات':'Bakery','أرز وحبوب وبقوليات':'Rice, grains & beans','باستا ونودلز':'Pasta & noodles','صلصات ومعلبات':'Sauces & canned food','بهارات وتوابل':'Spices','زيوت ودهون':'Oils & fats','دقيق وسكر وأغراض الخبز':'Flour, sugar & baking','مشروبات':'Drinks','مجمدات':'Frozen','منظفات':'Cleaning','عناية شخصية':'Personal care','صيدلية':'Pharmacy','أطفال':'Baby','أدوات منزلية':'Household','أواني المطبخ':'Kitchenware','معدات منزلية ومطبخ':'Appliances & tools','أخرى':'Other'};
 const EN = Object.assign({
   'إضافة بالتفصيل':'Add with details','المزيد: غرض بالتفصيل أو لصق قائمة':'More: item with details or paste a list','أضف غرضاً…':'Add an item…','اسم الغرض':'Item name','مسح النص':'Clear text','إضافة':'Add',
   'القائمة':'List','الأسعار':'Prices','السجل':'Records','الإعدادات':'Settings','جارٍ الإرسال…':'Sending…','متزامن':'Synced','جارٍ الاتصال…':'Connecting…',
@@ -1714,7 +1760,7 @@ const EN = Object.assign({
   'تعذّر حفظ بعض التعديلات لأنها تحتاج صلاحية المشرف.':'Some changes were not saved because they need admin permission.',
   'مشرف':'Admin','فرد':'Member','آيباد':'iPad','آيفون':'iPhone','أندرويد':'Android','ماك':'Mac','كمبيوتر':'PC','جهاز':'Device'
 }, CAT_EN);
-const CC = {'خضروات وفواكه':'#2E8B57','أجبان ومرتديلا بالوزن':'#A0672E','كاكاو وحلويات':'#7B4A2E','بطاط وشبس':'#C98A1B','منتجات صحية':'#5AA469','لحوم ودواجن':'#C8463F','أسماك وبحريات':'#2F7FB8','خضروات':'#2E8B57','فواكه':'#E07A1F','ألبان وأجبان وبيض':'#C98A1B','مخبوزات':'#A0672E','أرز وحبوب وبقوليات':'#8C7A3E','باستا ونودلز':'#B5893A','صلصات ومعلبات':'#B23A48','بهارات وتوابل':'#B8582A','زيوت ودهون':'#9C8A1A','دقيق وسكر وأغراض الخبز':'#9B7B5B','مشروبات':'#1F8F96','مجمدات':'#4C8DD6','منظفات':'#3A6FB0','عناية شخصية':'#9A5BB8','صيدلية':'#D04B6E','أطفال':'#D07AA6','أدوات منزلية':'#5F7488','أخرى':'#6B7489'};
+const CC = {'خضروات وفواكه':'#2E8B57','أجبان ومرتديلا بالوزن':'#A0672E','كاكاو وحلويات':'#7B4A2E','بطاط وشبس':'#C98A1B','منتجات صحية':'#5AA469','لحوم ودواجن':'#C8463F','أسماك وبحريات':'#2F7FB8','خضروات':'#2E8B57','فواكه':'#E07A1F','ألبان وأجبان وبيض':'#C98A1B','مخبوزات':'#A0672E','أرز وحبوب وبقوليات':'#8C7A3E','باستا ونودلز':'#B5893A','صلصات ومعلبات':'#B23A48','بهارات وتوابل':'#B8582A','زيوت ودهون':'#9C8A1A','دقيق وسكر وأغراض الخبز':'#9B7B5B','مشروبات':'#1F8F96','مجمدات':'#4C8DD6','منظفات':'#3A6FB0','عناية شخصية':'#9A5BB8','صيدلية':'#D04B6E','أطفال':'#D07AA6','أدوات منزلية':'#5F7488','أواني المطبخ':'#B87333','معدات منزلية ومطبخ':'#4F6D9A','أخرى':'#6B7489'};
 /* الأقسام: الافتراضية (ما عدا المحذوفة) ثم اللي أضافتها العائلة، و«أخرى» آخر شي */
 function catDefs(){ return obj(obj(D('set')).cats); }
 function cats(){
@@ -3041,22 +3087,36 @@ const KB = {
       window.addEventListener('scroll', g, {passive: true});
       $('#addinp').addEventListener('input', g);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(g, 300); });
+      /* 2.2.1: السحب على شريط الإضافة، أو على قائمة قصيرة ما تتمرر، ما يحرّك الصفحة وراء الكيبورد */
+      let x0 = 0, y0 = 0;
+      document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+      document.addEventListener('touchmove', e => {
+        if (e.touches.length !== 1 || !document.body.classList.contains('kbt') || !e.cancelable) return;
+        const t = e.target, v = $('#view'), box = t.closest && (t.closest('#ac') || t.closest('#view')); if (t === $('#addinp') || !(box || t.closest('#addbar'))) return;
+        if (box && box.scrollHeight > box.clientHeight + 1) return;
+        if (box === v && Math.abs(e.touches[0].clientX - x0) > Math.abs(e.touches[0].clientY - y0)) return;
+        e.preventDefault();
+      }, {passive: false});
     }
     this.upd();
     clearTimeout(this.tm); let i = 0; const steps = [60, 150, 300, 500, 800, 1200, 1600];
-    const next = () => { if (i >= steps.length) return; this.tm = setTimeout(() => { this.upd(); next(); }, steps[i] - (i ? steps[i - 1] : 0)); i++; };
+    const next = () => { if (i >= steps.length) return; this.tm = setTimeout(() => { this.upd(); this.home(); next(); }, steps[i] - (i ? steps[i - 1] : 0)); i++; };
     next();
   },
+  /* 2.2.1: الآيفون يزيح الجزء الظاهر وقت ظهور الكيبورد، فنرجّعه لأول الصفحة (القائمة تتحرك في إطارها) */
+  home(){ if (document.body.classList.contains('kbt') && (window.scrollY || window.visualViewport.offsetTop > 0)) window.scrollTo(0, 0); },
   upd(){
-    const vv = window.visualViewport, ab = $('#addbar'); if (!vv || !ab) return;
+    const vv = window.visualViewport, ab = $('#addbar'), v = $('#view'), bc = document.body.classList; if (!vv || !ab) return;
     const typing = document.activeElement === $('#addinp');
     const kbH = innerHeight - vv.height;
     const kb = typing && matchMedia('(pointer: coarse)').matches, open = kb && kbH > 120;
-    document.body.classList.toggle('kb', kb); document.body.classList.toggle('kbt', open);
+    const was = bc.contains('kbt'), y = was ? v.scrollTop : window.scrollY;
+    bc.toggle('kb', kb); bc.toggle('kbt', open);
     if (open) document.documentElement.style.setProperty('--kbtop', Math.max(0, vv.offsetTop + vv.height - ab.offsetHeight) + 'px'), document.documentElement.style.setProperty('--kbh', Math.round(kbH) + 'px');
     else document.documentElement.style.removeProperty('--kbtop');
-    /* 2.2.0: مع الكيبورد يتحرك الجزء الظاهر داخل الصفحة، فعنوان القسم الثابت ينزل معه */
-    document.documentElement.style.setProperty('--vvt', open ? Math.max(0, Math.round(vv.offsetTop)) + 'px' : '0px');
+    document.documentElement.style.setProperty('--vvt', open ? Math.max(0, vv.offsetTop) + 'px' : '0px');
+    /* 2.2.1: مكان القائمة يبقى نفسه عند دخول الإطار والخروج منه */
+    if (open && !was) { v.scrollTop = y; this.home(); } else if (!open && was) window.scrollTo(0, y);
   }
 };
 /* (2.0.1) مسافة تحت القائمة بقدر شريط الإضافة الفعلي، حتى لا ينقطع آخر غرض تحته */
@@ -3277,7 +3337,7 @@ function draw(){
   else if (r === 'prev') drawPrev(v, prev !== 'prev');
   else { drawList(v); fitHead(); }
   fillImgs(v);
-  if (prev !== r) window.scrollTo(0, 0);
+  if (prev !== r) { window.scrollTo(0, 0); v.scrollTop = 0; }
 }
 function drawNav(r){
   const tabs = [['', 'list', 'القائمة']];
@@ -3637,16 +3697,17 @@ function revealAdded(id){
   const go = () => {
     const el = document.querySelector('#view [data-id="' + id + '"]');
     if (!el) { if (++n < 8) setTimeout(go, 80); return; }
-    const vv = window.visualViewport, bar = $('#addbar');
-    const bottom = Math.min(bar ? bar.getBoundingClientRect().top : 1e5, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
+    const vv = window.visualViewport, bar = $('#addbar'), ln = $('#added'), v = $('#view'), kbt = document.body.classList.contains('kbt'), v0 = kbt ? v.getBoundingClientRect().top : 0;
+    const bottom = Math.min(bar ? bar.getBoundingClientRect().top : 1e5, ln && !ln.classList.contains('hidden') ? ln.getBoundingClientRect().top : 1e5, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
     const r = el.getBoundingClientRect();
     /* 2.1.8: تحت عنوان القسم الثابت */
-    const sh = el.closest('.stk') && $('.sec-h', el.closest('.stk')), top = sh ? Math.max(70 + (vv ? vv.offsetTop : 0), (parseFloat(getComputedStyle(sh).top) || 0) + sh.offsetHeight + 8) : 70;
+    const sh = el.closest('.stk') && $('.sec-h', el.closest('.stk')), top = v0 + (sh ? Math.max(70, (parseFloat(getComputedStyle(sh).top) || 0) + sh.offsetHeight + 8) : 70);
     if (r.top < top || r.bottom > bottom) {
       const want = Math.max(top, (bottom + top) / 2 - r.height / 2);
-      window.scrollBy({top: r.top - want, behavior: 'smooth'});
+      (kbt ? v : window).scrollBy({top: r.top - want, behavior: 'smooth'});
     }
-    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+    /* 2.2.1: مع الكيبورد سطر القسم يكفي، بدون ومضة */
+    if (!kbt) el.classList.add('flash'), setTimeout(() => el.classList.remove('flash'), 1600);
   };
   setTimeout(go, 80);
 }
@@ -3659,11 +3720,11 @@ const Added = {
   draw(){
     const el = $('#added'); if (!el) return;
     const it = this.id && items().find(i => i.id === this.id);
-    if (!it || it.dn) { if (this.id) { this.id = ''; clearTimeout(this.tm); } if (!el.classList.contains('hidden')) { el.classList.add('hidden'); el.innerHTML = ''; KB.upd(); } return; }
+    if (!it || it.dn) { if (this.id) { this.id = ''; clearTimeout(this.tm); } if (!el.classList.contains('hidden')) { el.classList.add('hidden'); el.innerHTML = ''; document.documentElement.style.removeProperty('--addh'); } return; }
     const n = `<bdi translate="no">${esc(dispName(it)[0])}</bdi>`, sec = it.l === TM ? tt('التموين', 'Rations') : catName(effCat(it, curStore()));
     const h = `<span class="tx">${tt('أُضيف «' + n + '» إلى', '"' + n + '" added to')} <b translate="no">${esc(sec)}</b></span>${it.l !== TM && canEdit(it) ? `<button type="button" id="added-c">${tt('تغيير القسم', 'Change section')}</button>` : ''}`;
     if (el.dataset.h !== h || el.classList.contains('hidden')) { el.dataset.h = h; el.innerHTML = h; }
-    el.classList.remove('hidden'); KB.upd();
+    el.classList.remove('hidden'); document.documentElement.style.setProperty('--addh', el.offsetHeight + 8 + 'px');
   },
   pick(){
     const it = items().find(i => i.id === this.id); if (!it) return;
@@ -4730,23 +4791,36 @@ function drawWords(v){
 }
 /* رسالة الخطأ تحت الخانة وتبقى لين يعدّل المكتوب */
 function fieldErr(inp, el, msg){ el.textContent = msg; el.classList.toggle('hidden', !msg); if (msg) { inp.focus(); inp.addEventListener('input', () => el.classList.add('hidden'), {once: true}); } return !!msg; }
+/* 2.2.1: كلمة ثم إدخال وتبقى الخانة للكلمة التالية (بدون فاصلة، والفاصلة تبقى تعمل). تُحفظ المجموعة أول ما تصير كلمتين */
 function wordsDialog(id){
-  const g = id && Words.groups().find(x => x.id === id);
+  const g = id && Words.groups().find(x => x.id === id), gid = id || 'w' + uid(8), old = new Set((g ? g.w : []).map(nameKey)); let mine = g ? g.w.slice() : [], at = g ? g.at : now();
   modal(`<h2>${g ? tt(`كلمة أخرى لـ«<span translate="no">${esc(g.w[0])}</span>»`, `Another name for "<span translate="no">${esc(g.w[0])}</span>"`) : tt('مجموعة جديدة', 'New group')}</h2>
-    <label class="fl" for="wd-w">${g ? tt('الكلمة', 'Word') : tt('الكلمات', 'Words')}</label><input class="inp" id="wd-w" maxlength="200" enterkeyhint="done" placeholder="${g ? tt('مثلاً: بندورة', 'e.g. بندورة') : tt('مثلاً: طماطم، بندورة، قوطة', 'e.g. طماطم، بندورة')}" autocomplete="off" translate="no">
+    <div class="wch wdl" id="wd-l"></div>
+    <label class="fl" for="wd-w">${tt('الكلمة', 'Word')}</label><div class="wdr"><input class="inp" id="wd-w" maxlength="200" enterkeyhint="enter" placeholder="${g ? tt('مثلاً: بندورة', 'e.g. بندورة') : tt('مثلاً: طماطم', 'e.g. طماطم')}" autocomplete="off" translate="no"><button class="btn" type="button" id="wd-add" aria-label="${tt('إضافة', 'Add')}">${icon('plus')}</button></div>
     <p class="ferr hidden" id="wd-e" role="alert"></p>
-    <p class="fhint">${g ? tt('لأكثر من كلمة ضع فاصلة بينها.', 'For more than one word, put a comma between them.') : tt('ضع فاصلة بين الكلمات. الكلمة الأولى هي الاسم الذي يُقترح.', 'Put a comma between the words. The first word is the name that is suggested.')}</p>
-    <div class="acts"><button class="btn primary" id="wd-ok">${tt('إضافة', 'Add')}</button><button class="btn" data-close>${tt('إلغاء', 'Cancel')}</button></div>`, (s, close) => {
-    const inp = $('#wd-w', s); setTimeout(() => inp.focus(), 60);
-    const ok = () => {
-      const cur = g ? Words.groups().find(x => x.id === id) || g : null, have = new Set((cur ? cur.w : []).map(nameKey)), all = Words.split(inp.value), ws = all.filter(w => !have.has(nameKey(w)));
-      const hit = ws.map(w => [w, Words.owner(w, id)]).find(x => x[1]);
-      if (fieldErr(inp, $('#wd-e', s), !all.length ? tt('اكتب الكلمة أولاً.', 'Type the word first.') : !ws.length ? tt('الكلمة موجودة في هذه المجموعة.', 'This word is already in the group.') : hit ? tt(`«${hit[0]}» موجودة في مجموعة «${hit[1].w[0]}».`, `"${hit[0]}" is already in the group "${hit[1].w[0]}".`) : !g && ws.length < 2 ? tt('اكتب كلمتين على الأقل، وبينهما فاصلة.', 'Type at least two words with a comma between them.') : '')) return;
-      const full = (cur ? cur.w : []).concat(ws); if (fieldErr(inp, $('#wd-e', s), full.length > 20 ? tt('الحد 20 كلمة في المجموعة.', 'The limit is 20 words per group.') : '')) return;
-      put('set/syn/' + (id || 'w' + uid(8)), {w: full.join('|'), at: cur ? cur.at : now()});
-      close(); toast(g ? tt('أُضيفت الكلمة.', 'Word added.') : tt('أُضيفت المجموعة.', 'Group added.'));
+    <p class="fhint">${g ? tt('اكتب الكلمة واضغط زر الإدخال، ثم اكتب التالية.', 'Type a word and press return, then type the next one.') : tt('اكتب الكلمة واضغط زر الإدخال، ثم اكتب التالية. الكلمة الأولى هي الاسم الذي يُقترح.', 'Type a word and press return, then type the next one. The first word is the name that is suggested.')}</p>
+    <div class="acts"><button class="btn primary wide" id="wd-ok">${tt('تم', 'Done')}</button></div>`, (s, close) => {
+    const inp = $('#wd-w', s), err = $('#wd-e', s), box = $('#wd-l', s); setTimeout(() => inp.focus(), 60);
+    /* المجموعة كما هي الآن، فقد تتغير من جهاز آخر والنافذة مفتوحة */
+    const cur = () => { const x = Words.groups().find(q => q.id === gid); if (x) { mine = x.w.slice(); at = x.at; } return mine; };
+    const save = () => put('set/syn/' + gid, mine.length > 1 ? {w: mine.join('|'), at} : null);
+    const draw = () => { box.innerHTML = mine.map((w, i) => `<span class="wchip ${i ? '' : 'f'} ${old.has(nameKey(w)) ? 'nx' : ''}"><span translate="no">${esc(w)}</span>${old.has(nameKey(w)) ? '' : `<button type="button" data-i="${i}" aria-label="${tt('حذف', 'Delete')} ${esc(w)}">${icon('x')}</button>`}</span>`).join(''); };
+    const add = () => {
+      const w0 = cur(), have = new Set(w0.map(nameKey)), all = Words.split(inp.value), ws = all.filter(w => !have.has(nameKey(w))), hit = ws.map(w => [w, Words.owner(w, gid)]).find(x => x[1]);
+      if (fieldErr(inp, err, !all.length ? tt('اكتب الكلمة أولاً.', 'Type the word first.') : !ws.length ? tt('الكلمة موجودة في هذه المجموعة.', 'This word is already in the group.') : hit ? tt(`«${hit[0]}» موجودة في مجموعة «${hit[1].w[0]}».`, `"${hit[0]}" is already in the group "${hit[1].w[0]}".`) : w0.length + ws.length > 20 ? tt('الحد 20 كلمة في المجموعة.', 'The limit is 20 words per group.') : '')) return false;
+      mine = w0.concat(ws); if (mine.length > 1) save();
+      inp.value = ''; draw(); inp.focus(); return true;
     };
-    $('#wd-ok', s).onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ok(); } });
+    box.addEventListener('pointerdown', e => e.preventDefault());
+    box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const w = mine[Number(b.dataset.i)], n0 = cur().length; mine = mine.filter(x => x !== w); if (n0 > 1) save(); draw(); inp.focus(); });
+    const ab = $('#wd-add', s); ab.addEventListener('pointerdown', e => e.preventDefault()); ab.onclick = add;
+    $('#wd-ok', s).onclick = () => {
+      if (inp.value.trim() && !add()) return;
+      if (mine.length === 1 && fieldErr(inp, err, tt('أضف كلمة ثانية على الأقل.', 'Add at least one more word.'))) return;
+      const n = mine.filter(w => !old.has(nameKey(w))).length; close(); if (n) toast(g ? tt('أُضيفت الكلمات.', 'Words added.') : tt('أُضيفت المجموعة.', 'Group added.'));
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } });
+    draw();
   });
 }
 function abbrDialog(key){
@@ -4836,7 +4910,7 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>Your family's other names: in Settings, "This device", "My other names and shortcuts", an admin can add groups. Tap "New group" and type the words with a comma between them, like طماطم، بندورة. The first word (in lime) is the name that is suggested. "Word" adds to a group, and X deletes a word. Works on all family devices.</li><li>Shortcuts: on the same page, under "Shortcuts", an admin can set short letters for a long name, like جمم for جبن مبشور مكسيكي. Type the shortcut in the add box and the full name shows with a "Shortcut" tag: tap it to add it. A quantity before it works too, like "2 جمم". Admins add and edit shortcuts, and the whole family can use them.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The list moves to the added item if it is out of view, and the item is briefly highlighted when the keyboard is closed. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>Your family's other names: in Settings, "This device", "My other names and shortcuts", an admin can add groups. Tap "New group", type a word and press return so it shows above the box, then type the next one, like طماطم then بندورة, and tap "Done" at the end. The first word (in lime) is the name that is suggested. "Word" adds to a group, and X deletes a word. Works on all family devices.</li><li>Shortcuts: on the same page, under "Shortcuts", an admin can set short letters for a long name, like جمم for جبن مبشور مكسيكي. Type the shortcut in the add box and the full name shows with a "Shortcut" tag: tap it to add it. A quantity before it works too, like "2 جمم". Admins add and edit shortcuts, and the whole family can use them.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
     <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. It stays at the top while you scroll through the section. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
@@ -4866,7 +4940,7 @@ function drawGuide(v){
   <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
   <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>مترادفات العائلة: من «الإعدادات» ثم «هذا الجهاز» ثم «مترادفاتي واختصاراتي»، يضيف المشرف مجموعات من عنده. اضغط «مجموعة جديدة» واكتب الكلمات وبينها فاصلة، مثل «طماطم، بندورة، قوطة». الكلمة الأولى (بالليموني) هي الاسم الذي يُقترح. «كلمة» تضيف إلى المجموعة، وعلامة X تحذف الكلمة. وتعمل على أجهزة العائلة كلها.</li><li>الاختصارات: من الصفحة نفسها ثم «الاختصارات»، يضيف المشرف حروفاً قصيرة لاسم طويل، مثل «جمم» لـ«جبن مبشور مكسيكي». اكتب «جمم» أو «ج م م» في خانة الإضافة، فيظهر الاسم الكامل وعليه «اختصار»، واضغطه لإضافته. والكمية قبله تعمل، مثل «2 جمم». المشرف يضيف الاختصارات ويعدّلها، ويستفيد منها كل أفراد العائلة.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. إذا كان الغرض المضاف مخفياً تنتقل القائمة إليه، ويظهر بتظليل خفيف عندما تكون لوحة المفاتيح مغلقة. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>مترادفات العائلة: من «الإعدادات» ثم «هذا الجهاز» ثم «مترادفاتي واختصاراتي»، يضيف المشرف مجموعات من عنده. اضغط «مجموعة جديدة»، واكتب الكلمة واضغط زر الإدخال فتظهر فوق الخانة، ثم اكتب التالية، مثل «طماطم» ثم «بندورة» ثم «قوطة»، وفي النهاية اضغط «تم». الكلمة الأولى (بالليموني) هي الاسم الذي يُقترح. «كلمة» تضيف إلى المجموعة بالطريقة نفسها، وعلامة X تحذف الكلمة. وتعمل على أجهزة العائلة كلها.</li><li>الاختصارات: من الصفحة نفسها ثم «الاختصارات»، يضيف المشرف حروفاً قصيرة لاسم طويل، مثل «جمم» لـ«جبن مبشور مكسيكي». اكتب «جمم» أو «ج م م» في خانة الإضافة، فيظهر الاسم الكامل وعليه «اختصار»، واضغطه لإضافته. والكمية قبله تعمل، مثل «2 جمم». المشرف يضيف الاختصارات ويعدّلها، ويستفيد منها كل أفراد العائلة.</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
     <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم بخط عريض، وبجانبه عدد أغراضه، ويبقى ثابتاً في الأعلى أثناء التمرير داخل القسم. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الأغراض السابقة</h3><ul><li>من زر النقاط الثلاث (⋯) بجانب خانة الإضافة اختر «الأغراض السابقة»، أو من الرابط في رسالة «القائمة فارغة». تظهر كل الأغراض التي أُضيفت من قبل، مرتبة بالأقسام، وتحت كل قسم الأكثر طلباً أولاً.</li><li>اضغط على الأغراض التي تحتاجها لاختيارها، ثم زر «إضافة (العدد)» في الأسفل لإضافتها كلها دفعة واحدة إلى قائمة البيت. تتحدث القائمة تلقائياً مع كل غرض جديد، وتتزامن بين الأجهزة.</li><li>الغرض الموجود في القائمة الآن يظهر بعلامة «في القائمة» ولا يُختار. للبحث اكتب في الحقل أعلى الصفحة. لتعديل غرض أو حذفه استخدم «الإعدادات» ثم «ذاكرة الأغراض».</li></ul>
     <h3>العمالة والتموين</h3><ul><li>الغرض المكرر (بيت وعمالة) يظهر تحت أول غرض بنفس الاسم داخل القسم.</li><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «مسح أغراض التموين»، ويمكنه «تراجع» من الرسالة.</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
