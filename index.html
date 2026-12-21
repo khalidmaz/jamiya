@@ -923,7 +923,7 @@ body.kbt .ac{max-height:min(380px, calc(var(--kbtop) - var(--vvt, 0px) - var(--s
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.2.4';
+const APP_VERSION = '2.2.5';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -3449,7 +3449,7 @@ const Upd = {
   async apply(){
     const b = $('#upd-go'); if (b) { b.disabled = true; b.textContent = tt('جارٍ التحديث…', 'Updating…'); }
     try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
-    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => !k.includes('fonts')).map(k => caches.delete(k))); } catch (e) {}
+    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('jamiya-')).map(k => caches.delete(k))); } catch (e) {}
     location.reload();
   }
 };
@@ -4610,7 +4610,7 @@ function drawSettings(v){
   const gk = $('#s-gk'); if (gk) gk.onclick = gkSheet;
   $('#s-fix').onclick = async () => {
     if (!await ask(tt('إصلاح التطبيق', 'Repair app'), tt('إذا ظهر شيء غير طبيعي: يحمّل التطبيق من جديد بدون حذف بياناتك.', 'If something looks wrong: this reloads the app without deleting your data.'), 'إصلاح')) return;
-    try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+    try { /* 2.2.5: لستة بس، لأن باقي التطبيقات على نفس الموقع */ const own = new URL('./', location.href).href, regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(r => r.scope === own).map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('jamiya-')).map(k => caches.delete(k))); } catch (e) {}
     location.reload();
   };
   let taps = 0, tapT = null;
