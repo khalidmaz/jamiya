@@ -792,6 +792,17 @@ html[dir=ltr] .remind .cvv{transform:scaleX(-1)}
 html.fs-xl .hacts .go{white-space:normal}
 .tag.plc{line-height:1.4;padding-block:2px}
 html[lang=en] .row2.qc{flex-direction:column;gap:0}
+/* 2.1.8 (تجربة): سطر «أُضيف إلى قسم…» فوق خانة الإضافة، وعنوان القسم يثبت فوق وقت التمرير. للرجوع عنها: احذف Added و.added و.stk و.sstrip */
+.added{max-width:900px;margin:0 auto 8px;display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 14px;padding-inline:14px 4px;border-radius:14px;background:var(--cnt-bg);color:var(--text);line-height:1.35}
+.added.hidden{display:none}
+.added .tx{flex:1;min-width:0;font-size:calc(15px * var(--k));overflow-wrap:anywhere}
+.added .tx b{font-weight:700}
+.added button{flex:none;max-width:45%;min-height:44px;padding:4px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--primary);font-size:calc(15px * var(--k));font-weight:700;line-height:1.25}
+.added button:active{transform:scale(.97);opacity:.7}
+@media (max-height:500px){.added{min-height:44px;margin-bottom:5px;padding-block:0}}
+.stk>.sec-h{position:sticky;top:var(--safe-t);z-index:4;background:var(--bg);padding-block:6px;margin-bottom:0}
+body.kbt:not(.noadd):not(.nonav) .wrap{padding-bottom:calc(var(--abh, 130px) + var(--kbh, 0px) + 24px)}
+.sstrip{position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:var(--bg);z-index:4;pointer-events:none}
 /* البحث في دليل الاستخدام */
 .gsrch{margin:6px 0 4px;box-shadow:none;padding-inline-start:12px}
 .gsrch>.ic{width:20px;height:20px;color:var(--muted)}
@@ -849,6 +860,7 @@ html[lang=en] .row2.qc{flex-direction:column;gap:0}
 <div id="addbar" class="addbar hidden">
   <div id="rdy" class="rdy hidden" role="status"></div>
   <div id="ac" class="ac hidden"></div>
+  <div id="added" class="added hidden" role="status"></div>
   <div id="addto" class="addto"></div>
   <form id="addform" class="addin" autocomplete="off">
     <button type="button" class="morebtn" id="morebtn" aria-label="المزيد: غرض بالتفصيل أو لصق قائمة"></button>
@@ -867,7 +879,7 @@ html[lang=en] .row2.qc{flex-direction:column;gap:0}
 <script>
 'use strict';
 /* ===== الإعداد ===== */
-const APP_VERSION = '2.1.7';
+const APP_VERSION = '2.1.8';
 /* إعداد Firebase: يتعبّى بعد ما ينشأ مشروع «جمعيتي». لين ذاك الوقت التطبيق يشتغل على هذا الجهاز بس */
 const FB = {apiKey: 'AIzaSyBaWYtSm0396qzEpXuumyGh_BMW7kis23Y', db: 'https://jamiya-16912-default-rtdb.europe-west1.firebasedatabase.app'};
 const MK_DB = 'https://matbakhi-b9cb4-default-rtdb.europe-west1.firebasedatabase.app';
@@ -3003,7 +3015,7 @@ const KB = {
     const kbH = innerHeight - vv.height;
     const kb = typing && matchMedia('(pointer: coarse)').matches, open = kb && kbH > 120;
     document.body.classList.toggle('kb', kb); document.body.classList.toggle('kbt', open);
-    if (open) document.documentElement.style.setProperty('--kbtop', Math.max(0, vv.offsetTop + vv.height - ab.offsetHeight) + 'px');
+    if (open) document.documentElement.style.setProperty('--kbtop', Math.max(0, vv.offsetTop + vv.height - ab.offsetHeight) + 'px'), document.documentElement.style.setProperty('--kbh', Math.round(kbH) + 'px');
     else document.documentElement.style.removeProperty('--kbtop');
   }
 };
@@ -3203,6 +3215,7 @@ function draw(){
   document.body.className = [gate ? 'nonav' : '', showAdd ? '' : 'noadd', shopping ? 'shopping nonav noadd' : '', prevPg ? 'nonav' : ''].concat(['kb', 'kbt'].filter(c => document.body.classList.contains(c))).join(' ');
   $('#addbar').classList.toggle('hidden', !showAdd);
   Ready.upd(showAdd);
+  Added.upd(showAdd ? r : null);
   $('#nav').classList.toggle('hidden', gate || shopping || prevPg);
   if (!shopping) Wake.off();
   if (gate) { if (fbCfg() && S.mode === 'local') v.innerHTML = `<div class="empty">جارٍ التحميل…</div>`; else drawGate(v); return; }
@@ -3343,9 +3356,9 @@ function adj(a){
   for (const it of a) { const k = key(it); if (seen.has(k)) continue; seen.add(k); for (const x of a) if (key(x) === k) out.push(x); }
   return out;
 }
-function groupHtml(arr, st){
+function groupHtml(arr, st, stk){
   const by = {}; for (const it of arr) { const c = effCat(it, st); (by[c] = by[c] || []).push(it); }
-  return catOrder(st).filter(c => by[c]).map(c => `<div class="sec" style="--cc:${catColor(c)}"><div class="sec-h"><span class="ctag">${esc(catName(c))}</span> <span class="n">${by[c].length}</span></div><ul class="rows">${adj(by[c].sort((a, b) => a.at - b.at)).map(rowHtml).join('')}</ul></div>`).join('');
+  return catOrder(st).filter(c => by[c]).map(c => `<div class="sec${stk ? ' stk' : ''}" style="--cc:${catColor(c)}"><div class="sec-h"><span class="ctag">${esc(catName(c))}</span> <span class="n">${by[c].length}</span></div><ul class="rows">${adj(by[c].sort((a, b) => a.at - b.at)).map(rowHtml).join('')}</ul></div>`).join('');
 }
 function listData(){
   const L = lists(), lid = curList();
@@ -3502,7 +3515,7 @@ function drawList(v){
     ${sg.length ? `<div class="sec"><div class="sec-h">${icon('spark')} قد تحتاج</div><div class="sugg">${sg.map(s => `<span class="sg"><button class="linkbtn" style="color:inherit;padding:0;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:16px" data-sg="${esc(s.key)}" translate="no">${s.im ? `<img data-im="${esc(s.im)}" alt="">` : ''}${esc(memLabel(obj(mem()[s.key]), s.n))}</button><button class="x" data-sgx="${esc(s.key)}" aria-label="إخفاء الاقتراح">${icon('x')}</button></span>`).join('')}</div></div>` : ''}
     ${urgent.length ? `<div class="sec"><div class="sec-h urg">${icon('clock')} عاجل <span class="n">${urgent.length}</span></div><ul class="rows">${urgent.map(rowHtml).join('')}</ul></div>` : ''}
     ${active.length && !lsGet(LS.swh) && active.some(i => Swipe.actsFor(i.id).length) ? `<div class="swhint">${icon('back')}<span>${tt('اسحب الغرض إلى أي جانب للتأجيل أو الحذف.', 'Swipe an item to either side to postpone or delete it.')}</span><button class="clr x" data-act="swhx" aria-label="${tt('إخفاء التلميح', 'Hide tip')}">${icon('x')}</button></div>` : ''}
-    ${groupHtml(rest, st)}
+    <div class="sstrip" aria-hidden="true"></div>${groupHtml(rest, st, true)}
     ${!active.length ? `<div class="empty">${icon('bag')}<div>القائمة فارغة.<br>اكتب اسم الغرض في الأسفل لإضافته.${prevCount() ? `<br><button type="button" class="linkbtn" data-act="prevgo">${tt('الأغراض السابقة', 'Previous items')}</button>` : ''}</div></div>` : ''}
     ${ppHtml(pp, false)}
     ${done.length ? `<div class="sec"><div class="sec-h" style="justify-content:space-between"><button class="linkbtn" data-act="donetoggle" style="color:var(--muted);padding:0">${icon(doneOpen ? 'down' : 'back')} ${tt('تم شراؤها', 'Bought')} (${done.length})</button>${isAdmin() && done.some(i => !i.mk) ? `<button class="linkbtn" data-act="cleardone">إزالة المشتراة</button>` : ''}</div>${doneOpen ? `<ul class="rows">${done.map(rowHtml).join('')}</ul>` : ''}</div>` : ''}
@@ -3578,6 +3591,7 @@ document.addEventListener('click', e => {
 });
 /* (2.0.2) بعد الإضافة: تمرير للغرض إذا كان خارج الشاشة أو تحت الكيبورد، وتظليل ليموني خفيف دائماً، والكيبورد يبقى مفتوح */
 function revealAdded(id){
+  Added.show(id);
   let n = 0;
   const go = () => {
     const el = document.querySelector('#view [data-id="' + id + '"]');
@@ -3585,13 +3599,64 @@ function revealAdded(id){
     const vv = window.visualViewport, bar = $('#addbar');
     const bottom = Math.min(bar ? bar.getBoundingClientRect().top : 1e5, vv ? vv.offsetTop + vv.height : innerHeight) - 8;
     const r = el.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > bottom) {
-      const want = Math.max(70, (bottom + 70) / 2 - r.height / 2);
+    /* 2.1.8: تحت عنوان القسم الثابت */
+    const sh = el.closest('.stk') && $('.sec-h', el.closest('.stk')), top = sh ? Math.max(70, (parseFloat(getComputedStyle(sh).top) || 0) + sh.offsetHeight + 8) : 70;
+    if (r.top < top || r.bottom > bottom) {
+      const want = Math.max(top, (bottom + top) / 2 - r.height / 2);
       window.scrollBy({top: r.top - want, behavior: 'smooth'});
     }
     el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
   };
   setTimeout(go, 80);
+}
+/* 2.1.8 (تجربة): بعد كل إضافة من الشريط سطر يقول الغرض راح لأي قسم، ومعه زر يغيّره. يختفي مع كتابة الغرض اللي بعده، أو الخروج من القائمة، أو بعد 20 ثانية */
+const Added = {
+  id: '', r: null, tm: 0,
+  show(id){ this.id = id; this.r = route(); clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 20000); this.draw(); },
+  hide(){ if (!this.id) return; this.id = ''; clearTimeout(this.tm); this.draw(); },
+  upd(r){ if (!this.id) return; if (r !== this.r) this.hide(); else this.draw(); },
+  draw(){
+    const el = $('#added'); if (!el) return;
+    const it = this.id && items().find(i => i.id === this.id);
+    if (!it || it.dn) { if (this.id) { this.id = ''; clearTimeout(this.tm); } if (!el.classList.contains('hidden')) { el.classList.add('hidden'); el.innerHTML = ''; KB.upd(); } return; }
+    const n = `<bdi translate="no">${esc(dispName(it)[0])}</bdi>`, sec = it.l === TM ? tt('التموين', 'Rations') : catName(effCat(it, curStore()));
+    const h = `<span class="tx">${tt('أُضيف «' + n + '» إلى', '"' + n + '" added to')} <b translate="no">${esc(sec)}</b></span>${it.l !== TM && canEdit(it) ? `<button type="button" id="added-c">${tt('تغيير القسم', 'Change section')}</button>` : ''}`;
+    if (el.dataset.h !== h || el.classList.contains('hidden')) { el.dataset.h = h; el.innerHTML = h; }
+    el.classList.remove('hidden'); KB.upd();
+  },
+  pick(){
+    const it = items().find(i => i.id === this.id); if (!it) return;
+    clearTimeout(this.tm);
+    const inp = $('#addinp'), typing = document.activeElement === inp, st = curStore(), cur = effCat(it, st); if (typing) inp.blur();
+    modal(`<h2>${tt('تغيير القسم', 'Change section')}</h2><p><bdi translate="no">${esc(dispName(it)[0])}</bdi></p><ul class="opts">${catOrder(st).map(c => `<li><button type="button" data-sc="${esc(c)}" class="${c === cur ? 'on' : ''}"><span class="t" translate="no">${esc(catName(c))}</span>${c === cur ? icon('check') : ''}</button></li>`).join('')}</ul>`, (s, close, el) => {
+      el.onclose = () => { if (this.id === it.id) { clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), 20000); } };
+      s.addEventListener('click', async e => {
+        const b = e.target.closest('[data-sc]'); if (!b) return; close(); const c = b.dataset.sc; if (typing && !(st && isAdmin() && c !== cur)) inp.focus();
+        if (c !== cur && await setItemCat(it.id, c)) { if (this.id === it.id) revealAdded(it.id); }
+      });
+    });
+  }
+};
+$('#added').addEventListener('pointerdown', e => { if (document.activeElement === $('#addinp')) e.preventDefault(); });
+$('#added').addEventListener('click', e => { if (e.target.closest('#added-c')) Added.pick(); });
+$('#addinp').addEventListener('input', e => { if (e.target.value.trim()) Added.hide(); });
+/* تغيير قسم غرض مباشرة: نفس قاعدة نافذة الغرض (المشرف والمحل مختار: في كل المحلات أو في هذا المحل فقط) */
+async function setItemCat(id, c){
+  const g = () => items().find(i => i.id === id), st = curStore(); let it = g(); if (!it || !canEdit(it) || !cats().includes(c)) return false;
+  let only = false;
+  if (st && isAdmin()) {
+    const nm = dispName(it)[0], r = await choose(tt('مكان الغرض', 'Item section'), tt(`«${nm}» في قسم «${catName(c)}»:`, `"${nm}" in "${catName(c)}":`), [tt('في كل المحلات', 'In all stores'), tt(`في «${st.n}» فقط`, `In "${st.n}" only`)]);
+    if (r < 0) return false; only = r === 1; it = g(); if (!it) return false;
+  }
+  const map = {}, xp = st ? 'stores/' + st.id + '/x/' + nameKey(it.n) : '';
+  if (only) map[xp] = c === it.c ? null : c;
+  else {
+    map['items/' + id] = Object.assign({}, D('items')[id], {c});
+    if (st && isAdmin() && storeCat(st, it.n)) map[xp] = null;
+    /* الذاكرة: القسم الجديد بدون زيادة عدد مرات الطلب */
+    const r = remember(it.n, c, it.im, it.en); if (r) { r[1].u = Math.max(1, r[1].u - 1); map[r[0]] = r[1]; }
+  }
+  putMany(map); render(); return true;
 }
 /* آخر تسوق: من آخر «تم الشراء» في الأغراض */
 function lastShop(){ let t = 0; for (const i of items()) if (i.dn && i.dt > t && i.l !== TM) t = i.dt; return t; }
@@ -4645,8 +4710,8 @@ function memDialog(key){
   });
 }
 const GUIDE_EN = `
-    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
-    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
+    <h3>Adding</h3><ul><li>Type an item name in the bar at the bottom and press the keyboard's return key (or +). The keyboard stays open for the next item. The added item is briefly highlighted, and the list moves to it if it is out of view. A line above the add box names the section it went to, like "Milk" added to Dairy. If the section is wrong, tap "Change section" and choose one: the item moves there and the app remembers it. The line goes away when you type the next item, or after a short while. A number at the start becomes the quantity, like "2 milk".</li><li>While you type, an "Add to" line shows above the add box: Home, Helper, or Rations (always shown on a computer). The choice stays until you change it, and goes back to Home when you leave the list or reopen the app.</li><li>You can type in English. The item is translated to Arabic automatically for the family, and the English name shows under it.</li><li>While you type, a box titled "From earlier items" shows items added before, with their photos. Tap one to add it with its photo and section. A two-letter name that is not in the dictionary is added to the list, but is not saved to earlier items.</li><li>Other names: if you type another name for an item, the same item shows in the suggestions. For example, بندورة suggests طماطم (tomatoes), and عيش suggests أرز (rice). Tap the suggestion to add it, or press Enter to add what you typed as it is. To turn it off on this device: Settings, then "This device", then the "Other names" switch.</li><li>The three-dots button next to the bar: an item with details (quantity, note, photo, urgent), or paste a whole list from WhatsApp.</li><li>If you type an item that is already on the list from Matbakhi, the app tells you instead of adding it twice.</li></ul>
+    <h3>The list</h3><ul><li>The quantity shows next to the item name, like "Milk × 3".</li><li>The list name is at the top in big text. Tap it to switch lists. In the same window an admin can make a new list, rename one with the pencil, delete one with the trash button, or drag to reorder. Under it: how many items are still to buy, like "4 left".</li><li>Each section name is in bold, with the number of its items next to it. It stays at the top while you scroll through the section. Under the list name: items left, and when the last shop was.</li><li>The "Pharmacy" section is for medicine, vitamins, plasters and the like. Fruits and vegetables are one section.</li><li>Admins manage sections in Settings, then Sections: add a section, change its Arabic and English names and its color, or delete it (its items move to "Other").</li><li>Tap an item photo to see it full screen. Pinch with two fingers, or double-tap, to zoom.</li></ul>
     <h3>Photo</h3><ul><li>The "Photo" button in the item window opens the choices: from the camera or your photos, or "Search the web" (it searches with the English name).</li><li>"Google Images" opens Google with the item name: press and hold a photo, choose "Copy", come back to the app and tap "Paste photo".</li><li>The photo is saved with the item name and shows automatically next time.</li></ul>
     <h3>Urgent</h3><ul><li>Choose within how many days you need the item. Urgent items show at the top, and "Overdue" shows when the day has passed.</li></ul>
     <h3>Editing and deleting</h3><ul><li>Tap an item name to open it. Admins edit all items. Members edit and delete only the items they added.</li><li>The circle next to an item means "Bought" (admins only).</li><li>Swipe an item to either side to show "Later" and "Delete". After either one, an "Undo" button shows for a few seconds.</li><li>Deleting a Matbakhi item deletes it from the Matbakhi list too. It can be restored from "Deleted" in Matbakhi.</li><li>"Clear list" (admins): tap the list name at the top, then "Clear list". It deletes all its items after you confirm, with "Undo".</li><li>Close any window with X at its top, by swiping it down, or with "Cancel".</li></ul>
@@ -4675,8 +4740,8 @@ function drawGuide(v){
   <div class="gsrch field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="g-q" type="text" placeholder="${tt('ابحث في الدليل', 'Search the guide')}" maxlength="40" data-live="1" enterkeyhint="search" aria-label="${tt('ابحث في الدليل', 'Search the guide')}"><button type="button" class="clr hidden" id="g-qx" aria-label="مسح النص">${icon('x')}</button></div>
   <div class="empty hidden" id="g-none">${tt('لا توجد نتائج. جرّب كلمة أخرى.', 'No results. Try another word.')}</div>
   ${LANG === 'en' ? `<div class="guide">${GUIDE_EN}</div>` : `<div class="guide">
-    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
-    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم بخط عريض، وبجانبه عدد أغراضه. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
+    <h3>الإضافة</h3><ul><li>اكتب اسم الغرض في الشريط السفلي واضغط زر الإدخال في لوحة المفاتيح (أو +). تبقى لوحة المفاتيح مفتوحة، فاكتب الغرض التالي مباشرة. يظهر الغرض المضاف بتظليل خفيف، وإذا كان مخفياً تنتقل القائمة إليه. ويظهر فوق خانة الإضافة سطر باسم القسم الذي أُضيف إليه، مثل «أُضيف «حليب» إلى ألبان وأجبان وبيض». إذا لم يكن القسم صحيحاً اضغط «تغيير القسم» واختر القسم، فينتقل الغرض إليه ويتذكره التطبيق. يختفي السطر عند كتابة الغرض التالي أو بعد قليل. الرقم في البداية يصبح كمية، مثل «2 حليب».</li><li>عند الكتابة يظهر فوق خانة الإضافة سطر «أضف إلى»: البيت، أو للعمالة، أو التموين (في الكمبيوتر يظهر دائماً). الاختيار يبقى حتى تغيّره، ويرجع إلى «البيت» عند الخروج من القائمة أو فتح التطبيق من جديد.</li><li>يمكن الكتابة بالإنجليزية: يُترجم الغرض إلى العربية تلقائياً، ويظهر الاسم الإنجليزي تحته بخط صغير.</li><li>أثناء الكتابة يظهر صندوق «من الأغراض السابقة» فيه الأغراض التي أُضيفت من قبل مع صورها. اضغط على أي غرض لإضافته مع صورته وقسمه. الاسم من حرفين غير المعروف في القاموس يُضاف إلى القائمة، ولا يُحفظ في الأغراض السابقة.</li><li>الكلمات المترادفة: إذا كتبت اسماً آخر للغرض، يظهر الغرض نفسه في الاقتراحات. مثلاً «بندورة» تقترح «طماطم»، و«فلفل حلو» تقترح «فلفل رومي»، و«عيش» تقترح «أرز». اضغط الاقتراح لإضافته، أو زر الإدخال لإضافة ما كتبته كما هو. لإيقافها في هذا الجهاز: «الإعدادات» ثم «هذا الجهاز» ثم مفتاح «الكلمات المترادفة».</li><li>زر النقاط الثلاث بجانب الشريط: غرض بالتفصيل (كمية، ملاحظة، صورة، عاجل)، أو لصق قائمة كاملة من واتساب، أو «تصوير قائمة مكتوبة» (للمشرف).</li><li>إذا كتبت غرضاً موجوداً في القائمة من مطبخي، ينبّهك التطبيق بدل أن يكرره.</li></ul>
+    <h3>القائمة</h3><ul><li>الكمية تظهر بجانب اسم الغرض، مثل «لبن × 3».</li><li>اسم القائمة في الأعلى بخط كبير. اضغط عليه للتنقل بين القوائم. ومن النافذة نفسها يُنشئ المشرف قائمة جديدة، أو يعدّل اسمها بزر القلم، أو يحذفها بزر السلة. وتحته عدد الأغراض الباقية، مثل «باقي 4 أغراض».</li><li>اسم كل قسم بخط عريض، وبجانبه عدد أغراضه، ويبقى ثابتاً في الأعلى أثناء التمرير داخل القسم. وتحت اسم القائمة عدد الأغراض الباقية، ومتى كان آخر تسوق.</li><li>قسم «صيدلية» للأدوية والفيتامينات واللصقات وما يشبهها. والخضروات والفواكه قسم واحد.</li><li>المشرف يدير الأقسام من «الإعدادات» ثم «الأقسام»: إضافة قسم، وتغيير اسمه بالعربية والإنجليزية ولونه، وحذفه (أغراضه تنتقل إلى «أخرى»).</li><li>اضغط على صورة أي غرض لرؤيتها بملء الشاشة، وكبّرها بإصبعين أو بضغطتين سريعتين.</li></ul>
     <h3>الأغراض السابقة</h3><ul><li>من زر النقاط الثلاث (⋯) بجانب خانة الإضافة اختر «الأغراض السابقة»، أو من الرابط في رسالة «القائمة فارغة». تظهر كل الأغراض التي أُضيفت من قبل، مرتبة بالأقسام، وتحت كل قسم الأكثر طلباً أولاً.</li><li>اضغط على الأغراض التي تحتاجها لاختيارها، ثم زر «إضافة (العدد)» في الأسفل لإضافتها كلها دفعة واحدة إلى قائمة البيت. تتحدث القائمة تلقائياً مع كل غرض جديد، وتتزامن بين الأجهزة.</li><li>الغرض الموجود في القائمة الآن يظهر بعلامة «في القائمة» ولا يُختار. للبحث اكتب في الحقل أعلى الصفحة. لتعديل غرض أو حذفه استخدم «الإعدادات» ثم «ذاكرة الأغراض».</li></ul>
     <h3>العمالة والتموين</h3><ul><li>الغرض المكرر (بيت وعمالة) يظهر تحت أول غرض بنفس الاسم داخل القسم.</li><li>غرض للعمالة: اختر «للعمالة» في سطر «أضف إلى» ثم اكتب الأغراض. يبقى الغرض في قسمه وبجانبه علامة «للعمالة». والعاملة تختارها بنفس الطريقة لأغراضها. ولتغيير غرض موجود: افتحه واستخدم مفتاح «للعمالة».</li><li>التموين: اختر «التموين» في سطر «أضف إلى». أغراضه في قائمة وحدها بدون أقسام. عندما يكون فيها أغراض يظهر فوق القائمة سطر «التموين: 3 أغراض بانتظار الطلب»، اضغطه لفتحها. وبعد الاستلام يضغط المشرف «مسح أغراض التموين»، ويمكنه «تراجع» من الرسالة.</li><li>التموين للسائق: في صفحة التموين يضغط المشرف «إرسال للسائق». يُنشأ رابط خاص بالتموين (غير رابط السائق للجمعية)، وتُرسل كل أغراض التموين مرة واحدة. والأغراض التي تُضاف بعدها تدخل في الرابط نفسه تلقائياً.</li><li>بعد الإرسال يصير الزر «أغراض السائق»: أزل علامة الصح عن الغرض الذي لا تريده في الرابط، ثم «حفظ». وفي صفحة السائق الاسم العربي فوق وبخط أكبر، والإنجليزي تحته. وعندما يعلّم السائق غرضاً ينتقل إلى «تم استلامها».</li><li>لمشاركة رابط التموين مرة أخرى أو إيقافه: «الإعدادات» ثم «رابط السائق».</li></ul>
     <h3>بطاقة المساهم</h3><ul><li>زر البطاقة في أعلى القائمة وفي وضع التسوق يفتح بطاقة المحل المختار بملء الشاشة، وتحتها باقي المحلات. تعمل بدون إنترنت بعد فتحها مرة.</li><li>المشرف يضيف البطاقة من «الإعدادات» ثم «المحلات وبطاقات المساهم»: صورة الرمز من البطاقة، أو رقم يُقال للكاشير. ومن الصفحة نفسها «من يرى بطاقات المساهم»: المشرفون دائماً، وأي فرد يفعّل له المشرف المفتاح.</li><li>إذا لم يُقرأ الرمز عند الكاشير، ارفع إضاءة الشاشة.</li></ul>
